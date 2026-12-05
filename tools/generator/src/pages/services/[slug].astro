@@ -1,0 +1,93 @@
+---
+// One template, one page per entry in the services collection. The square
+// brackets are Astro's: the file name is the part of the address that varies.
+// With trailingSlash 'always' and build.format 'directory' in
+// astro.config.mjs, each entry lands at /services/<slug>/index.html, which is
+// the address shape the kit uses everywhere and the one both hosts serve.
+//
+// Every page still has to earn its address. A page per service is right where
+// the service has its own search intent and its own content; a batch of pages
+// from one template with the words swapped is what the pages skill and the
+// checker's similarity warning exist to stop.
+import Base from "../../layouts/Base.astro";
+import { getCollection, render } from "astro:content";
+
+// The business name, written here by activate.mjs from the site it converted.
+// Left empty the titles still read and still differ, which is what the checker
+// asks of them; type it in if these four files were brought across by hand.
+const business = "";
+
+export async function getStaticPaths() {
+  const services = await getCollection("services");
+  return services.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<Base
+  title={business ? `${entry.data.title} | ${business}` : entry.data.title}
+  description={entry.data.description}
+  current="/services/"
+>
+
+  <section id="title">
+    <div class="hold">
+      <div class="column">
+        <h1>{entry.data.title}</h1>
+        <p>{entry.data.description}</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="hold">
+      <div class="column">
+        <Content />
+      </div>
+    </div>
+  </section>
+
+</Base>
+
+<style>
+  /* The reading column, for the same reason it is on src/pages/services/
+     index.astro: the design's stylesheet paints the ground and the padding of
+     #title and #services and has no opinion about how wide the words inside
+     them run, and the Markdown body would otherwise set one line across the
+     whole container. 30em holds every paragraph inside the 45 to 75 characters
+     tools/check.mjs measures at 1440 whatever body face the design sets, and
+     centring the column keeps the section from leaving a hole down one side.
+
+     A floor, not a design. When this page is written properly it gets the
+     design's own section classes, the way site/page/index.html has them, and
+     this block goes. */
+  .column {
+    max-width: 30em;
+    margin-inline: auto;
+  }
+
+  /* :global, because the words come out of Markdown and Astro scopes only what
+     is written here. Every design in the kit sets margin: 0 on its headings
+     and supplies the rhythm from its own section classes, which leaves nothing
+     under a heading here: a display face at a line-height under 1 puts its
+     descenders through the first line of the paragraph below it, and the
+     checker calls that two things on top of each other. */
+  .column :global(h1),
+  .column :global(h2),
+  .column :global(h3) {
+    margin-block-end: 0.5em;
+  }
+
+  .column :global(p) {
+    margin-block-end: 1em;
+  }
+
+  .column :global(p:last-child) {
+    margin-block-end: 0;
+  }
+</style>

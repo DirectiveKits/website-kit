@@ -1,0 +1,4 @@
+# One line with a code, one without, one with a code Netlify has no room for.
+/old-menu /menu/ 301
+/food /menu/
+/coffee /menu/ 307

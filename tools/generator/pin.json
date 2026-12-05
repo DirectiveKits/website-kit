@@ -1,0 +1,10 @@
+{
+  "note": "The generator's versions, in one place. This file is the kit's, and update-kit moves it. Nothing is installed until activate.mjs runs: the root package.json carries the checker's Playwright and nothing else, so an owner who never turns the generator on never downloads it. astro is the exact version activation installs (npm install --save-dev --save-exact astro@<astro>); node is what activation writes into .node-version, which is the one file that pins Cloudflare Pages and Netlify both.",
+  "astro": "7.3.2",
+  "node": "22.23.2",
+  "checked": "2026-09-13",
+  "why": {
+    "astro": "Current stable on 2026-09-13, released 2026-09-08. Pinned exactly, no caret, so nothing moves under an owner between kit versions.",
+    "node": "Astro 7.3.2 declares node >=22.12.0 and refuses odd majors. Cloudflare Pages build image v3 defaults to 22.16.0, on the same line, but undici 8.10.2 inside Astro's tree asks for >=22.19.0 and npm says so on install. 22.23.2 is the newest Node 22 and satisfies every engine in the tree. Build image v3 does not read engines from package.json and no longer resolves codenames, so this is a plain number."
+  }
+}

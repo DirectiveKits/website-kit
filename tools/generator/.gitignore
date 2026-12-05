@@ -1,0 +1,4 @@
+# The note activate.mjs keeps while it writes, so that a run stopped partway can
+# still be cleared up. It is gone the moment activation finishes, and it is
+# nobody's business but this folder's, so it never goes into the history.
+.activation-journal.json

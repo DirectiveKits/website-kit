@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Southpaw Boxing">
+  <title>Southpaw Boxing</title>
+  <rect x="0" y="0" width="32" height="32" fill="#12130f"/>
+  <rect x="3" y="3" width="26" height="3" fill="#ffdd00"/>
+  <rect x="3" y="26" width="26" height="3" fill="#ffdd00"/>
+  <text x="16" y="23" textLength="18" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Arial Narrow, Liberation Sans Narrow, Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#ffdd00">S</text>
+</svg>

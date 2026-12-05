@@ -1,0 +1,174 @@
+# Checks on every push. Cloudflare deploys regardless, so this is the safety net
+# and not the gate: the gate is "node tools/check.mjs" on the laptop, which the
+# review, update and deploy skills all refuse to pass on a blocker.
+# The Build line in PROGRESS.md says where the finished pages are: "static", or
+# no line, means site/ and no build; "astro <version>" means npm ci and
+# npm run build first, and everything after that reads dist/.
+# The checker, HTML validity and secret scanning turn the run red. The link
+# check stays advisory, because it reaches out to other people's servers and
+# their bad afternoon is not the owner's problem.
+# Runs in GitHub's cloud, so nothing needs installing on the owner's laptop.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # The updater writes over the owner's folder and the gate decides whether a
+  # commit happens, so both keep their own tests and both run on every push, in
+  # the kit's repository and in theirs. Neither needs anything installed: plain
+  # Node and git, throwaway folders in the runner's temp directory, and neither
+  # one looks at this project.
+  kit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies and Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx --yes playwright install --with-deps chromium
+      - name: The checker keeps its promises
+        run: node tools/check.test.mjs
+      - name: Every design passes the checker
+        run: |
+          fail=0
+          for dir in templates/*/; do
+            [ -f "${dir}index.html" ] || continue
+            echo "::group::${dir}"
+            if ! node tools/check.mjs --design "$dir"; then fail=1; fi
+            echo "::endgroup::"
+          done
+          exit "$fail"
+      - name: The two skill folders match
+        run: |
+          if ! diff -rq .agents/skills .claude/skills; then
+            echo "::error::.agents/skills and .claude/skills have drifted. Skills are canonical in .agents/skills, and .claude/skills is the copy."
+            exit 1
+          fi
+      - name: The updater keeps its promises
+        run: node tools/update-kit.test.mjs
+      - name: The gate fires on the right commands
+        run: node tools/hook-gate.test.mjs
+
+      # AGENTS.md is the whole of what an assistant is told before it starts,
+      # and Codex reads only the first project_doc_max_bytes of it. That
+      # default is 32 KiB -- PROJECT_DOC_MAX_BYTES = 32 * 1024 in the
+      # openai/codex source, documented at
+      # https://developers.openai.com/codex/guides/agents-md (checked
+      # 2026-09-15). Past it Codex truncates in silence: no warning in the
+      # TUI, in /stats, in exec or in the editor extension. Nothing looks
+      # wrong; the assistant has simply never read the end of the file, and
+      # the end of the file is where the hard rules are. Codex also joins
+      # every AGENTS.md from the repository root down to the folder it is
+      # working in and spends one budget across all of them, so a pack that
+      # drops another one in spends the same 32 KiB, which is why this counts
+      # them all. Nothing enforced this before, and there was 7 KB left.
+      - name: AGENTS.md fits in the budget Codex reads
+        run: |
+          cap=32768
+          warn=29491
+          files=$(git ls-files '*AGENTS.md' | grep -v '^node_modules/' || true)
+          if [ -z "$files" ]; then echo "no AGENTS.md is tracked in this repository"; exit 1; fi
+          size=$(cat $files | wc -c)
+          echo "$(echo "$files" | tr '\n' ' ')-- $size bytes of a $cap byte budget, $((cap - size)) spare."
+          if [ "$size" -gt "$cap" ]; then
+            echo "::error file=AGENTS.md::AGENTS.md is $size bytes and Codex reads the first $cap. Everything past that is dropped without a word, and the hard rules are at the end of the file. Take something out, or move it into docs/ and leave a line here pointing at it."
+            exit 1
+          fi
+          if [ "$size" -gt "$warn" ]; then
+            echo "::warning file=AGENTS.md::AGENTS.md is $size bytes, within $((cap - size)) of the $cap byte limit. The next few paragraphs added here are the ones that push the hard rules out of sight."
+          fi
+
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Is there a site yet, and who builds it?
+        id: has-site
+        run: |
+          if ls site/*.html >/dev/null 2>&1 || ls src/pages/*.astro >/dev/null 2>&1; then echo "yes=true" >> "$GITHUB_OUTPUT"; else echo "yes=false" >> "$GITHUB_OUTPUT"; fi
+          if grep -qiE '^Build:[[:space:]]*astro' PROGRESS.md 2>/dev/null; then
+            echo "generator=astro" >> "$GITHUB_OUTPUT"
+            echo "folder=dist" >> "$GITHUB_OUTPUT"
+          else
+            echo "generator=none" >> "$GITHUB_OUTPUT"
+            echo "folder=site" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.has-site.outputs.yes == 'true' && steps.has-site.outputs.generator != 'astro'
+        with:
+          node-version: '22'
+
+      # With the generator on, the runner uses the same Node the hosts use:
+      # .node-version is the one file that pins Cloudflare Pages and Netlify.
+      - uses: actions/setup-node@v4
+        if: steps.has-site.outputs.yes == 'true' && steps.has-site.outputs.generator == 'astro'
+        with:
+          node-version-file: '.node-version'
+
+      # Only when the Build line says so. The local build is the real gate: the
+      # skills refuse to push until it has run clean, so a failure here means a
+      # push that skipped that step.
+      - name: Build the site
+        if: steps.has-site.outputs.yes == 'true' && steps.has-site.outputs.generator == 'astro'
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: HTML is valid
+        if: steps.has-site.outputs.yes == 'true'
+        run: npx --yes html-validate@11 "${{ steps.has-site.outputs.folder }}/**/*.html"
+
+      - name: The kit's own checker
+        if: steps.has-site.outputs.yes == 'true'
+        run: |
+          npm install --no-audit --no-fund
+          npx --yes playwright install --with-deps chromium
+          node tools/check.mjs ${{ steps.has-site.outputs.folder }}
+
+      - name: Links resolve (advisory)
+        if: steps.has-site.outputs.yes == 'true'
+        continue-on-error: true
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --root-dir "${{ github.workspace }}/${{ steps.has-site.outputs.folder }}" --accept 200..=299,403,429 './${{ steps.has-site.outputs.folder }}/**/*.html'
+          fail: false
+          failIfEmpty: false
+
+      # gitleaks-action itself requires a paid licence for organisation-owned
+      # repositories. The scanner CLI remains open source, so install a pinned,
+      # checksum-verified release and run it directly instead.
+      - name: Install Gitleaks CLI
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl --fail --location --silent --show-error \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}" \
+            --output "$RUNNER_TEMP/$archive"
+          cd "$RUNNER_TEMP"
+          echo "$GITLEAKS_SHA256  $archive" | sha256sum --check
+          tar -xzf "$archive" gitleaks
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: No secrets committed
+        run: gitleaks git --redact --verbose .
+
+      - name: Private notes stay private
+        run: |
+          if [ -e site/brief.md ] || ls site/content >/dev/null 2>&1; then
+            echo "content/ material found inside site/"; exit 1
+          fi

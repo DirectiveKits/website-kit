@@ -1,0 +1,19 @@
+Directive Website Kit
+Copyright (c) 2026 Directive Systems Pty Ltd
+
+This project is licensed under the MIT License. See LICENSE.
+
+The website you build with this kit is your own work. The MIT licence does
+not apply to your content, your accounts, or your finished site. Those are
+yours.
+
+Fonts. Display fonts shipped in templates/ remain under their own SIL Open
+Font Licence. Each font file is accompanied by its OFL text (for example
+bevan-OFL.txt, baloo2-OFL.txt). Those licences are unchanged and travel with
+the font.
+
+Trademarks. The MIT licence does not grant any right to the names or marks
+Directive, Directive Systems, Directive Kits, Directive Website Kit,
+Website Kit, or the Directive logo. You may say that a website was built
+with this kit. You may not name a fork or a modified kit "Directive Kits",
+or present it as made or endorsed by Directive Systems Pty Ltd.

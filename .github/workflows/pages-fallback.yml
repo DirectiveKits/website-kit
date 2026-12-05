@@ -1,0 +1,68 @@
+# The fallback host, for the day Cloudflare holds a new account back. Manual
+# trigger only, on the owner's decision, after the facts in docs/hosts.md have
+# been read to them. Needs: Settings, Pages, Source: GitHub Actions. On GitHub
+# Free, Pages publishes only from a public repository (checked 2026-09-13).
+# Do not make this repository public to use it: content/ holds the owner's
+# private brief, and the kit in it is licensed to one business and is not theirs
+# to publish (see LICENSE). Either move the site folder to a separate public
+# repository of its own, or use a paid GitHub plan. Only site/ is uploaded
+# either way, with an empty .nojekyll touched into it here in the runner so
+# GitHub serves files beginning with "_" as they are; nothing is written to the
+# repository. Adding a custom domain on this Actions path creates no CNAME
+# commit; that commit belongs to the branch-publishing path, which this does not
+# use (checked 2026-09-13). GitHub Pages sets no custom headers and reads no
+# _redirects file, so the checker skips its header checks when the host is
+# GitHub. A project site answers at https://<owner>.github.io/<repo>/ until a
+# custom domain is on it.
+# The Build line in PROGRESS.md says where the finished pages are: "static", or
+# no line, uploads site/ as it is; "astro <version>" runs npm ci and
+# npm run build first and uploads dist/ instead.
+name: Deploy to GitHub Pages (fallback)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Which folder is the site?
+        id: folder
+        run: |
+          if grep -qiE '^Build:[[:space:]]*astro' PROGRESS.md 2>/dev/null; then
+            echo "generator=astro" >> "$GITHUB_OUTPUT"
+            echo "path=dist" >> "$GITHUB_OUTPUT"
+          else
+            echo "generator=none" >> "$GITHUB_OUTPUT"
+            echo "path=site" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.folder.outputs.generator == 'astro'
+        with:
+          node-version-file: '.node-version'
+      - name: Build the site
+        if: steps.folder.outputs.generator == 'astro'
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Keep files beginning with an underscore
+        run: touch ${{ steps.folder.outputs.path }}/.nojekyll
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ steps.folder.outputs.path }}
+      - id: deployment
+        uses: actions/deploy-pages@v5

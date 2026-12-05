@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Cutthroat Barbers">
+  <rect width="64" height="64" fill="#f3eced"/>
+  <rect x="6" y="6" width="9" height="52" fill="#1b4a66"/>
+  <rect x="21" y="6" width="37" height="4" fill="#14120f"/>
+  <rect x="21" y="54" width="37" height="4" fill="#14120f"/>
+  <text x="39" y="44" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="36" fill="#14120f">C</text>
+</svg>

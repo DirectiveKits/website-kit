@@ -1,0 +1,85 @@
+---
+// The one file the header, the nav, the footer and the head boilerplate live
+// in. Every page wraps itself in this, so a change to the nav is one edit
+// instead of one per page. That is the whole reason the generator exists.
+//
+// This copy is the scaffold's example. When activate.mjs runs, it rebuilds this
+// file from the site the owner already has: their own header, their own footer,
+// their own head lines, with every link made root-relative and every nav item
+// wired to the current prop below. Read that file, not this one, once the
+// generator is on.
+//
+// The design's styles.css is not touched and not imported here: it sits in
+// public/ and is linked exactly as the static site linked it, so the design
+// stays one plain stylesheet that works with or without the generator.
+
+interface Props {
+  /** The <title> of this page. Unique on every page; the checker blocks a repeat. */
+  title: string;
+  /** The meta description of this page. Unique on every page. */
+  description: string;
+  /** This page's own address, e.g. "https://example.pages.dev/about/". Ends in a slash. */
+  canonical?: string;
+  /** The nav href this page is, e.g. "/about/". The matching nav item gets aria-current="page". */
+  current?: string;
+  /** Keep this page out of search results. True on the 404 page only. */
+  noindex?: boolean;
+}
+
+const { title, description, canonical, current = "/", noindex = false } = Astro.props;
+
+// The nav in one place. Edit this list, not the markup below.
+const nav = [
+  { href: "/", label: "Home" },
+  { href: "/about/", label: "About" },
+  { href: "/services/", label: "Services" },
+];
+---
+
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content={description}>
+{noindex && <meta name="robots" content="noindex">}
+{canonical && <link rel="canonical" href={canonical}>}
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:type" content="website">
+{canonical && <meta property="og:url" content={canonical}>}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="jump" href="#main">Skip to the page</a>
+
+<header class="mast">
+  <div class="hold mast__row">
+    <a class="mark" href="/">Your business</a>
+    <nav class="mast__nav" aria-label="On this site">
+      {nav.map((item) => (
+        <a href={item.href} aria-current={current === item.href ? "page" : undefined}>{item.label}</a>
+      ))}
+    </nav>
+    <a class="mast__tel" href="tel:+61400000000">Call 0400 000 000</a>
+  </div>
+</header>
+
+<main id="main">
+  <slot />
+</main>
+
+<footer id="contact">
+  <div class="hold foot">
+    <p><a href="tel:+61400000000">0400 000 000</a></p>
+    <p><a href="mailto:hello@example.com">hello@example.com</a></p>
+  </div>
+  <div class="hold foot__end">
+    <p>&copy; 2026 Your business</p>
+  </div>
+</footer>
+
+</body>
+</html>

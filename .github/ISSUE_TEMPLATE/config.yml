@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ask a question
+    url: https://github.com/DirectiveKits/website-kit/discussions
+    about: Questions about using the kit, and which step to take next, belong in Discussions.

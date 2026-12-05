@@ -1,0 +1,103 @@
+---
+// The page the nav item points at, listing the collection. Without it
+// /services/ is an address the site names and does not have, which the checker
+// blocks; activation adds that nav item to src/layouts/Base.astro when it
+// brings this example in, because a page nothing links to is a blocker too.
+// Part of the collection example: activate.mjs leaves it in tools/generator/
+// unless it is run with --with-collection.
+//
+// The two entries under src/content/services/ are a plumber's, invented, and
+// they are here to show the shape. Delete them, write the owner's own from
+// content/brief.md, and rewrite the two headings and the lead below in the
+// owner's voice while you are here.
+import Base from "../../layouts/Base.astro";
+import { getCollection } from "astro:content";
+
+// The business name, written here by activate.mjs from the site it converted.
+// Left empty the titles still read and still differ, which is what the checker
+// asks of them; type it in if these four files were brought across by hand.
+const business = "";
+const named = (heading) => (business ? `${heading} | ${business}` : heading);
+
+const services = (await getCollection("services")).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<Base
+  title={named("The jobs we take on")}
+  description="Every job this business takes on, one page each, with what is included, what it costs and how long it takes."
+  current="/services/"
+>
+
+  <section id="title">
+    <div class="hold">
+      <div class="column">
+        <h1>The jobs we take on</h1>
+        <p>One page each, so you can read the one you rang about instead of the four you did not.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="hold">
+      <ul class="column list">
+        {services.map((entry) => (
+          <li>
+            <h2><a href={`/services/${entry.id}/`}>{entry.data.title}</a></h2>
+            <p>{entry.data.description}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+</Base>
+
+<style>
+  /* The only CSS the generator adds to a page, and it adds it here because
+     these two pages are not in the design: the design's stylesheet paints the
+     ground and the padding of #title and #services, and it has no opinion at
+     all about how wide the words inside them should run, or about what goes
+     between a heading and the paragraph under it. Those are the two missing
+     opinions. 30em holds every paragraph inside the 45 to 75 characters
+     tools/check.mjs measures at 1440 whatever body face the design sets, and
+     centring the column keeps the section from leaving a hole down one side.
+
+     This is a floor, not a design. The day this page is written properly it
+     gets the design's own section classes, the way site/page/index.html has
+     them, and this block goes. */
+  .column {
+    max-width: 30em;
+    margin-inline: auto;
+  }
+
+  /* :global, because on the page beside this one the words come out of
+     Markdown and Astro scopes only what is written here. Every design in the
+     kit sets margin: 0 on its headings and supplies the rhythm from its own
+     section classes, which is right there and leaves nothing under a heading
+     here: a display face at a line-height under 1 puts its descenders through
+     the first line of the paragraph below it, and the checker calls that two
+     things on top of each other. */
+  .column :global(h1),
+  .column :global(h2) {
+    margin-block-end: 0.5em;
+  }
+
+  .column :global(p) {
+    margin-block-end: 1em;
+  }
+
+  .column :global(p:last-child) {
+    margin-block-end: 0;
+  }
+
+  .list {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .list li + li {
+    margin-top: 2rem;
+  }
+</style>

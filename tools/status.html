@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website Kit — progress</title>
+<meta name="robots" content="noindex">
+<!-- No external requests. The progress board is the page the owner watches all
+     session, and it works the same on a bad connection or none at all, which is
+     the rule the rest of the kit is held to. System faces throughout. -->
+<style>
+  :root {
+    --ground: #f4f1ea;
+    --ink: #1d242b;
+    --gold: #dfae4a;
+    --brown: #241a06;
+    --sage: #545e58;
+    --rule: #ddd7cb;
+    --card: #fbf9f5;
+    --display: "Segoe UI Semibold", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 22px 20px 56px; }
+
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 14px; margin-bottom: 22px; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin: 0 0 6px;
+  }
+  h1 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(26px, 6vw, 38px);
+    line-height: 1.08;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  h1 .sub { display: block; color: var(--sage); font-weight: 600; }
+
+  h2 {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin: 0 0 10px;
+  }
+  section { margin-bottom: 26px; }
+
+  .banner {
+    background: var(--brown);
+    color: var(--gold);
+    border-radius: 3px;
+    padding: 14px 16px;
+    font-family: var(--display);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .banner span { display: block; font-family: var(--body); font-size: 14px; font-weight: 400; color: #efe6d2; margin-top: 5px; }
+
+  ol.steps { list-style: none; margin: 0; padding: 0; }
+  ol.steps li {
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  ol.steps li:last-child { border-bottom: 0; }
+  .tick {
+    flex: 0 0 auto;
+    width: 19px; height: 19px;
+    margin-top: 2px;
+    border-radius: 50%;
+    border: 2px solid var(--sage);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    line-height: 1;
+    color: transparent;
+  }
+  li.done .tick { background: var(--brown); border-color: var(--brown); color: var(--gold); }
+  li.done .label { color: var(--sage); }
+  li.next .tick { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(223,174,74,0.35); }
+  .label { flex: 1 1 auto; }
+  .label b { font-weight: 600; }
+  .label i { font-style: normal; color: var(--sage); display: block; font-size: 13.5px; }
+  li.next .label b { color: var(--ink); }
+  .nowtag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: var(--gold);
+    color: var(--brown);
+    border-radius: 2px;
+    padding: 2px 6px;
+    margin-left: 7px;
+    white-space: nowrap;
+  }
+
+  dl.facts { margin: 0; display: grid; grid-template-columns: minmax(96px, auto) 1fr; gap: 5px 14px; }
+  dl.facts dt {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sage);
+    padding-top: 3px;
+  }
+  dl.facts dd { margin: 0; overflow-wrap: anywhere; }
+  dl.facts dd.pending { color: var(--sage); font-style: italic; }
+  dl.facts dd a { color: var(--ink); }
+
+  .cards { display: grid; gap: 12px; }
+  @media (min-width: 620px) { .cards { grid-template-columns: 1fr 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--gold);
+    border-radius: 3px;
+    padding: 11px 13px;
+  }
+  .card h3 {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin: 0 0 6px;
+  }
+  .card p { margin: 0 0 5px; }
+  .card p:last-child { margin-bottom: 0; }
+  .card ul { margin: 0; padding-left: 17px; }
+  .card li { margin-bottom: 3px; }
+  .more { color: var(--sage); font-size: 13px; }
+
+  .empty {
+    border: 1px dashed var(--rule);
+    border-radius: 3px;
+    padding: 18px;
+    color: var(--sage);
+    background: var(--card);
+  }
+  .empty b { color: var(--ink); font-family: var(--display); font-size: 17px; display: block; margin-bottom: 4px; font-weight: 600; }
+
+  footer {
+    margin-top: 30px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--sage);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    justify-content: space-between;
+  }
+  footer a { color: var(--sage); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Directive Kits</p>
+    <h1>Website Kit<span class="sub" id="subject"></span></h1>
+  </header>
+
+  <div id="main"></div>
+
+  <footer>
+    <span id="stamp">reading files…</span>
+    <span id="support"></span>
+  </footer>
+</div>
+
+<script>
+// A status board for the assistant's browser pane. It reads the same plain
+// files the assistant reads and shows nothing of its own. No framework, no
+// build step: it is served from the project root by the status launch config.
+
+const ROOT = "../";
+const SOURCES = {
+  progress: "PROGRESS.md",
+  brief: "content/brief.md"
+};
+// Facts from PROGRESS.md, in the order they are worth reading.
+const FACT_ORDER = ["Business", "Live URL", "Cloudflare project", "Assistant", "Mode", "Familiarity", "Kit version"];
+const SUBJECT_KEY = "Business";
+const WAITING = {
+  title: "Waiting for the interview",
+  body: "The business brief has not been written yet. It fills in during the discover step, and this page fills in with it."
+};
+
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// The only markdown this page understands: headings, list items, checkboxes,
+// and inline links. Everything else is printed as the owner wrote it.
+const inline = (s) => esc(s)
+  .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, h) => '<a href="' + h + '">' + t + "</a>")
+  .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+  .replace(/`([^`]+)`/g, "<code>$1</code>");
+
+const isPlaceholder = (line) => {
+  const t = line.replace(/^[-*]\s+/, "").replace(/^\d+\.\s+/, "").trim();
+  if (!t) return true;
+  const value = t.includes(":") ? t.slice(t.indexOf(":") + 1).trim() : t;
+  return /^_[^_]*_$/.test(value) || value === "";
+};
+
+const clean = (lines) => {
+  const out = [];
+  let inComment = false;
+  for (const raw of lines) {
+    let line = raw;
+    if (inComment) { if (line.includes("-->")) { inComment = false; line = line.slice(line.indexOf("-->") + 3); } else continue; }
+    line = line.replace(/<!--[\s\S]*?-->/g, "");
+    if (line.includes("<!--")) { inComment = true; line = line.slice(0, line.indexOf("<!--")); }
+    if (!line.trim()) continue;
+    if (isPlaceholder(line)) continue;
+    out.push(line.trim());
+  }
+  return out;
+};
+
+const fetchText = async (name) => {
+  try {
+    const res = await fetch(ROOT + name + "?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) return null;
+    return await res.text();
+  } catch (e) { return null; }
+};
+
+const parseProgress = (text) => {
+  const facts = {};
+  const steps = [];
+  const log = [];
+  let section = "";
+  for (const raw of (text || "").split(/\r?\n/)) {
+    const line = raw.trim();
+    const heading = line.match(/^##\s+(.*)$/);
+    if (heading) { section = heading[1].trim(); continue; }
+    const box = line.match(/^[-*]\s+\[([ xX])\]\s+(.*)$/);
+    if (box) {
+      const body = box[2];
+      const split = body.indexOf(":");
+      steps.push({
+        done: box[1].toLowerCase() === "x",
+        title: (split > 0 ? body.slice(0, split) : body).replace(/^\d+\.\s*/, "").trim(),
+        detail: split > 0 ? body.slice(split + 1).trim() : ""
+      });
+      continue;
+    }
+    if (section === "Log" && /^[-*]\s+/.test(line) && !isPlaceholder(line)) { log.push(line.replace(/^[-*]\s+/, "")); continue; }
+    if (!section) {
+      const fact = line.match(/^([A-Za-z][A-Za-z ]{1,28}):\s*(.*)$/);
+      if (fact) facts[fact[1].trim()] = fact[2].trim();
+    }
+  }
+  return { facts, steps, log };
+};
+
+// Every `## heading` of a brief-style file that still holds real content.
+const parseSections = (text) => {
+  const out = [];
+  let current = null;
+  for (const raw of (text || "").split(/\r?\n/)) {
+    const heading = raw.match(/^##\s+(.*)$/);
+    if (heading) { current = { heading: heading[1].trim(), lines: [] }; out.push(current); continue; }
+    if (current) current.lines.push(raw);
+  }
+  return out.map((s) => ({ heading: s.heading, lines: clean(s.lines) })).filter((s) => s.lines.length);
+};
+
+const renderFacts = (facts) => {
+  const rows = FACT_ORDER.filter((k) => k in facts).map((k) => {
+    const v = facts[k];
+    const pending = /^_.*_$/.test(v) || !v;
+    const shown = pending ? "not yet" : inline(v);
+    return "<dt>" + esc(k) + "</dt><dd" + (pending ? ' class="pending"' : "") + ">" + shown + "</dd>";
+  });
+  return rows.length ? '<section><h2>This session</h2><dl class="facts">' + rows.join("") + "</dl></section>" : "";
+};
+
+const renderSteps = (steps) => {
+  if (!steps.length) return "";
+  const next = steps.findIndex((s) => !s.done);
+  const items = steps.map((s, i) => {
+    const cls = s.done ? "done" : (i === next ? "next" : "");
+    return '<li class="' + cls + '"><span class="tick">&#10003;</span><span class="label"><b>' + esc(s.title) + "</b>" +
+      (i === next ? '<span class="nowtag">next</span>' : "") +
+      (s.detail ? "<i>" + inline(s.detail) + "</i>" : "") + "</span></li>";
+  });
+  const doneCount = steps.filter((s) => s.done).length;
+  return '<section><h2>Steps &middot; ' + doneCount + " of " + steps.length + ' done</h2><ol class="steps">' + items.join("") + "</ol></section>";
+};
+
+const renderCards = (heading, sections) => {
+  if (!sections.length) return "";
+  const cards = sections.map((s) => {
+    const bullets = s.lines.filter((l) => /^[-*]\s+/.test(l));
+    let body;
+    if (bullets.length && bullets.length === s.lines.length) {
+      const shown = bullets.slice(0, 8);
+      body = "<ul>" + shown.map((l) => "<li>" + inline(l.replace(/^[-*]\s+/, "")) + "</li>").join("") +
+        (bullets.length > shown.length ? '<li class="more">and ' + (bullets.length - shown.length) + " more</li>" : "") + "</ul>";
+    } else {
+      const shown = s.lines.slice(0, 6);
+      body = shown.map((l) => "<p>" + inline(l.replace(/^[-*]\s+/, "")) + "</p>").join("") +
+        (s.lines.length > shown.length ? '<p class="more">and ' + (s.lines.length - shown.length) + " more</p>" : "");
+    }
+    return '<div class="card"><h3>' + esc(s.heading) + "</h3>" + body + "</div>";
+  });
+  return "<section><h2>" + esc(heading) + '</h2><div class="cards">' + cards.join("") + "</div></section>";
+};
+
+const renderLog = (log) => {
+  if (!log.length) return "";
+  const last = log.slice(-3);
+  return '<section><h2>Lately</h2><div class="card">' + last.map((l) => "<p>" + inline(l) + "</p>").join("") + "</div></section>";
+};
+
+let lastHtml = null;
+
+const draw = async () => {
+  const [progressText, briefText] = await Promise.all([fetchText(SOURCES.progress), fetchText(SOURCES.brief)]);
+  const { facts, steps, log } = parseProgress(progressText);
+  const sections = parseSections(briefText);
+
+  const subject = facts[SUBJECT_KEY];
+  document.getElementById("subject").textContent =
+    subject && !/^_.*_$/.test(subject) ? subject : "";
+  document.title = (subject && !/^_.*_$/.test(subject) ? subject + " — " : "") + "Website Kit progress";
+
+  const next = steps.find((s) => !s.done);
+  const banner = next
+    ? '<section><div class="banner">Next: ' + esc(next.title) + (next.detail ? "<span>" + inline(next.detail) + "</span>" : "") + "</div></section>"
+    : (steps.length ? '<section><div class="banner">Every step done.<span>The site is live and yours to change.</span></div></section>' : "");
+
+  const facts_html = renderFacts(facts);
+  const body = sections.length
+    ? renderCards("The business", sections)
+    : '<section><h2>The business</h2><div class="empty"><b>' + WAITING.title + "</b>" + WAITING.body + "</div></section>";
+
+  const html = progressText === null
+    ? '<section><div class="empty"><b>No PROGRESS.md yet</b>This page is served from the project root; start the status server from there.</div></section>'
+    : banner + renderSteps(steps) + facts_html + body + renderLog(log);
+  // Only touch the DOM when something actually changed, so a redraw never
+  // moves the page under the reader.
+  if (html !== lastHtml) {
+    document.getElementById("main").innerHTML = html;
+    lastHtml = html;
+  }
+
+  const stamp = new Date().toLocaleTimeString();
+  document.getElementById("stamp").textContent = "updated " + stamp;
+  const support = facts["Support"] || "";
+  document.getElementById("support").innerHTML = support ? inline(support) : "";
+};
+
+draw();
+setInterval(draw, 4000);
+</script>
+</body>
+</html>

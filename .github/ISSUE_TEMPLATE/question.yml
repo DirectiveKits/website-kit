@@ -1,0 +1,41 @@
+name: Question
+description: A question about using the kit. Discussions is the better place for this.
+title: "Question: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Questions are easier to find later in [Discussions](https://github.com/DirectiveKits/website-kit/discussions). Use this form if you would rather open an issue.
+
+        Do not include a home address, a personal phone number, a private email, or a photograph that still carries a location.
+  - type: dropdown
+    id: step
+    attributes:
+      label: Which step were you on?
+      options:
+        - start
+        - discover
+        - build
+        - review
+        - deploy
+        - update
+        - pages
+        - domain
+        - getting found
+        - refresh
+        - Not sure yet
+    validations:
+      required: true
+  - type: textarea
+    id: trying
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you already tried?
+      description: The guide you read, or the sentence you said to your assistant.
+    validations:
+      required: false

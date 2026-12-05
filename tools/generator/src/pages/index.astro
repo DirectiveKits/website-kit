@@ -1,0 +1,33 @@
+---
+// The home page, as the generator sees it: the design's own sections, and
+// nothing else. The head, the header, the nav and the footer are in
+// ../layouts/Base.astro and arrive around this markup at build time.
+//
+// activate.mjs writes the real version of this file from site/index.html: the
+// contents of <main> land here unchanged, the title and description move up
+// into the props below, and every link is made root-relative. This copy is the
+// shape to expect, with one section standing in for a design's five.
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title="Your business | What you do, and where"
+  description="One sentence a stranger reads in a search result. Between 50 and 155 characters, and different on every page."
+  current="/"
+>
+
+  <section id="hero">
+    <div class="hold">
+      <h1>The two-part line the design's hero carries.</h1>
+      <p>The lead paragraph, in the owner's words, from content/brief.md.</p>
+      <a class="ring" href="tel:+61400000000">Call 0400 000 000</a>
+    </div>
+  </section>
+
+  <!--
+    A brace in body copy is a JSX expression here, so a price written as
+    &#123;15&#125; has to be escaped. activate.mjs does that for the pages it
+    converts, and the checker warns on any that arrive later.
+  -->
+
+</Base>

@@ -1,0 +1,58 @@
+name: Bug report
+description: Something in the kit went wrong, or a check did the wrong thing.
+title: "Bug: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Say which step you were on, and what was on the screen. Leave out a home address, a personal phone number, a private email, and any photograph that still carries a location.
+  - type: dropdown
+    id: step
+    attributes:
+      label: Which step were you on?
+      description: The step in PROGRESS.md, or the closest one.
+      options:
+        - start
+        - discover
+        - build
+        - review
+        - deploy
+        - update
+        - pages
+        - domain
+        - getting found
+        - refresh
+        - Not a step. It is the kit itself.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened instead?
+      description: Paste the checker's lines if it printed any. A screenshot of the page is useful. A screenshot of a dashboard is useful if it shows no account email.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Kit version
+      description: The one line in KIT-VERSION.
+      placeholder: website-kit 1.2.0
+    validations:
+      required: true
+  - type: dropdown
+    id: computer
+    attributes:
+      label: Computer
+      options:
+        - Windows
+        - Mac
+        - Something else
+    validations:
+      required: true

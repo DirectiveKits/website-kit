@@ -1,0 +1,119 @@
+# Directive Website Kit
+
+![Nine finished designs, then the Tempo preview on a laptop: one headline is changed, the checker says the design is ready, and undo puts the old headline back.](docs/demo.gif)
+
+Build and safely keep changing a small-business website you own, with Claude Code.
+
+Preview before it goes live. Undo any change. Keep the files, the hosting and the logins in your name.
+
+This is a guided kit for Claude Code, Claude desktop and Codex. It is free and open source (MIT). Nine distinctive designs are included. A checker runs in a real browser before anything is published. When you want to change the hours next month, you open the same folder and say what changed.
+
+## What you get that a plain starter does not
+
+- **Nine designs**, each with a point of view: trades, cafés, gyms, farms, bands, landscapers, wine bars, barbers and pet care. They look finished before you have a single photograph. See them at [directivekits.com/designs](https://directivekits.com/designs/).
+- **Checks that run in a real browser**, not a guess: contrast against the paint actually behind the text, layout on a phone, leftover sample content, broken links, and a few things an eager assistant will ship happily if nobody looks.
+- **A change loop you can trust months later.** Preview on your laptop, run the checks, then publish. If a change goes wrong, say "undo that." Every version is kept in a GitHub repository that belongs to you.
+- **Accounts in your name.** GitHub and Cloudflare (or another host you choose) are yours. Hosting on Cloudflare's free plan costs nothing. If this project disappeared tomorrow, your site would keep working.
+
+It is not a website builder you log into, and it is not a prompt pack. It is a folder of guidance, designs and tools that stays on your computer.
+
+## First command
+
+The simplest path is to use this repository as a GitHub template (the green **Use this template** button). Make your copy **private**: it will hold your working notes and original photos, which can carry the place they were taken. The website itself lives in `site/` and is what gets published.
+
+Or, in a terminal:
+
+```bash
+git clone https://github.com/DirectiveKits/website-kit.git my-site
+cd my-site
+```
+
+Open that folder in Claude Code (or Codex) and send this message:
+
+> Read AGENTS.md and begin with the start skill.
+
+Your assistant reads `PROGRESS.md`, tells you which step you are on, and takes it from there. There are six steps to a live website: start, discover, build, review, deploy, update. More pages, your own web address, and getting found on Google wait until you want them.
+
+A start guide with a picture of every screen is at [directivekits.com/kits/website/start](https://directivekits.com/kits/website/start/). [docs/getting-set-up.md](docs/getting-set-up.md) is the same thing without the pictures.
+
+## What you need first
+
+Be plain about this: the first half hour is the hardest part, especially if you do not usually use a terminal.
+
+- A computer (Windows or a Mac).
+- [Claude Code](https://code.claude.com/docs/en/overview) with a Claude Pro plan, or Codex. The kit also works inside the Claude desktop app.
+- [Node.js](https://nodejs.org) 20 or newer (the LTS button is the right one).
+- Git, which Windows does not always include.
+- A free [GitHub](https://github.com) account, and a free [Cloudflare](https://dash.cloudflare.com) account (or another host; see [docs/hosts.md](docs/hosts.md)). Cloudflare can involve a short waiting period, so do the accounts a day or two before you want to go live.
+
+If you get stuck, tell your assistant what you can see on the screen first. Then see [the stuck page](https://directivekits.com/stuck) or open a GitHub issue.
+
+## The nine designs
+
+| Design | Built for |
+|---|---|
+| **Bold Trade** | Trades, mechanics, removals, emergency call-outs |
+| **Warm Local** | Cafés, bakeries, florists, salons, bookshops |
+| **Tempo** | Gyms, martial arts, run clubs, dance and swim schools |
+| **Field** | Florists, farm gates, markets, growers, nurseries |
+| **Marquee** | Bands, DJs, event hire, mobile bars, food trucks |
+| **Groundwork** | Landscapers, builders, renovators, paving, fencing |
+| **Late Table** | Wine bars, small restaurants, bistros, pubs |
+| **Ink** | Barbers, tattoo studios, record shops, bike shops |
+| **Whistle** | Dog groomers, vets, pet sitters, kennels, trainers |
+
+You do not have to use one. They are there so you are never starting from a blank page. Use one as it is, take one as a starting point, start from a website you already have, or describe something of your own. The same checks run either way.
+
+## Keeping it changing safely
+
+Open the folder in your assistant any time and say what you want changed. It edits, shows you a preview, saves a version, and your host publishes it in about a minute.
+
+- To go back, say **undo that**. See [docs/rollback.md](docs/rollback.md).
+- When the business outgrows one page, say what you need. See [docs/pages.md](docs/pages.md).
+- For `yourbusiness.com.au` instead of the free address, say **I want my own domain**. See [docs/your-own-domain.md](docs/your-own-domain.md).
+- To be found on Google, say **get me found**. For most local businesses, a [Google Business Profile](https://www.google.com/business/) matters more than the website in the first year.
+
+`YOUR-SITE.md` appears when you go live. It is your own page: what you own, where it lives, what it costs, and who to log in as. Nothing in the kit overwrites it.
+
+## What's in this folder
+
+- `AGENTS.md` — the instructions your assistant follows
+- `CLAUDE.md` — one line, pointing at `AGENTS.md`
+- `.agents/skills/` and `.claude/skills/` — one guide per job: start, discover, build, review, deploy, update, then pages, domain, getting-found, refresh, help, and update-kit
+- `tools/` — the checker, a preview on your own laptop, and a build-tool scaffold that stays off unless you ask
+- `content/` — your business brief and raw photos. Private. Never published.
+- `site/` — your website. Empty until you build it. This is what your host publishes.
+- `docs/` — getting set up, hosts, pages, enquiries, getting found, rollback, your own domain
+- `templates/` — the nine designs, each with a front page, a second page and a not-found page
+- `PROGRESS.md` — where you are up to
+
+## Keep your copy private
+
+**Your working repository should be private.** Choose Private when you create it.
+
+The kit is free to use and to share. Your copy is private because `content/` holds your working notes and the original photographs straight off your phone, which often carry the location they were taken at. The website in `site/` is published either way; there is no reason for the rest of it to be.
+
+## Support
+
+This is a best-effort, free project. There is no promised response time.
+
+1. Tell your assistant what is on the screen. Most things it can talk you through.
+2. Check [directivekits.com/stuck](https://directivekits.com/stuck).
+3. Open a [GitHub issue](https://github.com/DirectiveKits/website-kit/issues).
+4. Or email [support@directivekits.com](mailto:support@directivekits.com) and say which step you were on.
+
+Updates: `KIT-VERSION` says which version you have. Say "update the kit" and it takes the new instructions, guides and designs, and leaves your content, your site and your progress alone.
+
+## Licence, fonts and trademarks
+
+MIT, Copyright 2026 Directive Systems Pty Ltd. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+The short version: you may use, change, share and build with this kit, including for client work. The website you build is yours. Display fonts in the designs stay under their own SIL Open Font Licence, shipped beside the font files. The Directive names and logo are not included; you may say a site was built with this kit, but a fork should not call itself Directive Kits.
+
+If this saved you a weekend, [say hello](https://mashprime.dev/contact/).
+
+## Who made it
+
+Directive Website Kit is made by [Mash J Prime](https://mashprime.dev) and [Directive Systems Pty Ltd](https://directivesystems.com.au).
+
+Kit version: see [KIT-VERSION](KIT-VERSION).

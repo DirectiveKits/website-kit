@@ -1,0 +1,106 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git pull --no-rebase)",
+      "Bash(git revert:*)",
+      "Bash(git remote:*)",
+      "Bash(git config user.name:*)",
+      "Bash(git config user.email:*)",
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "Bash(sips:*)",
+      "Bash(powershell -ExecutionPolicy Bypass -File tools/resize.ps1:*)",
+      "Bash(powershell -ExecutionPolicy Bypass -File tools/serve.ps1:*)",
+      "Bash(python3 -m http.server:*)",
+      "Bash(node --version)",
+      "Bash(node tools/check.mjs:*)",
+      "Bash(node tools/update-kit.mjs:*)",
+      "Bash(npm install)",
+      "Bash(npx --yes html-validate@11:*)",
+      "Bash(npx is-agentic:*)",
+      "PowerShell(git status:*)",
+      "PowerShell(git log:*)",
+      "PowerShell(git diff:*)",
+      "PowerShell(git add:*)",
+      "PowerShell(git commit:*)",
+      "PowerShell(git pull --no-rebase)",
+      "PowerShell(git revert:*)",
+      "PowerShell(git remote:*)",
+      "PowerShell(Get-ChildItem:*)",
+      "PowerShell(& tools/resize.ps1:*)",
+      "PowerShell(& tools/serve.ps1:*)",
+      "PowerShell(tools/resize.ps1:*)",
+      "PowerShell(node --version)",
+      "PowerShell(node tools/check.mjs:*)",
+      "PowerShell(node tools/update-kit.mjs:*)",
+      "PowerShell(npm install)",
+      "PowerShell(npx --yes html-validate@11:*)",
+      "PowerShell(npx is-agentic:*)",
+      "Bash(curl http://localhost:*)",
+      "PowerShell(Invoke-WebRequest http://localhost:*)",
+      "WebFetch(domain:directivekits.com)",
+      "WebFetch(domain:developers.cloudflare.com)",
+      "WebFetch(domain:docs.netlify.com)",
+      "WebFetch(domain:docs.github.com)",
+      "WebFetch(domain:docs.astro.build)",
+      "WebFetch(domain:www.11ty.dev)",
+      "WebFetch(domain:build.awesome.me)",
+      "WebFetch(domain:search.google.com)",
+      "WebFetch(domain:support.google.com)",
+      "WebFetch(domain:developers.google.com)",
+      "WebFetch(domain:lookup.icann.org)",
+      "WebFetch(domain:whois.auda.org.au)"
+    ],
+    "ask": [
+      "Bash(git push:*)",
+      "PowerShell(git push:*)"
+    ],
+    "deny": [
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git rebase:*)",
+      "Bash(git filter-branch:*)",
+      "Bash(rm -rf:*)",
+      "PowerShell(git push --force:*)",
+      "PowerShell(git push -f:*)",
+      "PowerShell(git reset --hard:*)",
+      "PowerShell(git rebase:*)",
+      "PowerShell(Remove-Item -Recurse:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/tools/hook-gate.mjs"],
+            "statusMessage": "Checking the site before the commit",
+            "timeout": 300
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/tools/hook-session-start.mjs"],
+            "statusMessage": "Reading PROGRESS.md",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

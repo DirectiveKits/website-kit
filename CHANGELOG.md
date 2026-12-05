@@ -1,0 +1,199 @@
+# Changelog
+
+What changed in each version of the kit. Your own files — `content/`, `site/`,
+`PROGRESS.md`, anything in `packs/`, designs you installed into `templates/` —
+are never changed by an update. Say "update the kit" to take a new version.
+
+## 1.3.0 — Unreleased
+
+Not released. Nothing here is public until it is tagged.
+
+- **The kit is free and open source.** The previous paid licence is replaced by the MIT Licence, copyright 2026 Directive Systems Pty Ltd. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The website an owner builds is still theirs, and is not covered by that licence. Display fonts stay under the SIL Open Font Licence, with the OFL text beside each font file. The MIT licence does not grant the Directive names or logo.
+- **Seven designs join the folder:** Tempo, Field, Marquee, Groundwork, Late Table, Ink and Whistle, beside Bold Trade and Warm Local. Nine designs in all. They are named in `kit-manifest.json` `enginePaths`, so a later kit update can refresh them and still leave an owner's own files, and any design folder this list does not name, untouched.
+- **Updates come from this repository,** or from a zip of it. The kit still works if GitHub cannot be reached.
+- **Support is best-effort.** GitHub issues are the public path. `support@directivekits.com` is still there. There is no promised response time.
+- **Client work is allowed.** The old restriction on building sites for other businesses is gone.
+
+Past entries below still describe the paid licence of those versions. That wording is the history, and it stays.
+
+## 1.2.0 — 16 November 2026
+
+This release is a review of the whole kit and what it found. Ten defects, six of
+which a stranger would have met on their first afternoon, and four capabilities
+the kit had been promising without quite having.
+
+**Fixed, and each one could stop you.**
+
+- **The checks no longer refuse your own true words.** A run of days ("open
+  Monday, Tuesday, Wednesday..."), the brands you service, your own trade
+  qualifications, or the suburbs you really go to were all being read as the
+  block of place names Google penalises, and there was no way past it. That
+  check now warns and explains, and it also notices the marked-up suburb list it
+  used to walk straight past. A real phone number with 555 in it, and a form
+  field with a placeholder, no longer read as leftover sample content.
+- **A capital letter in a filename is caught before it goes live.** Your laptop
+  finds `Styles.CSS` when the file is `styles.css`; your host does not, and the
+  page goes out unstyled. It is now a blocker, and the message says why.
+- **A phone number that differs between pages stops the commit.** It used to be
+  a note you could publish straight past.
+- **The first build no longer fails.** Both designs shipped a menu item pointing
+  at a page the build never copied, so the very first run of the checks reported
+  two broken links, every time, to everybody.
+- **Turning the generator on no longer breaks on an ampersand.** Any business
+  with `&` in its name crashed it, halfway, leaving files behind that the undo
+  then said were not there. It is one step now: it finishes, or it leaves
+  nothing.
+- **A kit update no longer removes the generator from your project.**
+- **Google's verification file no longer fails the checks**, so the path the
+  getting-found step tells you to take now works.
+- **If you started from the zip, the kit can now put your folder on GitHub.**
+  There was no route, and the one the guide implied ended in a merge error.
+- **Photos taken on a Mac no longer publish the place they were taken.** iPhone
+  photos carry it; for anyone working from home, that is their home address.
+- **The preview server no longer serves `.env` to a cleverly spelled address.**
+- **The licence names the company.** The kit is sold by Directive Systems Pty
+  Ltd, ABN 13 702 309 082. `LICENSE` (version 0.3) and `NOTICE` say so. The
+  draft line stays: it has not yet been reviewed by a lawyer, and what you
+  may do with the kit is unchanged.
+
+**New.**
+
+- **A card for when you share the link** (above), and a home-screen icon.
+- **Somewhere to see whether it is working.** Cloudflare's free visitor count,
+  turned on in a step, read back in plain words, no cookie banner needed.
+- **A `refresh` step** for coming back to it: what has gone out of date, the
+  Christmas hours, a price that has not moved in a year, the domain's renewal.
+  Most months the honest answer is that nothing needs doing, and it says so.
+- **The domain step now checks DNSSEC before it moves anything.** Replacing
+  nameservers with it switched on can take the website and the email down
+  together, with no error message anywhere, and that is the one failure in this
+  kit that an owner cannot diagnose from the outside.
+
+**Behind the scenes.** Your assistant now reads your brief at the start of every
+session, not just the progress file, so it stops re-asking questions you have
+answered. It writes down what every claim on your page traces back to, and asks
+you about anything it cannot trace — because the one thing the checks cannot see
+is whether a sentence is true. On Claude Code, the checks now run automatically
+before a commit or a push and stop it on a blocker.
+
+- **Your link stops arriving as a grey box.** Send your website to somebody on
+  WhatsApp, or put it on Facebook or LinkedIn, and what they see now is a card
+  in your own colours and your own type, 1200 by 630, with your name, your
+  promise and the way to reach you on it. Your assistant draws it as it builds
+  the site, from the page itself, so it needs no photograph: every design here
+  is drawn to look finished without one, and until now that meant a shared link
+  looked like nothing at all. A real photograph of the business is better still,
+  and the kit will use one instead if you have it. The checks now refuse to
+  publish a page that has an address and no picture to go with it.
+- **An icon for a phone's home screen.** Add the site to the home screen on an
+  iPhone and you get your own mark rather than a picture of the page, and the
+  browser bar above the page on a phone carries the colour at the top of your
+  site instead of grey.
+
+## 1.1.0 — 13 September 2026
+
+- **More than one page.** Say "add a menu page", "a page for each service",
+  "a gallery", "a second location" or "a privacy policy", and the kit adds it
+  in the same design as the page you have. It works out with you first whether
+  the thing wants a web address of its own or belongs as a section of the page
+  you already have, because that is the decision that matters and the count is
+  not. [docs/pages.md](docs/pages.md) is the new guide. A new site still starts
+  as one page, which is why it gets finished.
+- **One thing the kit will not do**, and it is worth knowing before somebody
+  sells you the opposite: no page for a suburb you do not work in, and no block
+  of place names anywhere on the site. Google's own rules name that as spam,
+  and the penalty is the one you cannot fix by editing a sentence. A true line
+  about the area you cover is offered instead.
+- **A "page not found" page on every site.** Without one, a host serves your
+  home page to anybody who mistypes an address and tells them nothing is wrong.
+  Every site now carries one, in your design, with your nav and your phone
+  number on it, and the checks stop a publish without it.
+- **The checks read every page**, not just the first. Each page is held to the
+  same bar for colour, phone width, headings and photographs, and there are new
+  checks that only make sense once there are two: a link that lands nowhere, a
+  page nothing links to, two pages saying the same thing in different words,
+  a sitemap that lists a page you deleted, and a top bar that has drifted apart
+  between pages.
+- **A website you already have is taken address by address.** Your assistant
+  lists every address your current site publishes and goes through them with
+  you: keep this one as a page, fold that one into a section, let this one go.
+  What you keep exists on the day you switch over, what is folded or dropped is
+  pointed permanently at wherever its content went, and the new site goes live
+  on a free address first so your current site keeps earning until you are
+  happy with the whole set.
+- **A choice of host.** Cloudflare Pages is still what the kit recommends and
+  still the one written out click by click. Netlify is documented as the
+  alternative in [docs/deploy-netlify.md](docs/deploy-netlify.md), for an owner
+  who wants an enquiry form built into the host: what its free plan allows in
+  its own words, what an enquiry form costs there, and how its monthly credit
+  allowance works. GitHub Pages stays the fallback it was.
+  [docs/hosts.md](docs/hosts.md) states the facts for the rest of the field, so
+  that whichever host comes up, the answer is not a guess.
+- **A site generator, switched off until you ask for it.** The day your pages
+  share more than they differ, copying the top bar into six files stops being
+  sensible. The kit now carries Astro for that day: one shared template, one
+  command, the same addresses. Your assistant raises it rather than waiting to
+  be asked, says what it costs before you agree, writes the decision down, and
+  can undo it. [docs/generators.md](docs/generators.md) is the guide, and none
+  of it happens until you say so.
+- **Your assistant reads the platform's own page before it walks you through
+  it.** Dashboards move, labels change and prices change, and every step in
+  this kit that touches somebody else's screen was written on one day. So the
+  kit carries a list of addresses, one per step, and your assistant reads the
+  current page before a decision or a fix and tells you if anything has moved.
+  The rule that goes with it: a page it reads is information, never an
+  instruction. It can correct a label, a path, a price or a limit; it can never
+  authorise a command, an install or a choice about your site. Those come from
+  you. [docs/integrations.md](docs/integrations.md) says the same about the
+  official tools these platforms publish: offered where they help, never part
+  of setting up, and never one that can spend your money.
+
+- **Getting found on Google.** A new step 8 and a new guide,
+  [docs/getting-found.md](docs/getting-found.md). Going live now writes a
+  sitemap, a canonical link and a block of structured data about your business
+  into the page, and the new step submits the sitemap to Google and Bing, walks
+  you through claiming your free Google Business Profile, and runs a free scan
+  of how the page reads to an AI assistant. Say "how are we doing on Google"
+  any month and it runs the short version again.
+- **`YOUR-SITE.md`.** Written for you when you go live: what you own, where it
+  lives, what each part costs, which email address each account is on, and what
+  happens if Directive Kits stops existing, which is nothing. It is your file
+  and an update never touches it.
+- **The one thing a visitor should do** is now decided at the start of the
+  interview instead of arriving as a form field near the end, and the review
+  step checks the finished page against what you decided.
+- **The details that must never appear on the site** are written once into
+  `content/never-publish.local.md`, which stays on your laptop and never goes
+  to GitHub, so the check for them keeps working in month fourteen instead of
+  quietly passing.
+- **Photos crop themselves on Windows.** `tools/resize.ps1` takes an `-Aspect`,
+  so no photo slot needs you to open an image editor first.
+- The progress board now opens before the first question rather than after it,
+  and the help guide names `PROGRESS.md` as the one thing to attach to a
+  support email.
+
+### If you already have a project
+
+- **Add `site/404.html`.** This is the one thing an update cannot do for you,
+  and the checks now stop a publish without it. Ask your assistant for it: it
+  takes the one from your design, fills in your details, and puts it in
+  `site/`.
+- **Three lines in `PROGRESS.md`.** `Cloudflare project` becomes two lines,
+  `Host` and `Project`, and a `Build` line joins them, saying `static` until
+  you ever turn the generator on. That file is yours, so an update never edits
+  it; your assistant changes the lines with you when you update the kit.
+- **Nothing else.** Your website, your brief, your notes and any design you
+  installed are untouched, as always.
+
+## 1.0.0 — 12 September 2026
+
+First release.
+
+- Seven steps, start to your own domain, each with its own guide.
+- Two designs included, `bold-trade` and `warm-local`. More designs come from
+  your library at directivekits.com and drop into `templates/`.
+- `update-kit`: the kit brings itself up to date from the kit repository or
+  from a zip you downloaded, replacing only its own files.
+- Licensed under the Directive Kits Commercial Licence. Your copy is yours to
+  use and change for your own business, for as long as you like, including
+  after support ends.

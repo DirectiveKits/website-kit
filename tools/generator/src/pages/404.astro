@@ -1,0 +1,29 @@
+---
+// The not-found page. Astro writes this one to dist/404.html at the root, not
+// to dist/404/index.html, which is the file Cloudflare Pages, Netlify and
+// GitHub Pages all look for by that name.
+//
+// A host serves this page at whatever address the visitor mistyped, so every
+// link on it has to be root-relative: /styles.css from /gallery/old-page/ is
+// not the stylesheet. The shared layout is already root-relative, so the only
+// thing to watch is the markup below.
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title="Page not found | Your business"
+  description="That address is not a page on this site. The phone number still works."
+  current=""
+  noindex={true}
+>
+
+  <section id="title" class="lost">
+    <div class="hold">
+      <h1>That page is not here.</h1>
+      <p>One sentence saying what to do instead, in the owner's voice.</p>
+      <a class="ring" href="tel:+61400000000">Call 0400 000 000</a>
+      <p>Or go <a href="/">back to the front page</a>.</p>
+    </div>
+  </section>
+
+</Base>
