@@ -681,9 +681,23 @@ a:where(:link, :visited) {
   .last__num::before { top: 0; height: 50%; }
   #how + #cta .last__act::before,
   #about + #cta .last__act::before { display: none; }
-  .shot--job { aspect-ratio: 18 / 5; }
-  .shot--team { aspect-ratio: 18 / 5; }
+  .shot--job { aspect-ratio: 4 / 1; }
+  .shot--team { aspect-ratio: 4 / 1; }
   .voices { margin-top: var(--s3); }
+
+  /* The page was running past the phone ceiling, so on a phone the sections
+     sit closer: a tighter line, shorter bands, and less air in the lists. */
+  body { line-height: 1.45; }
+  #hero { padding-block: var(--s3) var(--s4); }
+  #services, #how, #about, #cta, #contact { padding-block: 1.75rem; }
+  .jobs__list li { padding-block: 0.75rem; }
+  .route li { padding-bottom: var(--s2); }
+  .route p { margin-top: var(--s1); }
+  .who__say p { margin-top: var(--s2); }
+  .voice { padding-block: var(--s2); }
+  .say { margin-block: var(--s2) var(--s3); }
+  .hero__row { gap: var(--s3); }
+  .jobs { gap: var(--s2); }
 }
 
 /* 320 is a real phone, not an edge case: every step of the scale drops one
@@ -692,18 +706,22 @@ a:where(:link, :visited) {
    largest promise that still sets in four lines on the narrowest phone. */
 @media (max-width: 22.5em) {
   :root {
-    --s3: 1rem;
-    --s4: 1.5rem;
-    --s5: 2.5rem;
+    --s2: 0.625rem;
+    --s3: 0.875rem;
+    --s4: 1.25rem;
+    --s5: 2rem;
     --t-mega: 2.625rem;
     --t-big: 1.75rem;
     --t-mid: 1.125rem;
     --t-band: 2.125rem;
   }
-  body { line-height: 1.45; }
+  body { line-height: 1.4; }
+  #services, #how, #about, #cta, #contact { padding-block: 1.375rem; }
+  .mast__tel { font-size: 1rem; padding: 0.3rem 0.5rem; }
   .ring { font-size: 1.125rem; padding: 0.6rem 1rem; }
-  .jobs__list li { padding-block: 0.8125rem; }
-  .voice { padding-block: var(--s3); }
+  .jobs__list li { padding-block: 0.625rem; }
+  .jobs__key li { padding-block: 0; }
+  .voice { padding-block: var(--s2); }
   .plate__big { font-size: 1.5rem; }
   .route li { padding-left: 2.75rem; }
   .route li::before { width: 2rem; height: 2rem; font-size: 1rem; }
