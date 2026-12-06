@@ -71,7 +71,7 @@ Open the folder in your assistant any time and say what you want changed. It edi
 - To go back, say **undo that**. See [docs/rollback.md](docs/rollback.md).
 - When the business outgrows one page, say what you need. See [docs/pages.md](docs/pages.md).
 - For `yourbusiness.com.au` instead of the free address, say **I want my own domain**. See [docs/your-own-domain.md](docs/your-own-domain.md).
-- To be found on Google, say **get me found**. For most local businesses, a [Google Business Profile](https://www.google.com/business/) matters more than the website in the first year.
+- To be found on Google, say **get me found**. For most local businesses, a [Google Business Profile](https://www.google.com/business/) matters more than the website in the first year. For a fuller list, including getting quoted by AI search, see [the SEO and GEO checklist](docs/seo-geo-checklist.md).
 
 `YOUR-SITE.md` appears when you go live. It is your own page: what you own, where it lives, what it costs, and who to log in as. Nothing in the kit overwrites it.
 

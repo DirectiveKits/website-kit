@@ -122,3 +122,6 @@ Everything above points at the address you had at the time. When you swap the
 free `pages.dev` address for your own, run the `getting-found` step again: the
 sitemap is submitted for the new address and the Business Profile is pointed at
 it. It is about ten minutes, not a repeat of all of this.
+
+For a fuller list, including getting quoted by AI search, see [the SEO and GEO
+checklist](seo-geo-checklist.md).
