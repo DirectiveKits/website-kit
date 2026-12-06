@@ -643,6 +643,22 @@ a { color: inherit; }
 
 .foot :focus-visible { outline-color: var(--paper); }
 
+/* ---------- phones, under 52em ---------- */
+/* On a phone the page was a scroll rather than a page, so the phone takes
+   tighter air: a closer line, and less room under each priced row. The figure
+   still sits astride the rule and still clears the row above it. Wider
+   screens are untouched. */
+
+@media (max-width: 51.99em) {
+  :root {
+    --t-body: 1.0625rem;
+    --t-lead: 1.125rem;
+  }
+  body { line-height: 1.4; }
+  .fee { padding-bottom: calc(var(--s4) + var(--s2)); }
+  .said { margin-top: var(--s5); }
+}
+
 /* ---------- two columns, from 52em ---------- */
 
 @media (min-width: 52em) {
@@ -785,7 +801,7 @@ a { color: inherit; }
     --s5: 1.75rem;
     --s6: 2.5rem;
     --gap: 1.25rem;
-    --gap-in: 0.85rem;
+    --gap-in: 0.75rem;
   }
   body { line-height: 1.42; }
   .hollow { padding: 1rem var(--in); }
