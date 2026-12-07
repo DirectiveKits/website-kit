@@ -46,7 +46,7 @@ Be plain about this: the first half hour is the hardest part, especially if you 
 - Git, which Windows does not always include.
 - A free [GitHub](https://github.com) account, and a free [Cloudflare](https://dash.cloudflare.com) account (or another host; see [docs/hosts.md](docs/hosts.md)). Cloudflare can involve a short waiting period, so do the accounts a day or two before you want to go live.
 
-If you get stuck, tell your assistant what you can see on the screen first. Then see [the stuck page](https://directivekits.com/stuck) or open a GitHub issue.
+If you get stuck, tell your assistant what you can see on the screen first. Then search or ask in [GitHub Discussions](https://github.com/DirectiveKits/website-kit/discussions), or see [the stuck page](https://directivekits.com/stuck).
 
 ## The nine designs
 
@@ -98,9 +98,11 @@ The kit is free to use and to share. Your copy is private because `content/` hol
 This is a best-effort, free project. There is no promised response time.
 
 1. Tell your assistant what is on the screen. Most things it can talk you through.
-2. Check [directivekits.com/stuck](https://directivekits.com/stuck).
-3. Open a [GitHub issue](https://github.com/DirectiveKits/website-kit/issues).
-4. Or email [support@directivekits.com](mailto:support@directivekits.com) and say which step you were on.
+2. Search [GitHub Discussions](https://github.com/DirectiveKits/website-kit/discussions). If nothing matches, ask in [Q&A](https://github.com/DirectiveKits/website-kit/discussions/categories/q-a). [docs/asking-for-help.md](docs/asking-for-help.md) says how.
+3. Check [directivekits.com/stuck](https://directivekits.com/stuck).
+4. For anything private, email [support@directivekits.com](mailto:support@directivekits.com) and say which step you were on.
+
+For a bug in the kit or a check that did the wrong thing, open a [GitHub issue](https://github.com/DirectiveKits/website-kit/issues).
 
 Updates: `KIT-VERSION` says which version you have. Say "update the kit" and it takes the new instructions, guides and designs, and leaves your content, your site and your progress alone.
 
