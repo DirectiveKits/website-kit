@@ -1,0 +1,52 @@
+# The new-owner end-to-end test, on every change to the kit.
+#
+# Two invented businesses are taken from a fresh copy of the kit to a checked,
+# committed, updatable site, the way a first-time owner would do it, in a
+# throwaway folder. If a design's sample text moves, a skill changes a step or
+# the checker learns a new rule, this is where the new-owner road breaks first.
+# See "New-owner end-to-end test" in CONTRIBUTING.md.
+#
+# What it does not do: deploy anything, use any account, or judge how a page
+# looks. The screenshots are attached to the run so a person can.
+name: New-owner end-to-end
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request makes this run pointless.
+concurrency:
+  group: new-owner-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  new-owner:
+    # .github/workflows is one of the kit's enginePaths, so this file reaches
+    # every owner's private repository through the updater. There tests/ does
+    # not exist and nobody wants this to run, so it only runs in the kit's own.
+    if: github.repository == 'DirectiveKits/website-kit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: Install dependencies and Chromium
+        run: |
+          npm ci --no-audit --no-fund
+          npx --yes playwright install --with-deps chromium
+      - name: A new owner can go from a fresh copy to an updated site
+        run: npm run test:e2e -- --out "$RUNNER_TEMP/new-owner-shots"
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: new-owner-screenshots
+          path: ${{ runner.temp }}/new-owner-shots
+          if-no-files-found: ignore
+          retention-days: 7
