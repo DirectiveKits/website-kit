@@ -27,8 +27,8 @@ jobs:
   kit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
       - name: Install dependencies and Chromium
@@ -90,7 +90,7 @@ jobs:
   site:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -106,14 +106,14 @@ jobs:
             echo "folder=site" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         if: steps.has-site.outputs.yes == 'true' && steps.has-site.outputs.generator != 'astro'
         with:
           node-version: '22'
 
       # With the generator on, the runner uses the same Node the hosts use:
       # .node-version is the one file that pins Cloudflare Pages and Netlify.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         if: steps.has-site.outputs.yes == 'true' && steps.has-site.outputs.generator == 'astro'
         with:
           node-version-file: '.node-version'
@@ -141,7 +141,7 @@ jobs:
       - name: Links resolve (advisory)
         if: steps.has-site.outputs.yes == 'true'
         continue-on-error: true
-        uses: lycheeverse/lychee-action@v2
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: --no-progress --root-dir "${{ github.workspace }}/${{ steps.has-site.outputs.folder }}" --accept 200..=299,403,429 './${{ steps.has-site.outputs.folder }}/**/*.html'
           fail: false

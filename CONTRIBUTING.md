@@ -20,6 +20,8 @@ Nothing in `site/` should need Node. The checker uses it. The published page doe
 
 A bug, or a check that did the wrong thing: open an issue and say which step you were on.
 
+A security vulnerability: do not open an issue. See [SECURITY.md](SECURITY.md) and report it privately from the repository's Security tab.
+
 A question about using the kit: [Discussions](https://github.com/DirectiveKits/website-kit/discussions).
 
 Do not put a home address, a personal phone number, a private email, or a photograph that still carries a location into an issue, a pull request, or a fixture. Sample businesses in `templates/` use made-up details on purpose.
