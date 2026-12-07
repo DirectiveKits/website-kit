@@ -31,7 +31,7 @@ thing.
 
 | Sample | Where |
 |---|---|
-| Cutthroat Barbers | `<title>`, Open Graph title, the masthead, the copyright line, the `aria-label` in `favicon.svg`, and the first comment line of `styles.css`. The checker greps the whole folder, not just the markup |
+| Cutthroat Barbers | `<title>`, Open Graph title, the masthead, the copyright line, the `aria-label` in `favicon.svg`, and the first comment line of `styles.css`. Change the comment too, since the file is public, though the checker skips comments |
 | CUTTHROAT | the spine, twice: the hero and the closing plate. Uppercase in the markup, not by `text-transform`, so the grep finds it |
 | the price is on the wall | the rest of the `<title>` and of the Open Graph title |
 | Nothing here costs more than the wall says. | the `h1`, and the Open Graph description opens with it |

@@ -326,7 +326,8 @@ not: Sydney's 9555 and 8555 exchanges are real numbers belonging to real
 businesses, and this rule blocked one of them.
 
 **Sample details replaced.** Every row of the "Replace these" table in the
-design's README, greped for across the whole folder. *Why:* the designs ship
+design's README, searched for across the whole site folder, comments aside
+(see below). *Why:* the designs ship
 with a complete fictional business in them. A phone number left behind is a real
 number to somebody, and the owner's site asks people to ring it.
 

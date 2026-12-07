@@ -10,7 +10,7 @@ Six sections: the year, why fresh is different, what we sell, Saturday at the ga
 
 ## Replace these
 
-Every sample detail on the page, with the length of the sample so a replacement lands in the same shape. Counts are characters, spaces included, extracted from the markup by script rather than guessed; the page holds anything inside the range and starts to look different outside it. After filling, grep `site/` for each sample and expect no hits (step 2 of `templates/README.md`); grep `Hollow`, `Halloran` and `hollowcreekflowers` last.
+Every sample detail on the page, with the length of the sample so a replacement lands in the same shape. Counts are characters, spaces included, extracted from the markup by script rather than guessed; the page holds anything inside the range and starts to look different outside it. After filling, search `site/` for each sample and expect no hits outside comments, except a value that is truly theirs (step 2 of `templates/README.md`); grep `Hollow`, `Halloran` and `hollowcreekflowers` last.
 
 | Slot | Sample | Count | Works between | Where |
 |---|---|---|---|---|
