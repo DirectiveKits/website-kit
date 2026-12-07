@@ -173,4 +173,6 @@ A pack may read `content/brief.md`. It must never re-ask anything already record
 
 ## When stuck
 
-In this order: the narrated path (tell the owner what to click, ask what they see), then the stuck page `https://directivekits.com/stuck`, then an email to `support@directivekits.com` with the step name and what was on screen. Never invent a workaround that breaks a hard rule to get past a blocked step.
+In this order: the narrated path (tell the owner what to click, ask what they see); then GitHub Discussions; then the stuck page `https://directivekits.com/stuck`; then an email to `support@directivekits.com` with the step name and what was on screen, for anything private or personal.
+
+For Discussions, search read-only first: `gh api graphql` with a search query of `repo:DirectiveKits/website-kit <keywords>` and type `DISCUSSION`, or the public page `https://github.com/DirectiveKits/website-kit/discussions?discussions_q=<keywords>`. If nothing matches, draft a post for the Q&A category and give it to the owner. Never post for them. Scrub it first of addresses, phone numbers, emails, keys, tokens and anything listed in `content/never-publish.local.md`. The owner reads it and posts it from their own GitHub account. `docs/asking-for-help.md` is the owner-facing version. Never invent a workaround that breaks a hard rule to get past a blocked step.

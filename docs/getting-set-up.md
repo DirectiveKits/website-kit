@@ -209,7 +209,15 @@ than with your assistant waiting.
 
 ## If something did not work
 
-Check the stuck page first: https://directivekits.com/stuck
+Tell your assistant what is on the screen first. Most things it can talk you
+through.
 
-Still stuck? Email support@directivekits.com. Say which step above you were on
-and what was on the screen.
+Still stuck? Search GitHub Discussions, and if nothing matches, ask in Q&A:
+https://github.com/DirectiveKits/website-kit/discussions
+docs/asking-for-help.md says what to include and what to leave out, because
+the post is public.
+
+Next, the stuck page: https://directivekits.com/stuck
+
+For anything private, email support@directivekits.com. Say which step above
+you were on and what was on the screen.
