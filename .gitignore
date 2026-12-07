@@ -17,6 +17,11 @@ node_modules/
 # it stays on this laptop and never goes to GitHub.
 content/never-publish.local.md
 
+# The sample details from a design that are really the owner's own (opening
+# hours, say), so the checker can tell them from leftovers. Same rule: it stays
+# on this laptop and never goes to GitHub.
+content/these-are-ours.local.md
+
 # Left behind by update-kit when it backs the engine up before a zip update
 .kit-backup-*/
 

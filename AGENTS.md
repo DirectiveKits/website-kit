@@ -127,7 +127,7 @@ The recorded level is a starting point, not an instruction. Watch what actually 
 
 ## Hard rules
 
-- `site/` is the only published folder. `content/` is private notes — `brief.md`, `traceable.md`, `never-publish.local.md`, `assets/` — and it stays out of `site/`.
+- `site/` is the only published folder. `content/` is private notes — `brief.md`, `traceable.md`, `never-publish.local.md`, `these-are-ours.local.md`, `assets/` — and it stays out of `site/`.
 - Every claim on the page traces to `content/brief.md`, and `review` writes that trace down in `content/traceable.md` rather than holding it in its head. Testimonials, numbers, prices, awards, client names, qualifications: from the brief, or ask, or leave out. Anything you inferred rather than heard is written into the brief with `(assumed)` on the end of the line and stays marked until the owner confirms it, because a fact they gave you and a fact you supplied look identical on the page and only one of them is theirs.
 - No generated or stock image is ever presented as the owner's real premises, team, product or work. The share card is type on the design's own colours and claims to be nothing else; this rule is about a picture of a kitchen captioned as their kitchen.
 - The owner types their own passwords and clicks their own Authorize, Save and Deploy buttons. You navigate, read the screen and point.

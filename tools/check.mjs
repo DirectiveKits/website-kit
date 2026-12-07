@@ -865,6 +865,91 @@ const somewhereIn = (hay, needle) => {
 };
 
 /**
+ * A stylesheet with its /* comments *\/ taken out, for the leftover-sample
+ * search only. A comment is not on the page: nobody reads it, and a design's
+ * first comment line names the sample business, so a site whose visible copy
+ * is clean was being blocked for a line only the owner's own editor shows.
+ * The walk keeps quoted strings and an unquoted url( ... ) whole, so a comment
+ * opener inside `content: "/*"` or a web address is not mistaken for one, and
+ * a comment that is never closed is left in, because stripping it would hide
+ * everything after it from the search.
+ */
+export const withoutCssComments = (css) => {
+  const s = String(css ?? "");
+  let out = "";
+  let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (c === "/" && s[i + 1] === "*") {
+      const end = s.indexOf("*/", i + 2);
+      if (end === -1) return out + s.slice(i);
+      out += " ";
+      i = end + 2;
+    } else if (c === '"' || c === "'") {
+      let j = i + 1;
+      while (j < s.length && s[j] !== c && s[j] !== "\n") j += s[j] === "\\" ? 2 : 1;
+      out += s.slice(i, j + 1);
+      i = j + 1;
+    } else if (/^url\(\s*[^\s"')]/i.test(s.slice(i, i + 40))) {
+      const end = s.indexOf(")", i);
+      const j = end === -1 ? s.length : end + 1;
+      out += s.slice(i, j);
+      i = j;
+    } else {
+      out += c;
+      i++;
+    }
+  }
+  return out;
+};
+
+/**
+ * A page or an SVG with its <!-- comments --> taken out, for the same search.
+ * Text inside a tag (an alt or a title written "<!-- like this -->") and the
+ * inside of a script or a style are copied through untouched, and a comment
+ * with no end is left in.
+ */
+export const withoutHtmlComments = (html) => {
+  const s = String(html ?? "");
+  let out = "";
+  let i = 0;
+  while (i < s.length) {
+    if (s.startsWith("<!--", i)) {
+      const end = s.indexOf("-->", i + 4);
+      if (end === -1) return out + s.slice(i);
+      out += " ";
+      i = end + 3;
+    } else if (s[i] === "<" && /[a-z/]/i.test(s[i + 1] ?? "")) {
+      let j = i + 1;
+      let quote = "";
+      while (j < s.length && (quote || s[j] !== ">")) {
+        if (quote) {
+          if (s[j] === quote) quote = "";
+        } else if (s[j] === '"' || s[j] === "'") quote = s[j];
+        j++;
+      }
+      const tag = s.slice(i, j + 1);
+      out += tag;
+      i = j + 1;
+      const raw = /^<(script|style)\b/i.exec(tag);
+      if (raw) {
+        const close = s.toLowerCase().indexOf(`</${raw[1].toLowerCase()}`, i);
+        const stop = close === -1 ? s.length : close;
+        out += s.slice(i, stop);
+        i = stop;
+      }
+    } else {
+      out += s[i];
+      i++;
+    }
+  }
+  return out;
+};
+
+/** What a person can read of a file: the same text, less the comments only an editor shows. */
+const withoutComments = (rel, text) => (/\.css$/i.test(rel) ? withoutCssComments(text) : /\.(html|svg)$/i.test(rel) ? withoutHtmlComments(text) : text);
+
+/**
  * The checks that read one page. The home page is held to the whole one-page
  * contract; a sub-page is held to the second-page shape, which has a title
  * band where the hero was and no section-count rule; the 404 page is a
@@ -1403,16 +1488,28 @@ const siteChecks = (ctx) => {
     else if (!designReadme) add("Content", "replace-these", "Sample details replaced", WARN, "no design named on the Template: line under ## Decisions in content/brief.md, so the sample details cannot be checked");
     else {
       const samples = replaceThese(designReadme.text);
-      const hay = textFiles.map((f) => ({ rel: f.rel, ...haystack(read(f.path)) }));
+      // What the page says, not what the editor shows: comments are left out
+      // here and only here. Everything else (copy, attributes, JSON-LD, the
+      // manifest, the text files) is still searched.
+      const hay = textFiles.map((f) => ({ rel: f.rel, ...haystack(withoutComments(f.rel, read(f.path))) }));
+      const ours = path.join(ROOT, "content", "these-are-ours.local.md");
+      const confirmed = exists(ours) ? theseAreOursValues(read(ours)).map(sameWords) : [];
       const hits = [];
+      const kept = [];
       for (const s of samples) {
         // Case-insensitive, entity-decoded and percent-decoded, so a sample
         // name set in capitals by text-transform, written &#8217; or carried
         // in a mailto: subject is still found.
         const h = somewhereIn(hay, s);
-        if (h) hits.push(`${h.rel}: "${s}" is still on the page, from ${designReadme.name}`);
+        if (!h) continue;
+        // Only a value the owner has written down, word for word, is theirs.
+        // A longer sample that merely contains it is a different row.
+        if (confirmed.includes(sameWords(s))) kept.push(`"${s}" (${h.rel})`);
+        else hits.push(`${h.rel}: "${s}" is still on the page, from ${designReadme.name}`);
       }
-      add("Content", "replace-these", "Sample details replaced", hits.length ? BLOCK : PASS, hits.length ? `${hits.length} of ${samples.length} sample details left` : `${samples.length} sample details from ${designReadme.name}, none left`, hits);
+      const yours = kept.length ? `; ${kept.length} confirmed as yours in content/these-are-ours.local.md: ${kept.join(", ")}` : "";
+      const how = hits.length ? ". Replace each with your own. If one is already true of your business (real opening hours can match a sample's), copy it exactly as it is written below into content/these-are-ours.local.md as a list item, and it passes and is named here every run. Never for a name, phone, email or address you have not changed" : "";
+      add("Content", "replace-these", "Sample details replaced", hits.length ? BLOCK : PASS, hits.length ? `${hits.length} of ${samples.length} sample details left${yours}${how}` : `${samples.length} sample details from ${designReadme.name}, none left${yours}`, hits);
     }
   }
 
@@ -2148,6 +2245,28 @@ export const neverPublishValues = (md) => {
   }
   return out;
 };
+
+/**
+ * The values the owner has said are really theirs, one per list item, from the
+ * gitignored content/these-are-ours.local.md. Written like the never-publish
+ * file: a list item each, a note after " # " or " — ", backticks allowed,
+ * anything that is not a list item ignored. A spaced en dash is not a note,
+ * because "7am – 7pm" is an opening time. The shortest value is three
+ * characters, as the shortest row of a "Replace these" table is.
+ */
+export const theseAreOursValues = (md) => {
+  const out = [];
+  for (const line of (md || "").split(/\r?\n/)) {
+    const m = /^\s*[-*]\s+(.+?)\s*$/.exec(line);
+    if (!m) continue;
+    const v = m[1].split(/\s+—\s+|\s+#\s+/)[0].replace(/`/g, "").trim();
+    if (v.length >= 3 && !v.startsWith("<!--")) out.push(v);
+  }
+  return out;
+};
+
+/** A value with the case, spacing, commas and stops taken out, so the same words compare equal however they were typed. */
+export const sameWords = (v) => decode(v).toLowerCase().replace(/[\s()\-.,;:]/g, "");
 
 // ---------------------------------------------------------------------------
 // Which design this site was built from
