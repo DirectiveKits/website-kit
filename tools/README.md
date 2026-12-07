@@ -342,6 +342,44 @@ column is the literal words and `Slot | Sample | …` where the first column is
 a label like "Hero lead", and the header row says which, so the tool never
 greps a real page for the word "Heading".
 
+**Comments are not the page.** For this check, and this check only, the
+`/* ... */` comments in a stylesheet and the `<!-- ... -->` comments in a page or
+an SVG are left out, because nobody reads them and a design's first comment line
+names the sample business. Copy, attributes, `content:` strings, addresses in
+`url()`, structured data, the manifest and the text files are all still searched,
+and so is a comment that is never closed, since leaving it out would hide
+everything after it. The never-publish check does not do this: a home address in
+a comment is still published to anyone who views the source. *Why:* a site whose
+words were all its own was being blocked for a line only its owner's editor
+shows. The design check below is not changed by it, and a sample that lives only
+in a comment still counts as really there.
+
+**And a value that is truly theirs.** Real opening hours can equal the sample's
+("7am to 7pm, seven days"), and so can "Monday to Friday". The checker cannot
+tell a true fact from a leftover by looking, and guessing which strings are
+"only hours" would let sample hours ship unnoticed, so the owner says. Each
+blocker prints the sample exactly as written; copy it into
+`content/these-are-ours.local.md` as one list item, the way the never-publish
+file is written:
+
+```
+# These are ours
+
+- 7am to 7pm, seven days. Emergencies any hour. # our real hours, checked
+- Monday to Friday
+```
+
+A note after ` # ` or ` — ` is ignored, backticks are fine, and anything that is
+not a list item is ignored. The match is the whole value, word for word, with
+case, spacing, commas and full stops not counting: `7am to 7pm` does not
+confirm `7am to 7pm, seven days...`, and one confirmed value forgives no other.
+A confirmed value is never silent: the check passes and names it, with the file
+it is in, on every run. The file is gitignored and stays on the laptop. *Why:* the
+only other way past a true-hours false positive was to spell the hours
+differently, which asks an owner to publish something less true than what they
+meant. The file is for a fact the owner has not changed because it was already
+theirs, never for a name, phone, email or address.
+
 **And every row of that table is a string that is really there.** On a design,
 each row is looked for in the folder, allowing for a row shortened with an
 ellipsis and for a row that lists several things. A row that matches nothing

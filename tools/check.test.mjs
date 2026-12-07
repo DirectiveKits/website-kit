@@ -13,6 +13,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { locationIn, stripped } from "./strip-exif.mjs";
+import { neverPublishValues, sameWords, theseAreOursValues, withoutCssComments, withoutHtmlComments } from "./check.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -197,6 +198,142 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
   expect(geo.out, "photo-location", null, "warn", "a photograph carrying the coordinates the camera wrote");
   ok(geo.out.ready === true && geo.code === 0, `photo-location: it blocked the site (${geo.out.blockers} blockers), and it must only warn`);
   ok(/strip-exif/.test(geo.out.checks.find((c) => c.id === "photo-location")?.findings?.[0] ?? ""), "photo-location: the message does not say how to take it out");
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+
+// -- Sample details left behind, and the ones that are really the owner's ---
+// The checker reads content/brief.md and content/these-are-ours.local.md from
+// the kit root it sits in, so these runs happen in a throwaway copy of the
+// engine with a brief of its own. The real content/ is never written to.
+{
+  const kit = fs.mkdtempSync(path.join(os.tmpdir(), "kit-samples-"));
+  fs.cpSync(HERE, path.join(kit, "tools"), { recursive: true, filter: (src) => !src.includes(`${path.sep}fixtures${path.sep}`) && !src.endsWith("fixtures") });
+  fs.mkdirSync(path.join(kit, "templates", "bold-trade"), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, "templates", "bold-trade", "README.md"), path.join(kit, "templates", "bold-trade", "README.md"));
+  fs.mkdirSync(path.join(kit, "content"));
+  fs.writeFileSync(path.join(kit, "content", "brief.md"), "# Brief\n\n## Decisions\n\n- Template: bold-trade\n");
+  fs.writeFileSync(path.join(kit, "PROGRESS.md"), fs.readFileSync(path.join(ROOT, "PROGRESS.md")));
+  const site = path.join(kit, "site");
+  const ours = path.join(kit, "content", "these-are-ours.local.md");
+  const HOURS = "7am to 7pm, seven days. Emergencies any hour.";
+  const runIn = () => {
+    const r = spawnSync(process.execPath, [path.join(kit, "tools", "check.mjs"), site, "--json", "--no-browser"], { cwd: kit, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+    return JSON.parse(r.stdout.trim()).checks.find((c) => c.id === "replace-these");
+  };
+  const fresh = () => {
+    fs.rmSync(site, { recursive: true, force: true });
+    fs.rmSync(ours, { force: true });
+    fs.cpSync(path.join(HERE, "fixtures", "good-site"), site, { recursive: true });
+  };
+  const put = (rel, edit) => {
+    const f = path.join(site, rel);
+    fs.writeFileSync(f, edit(fs.readFileSync(f, "utf8")));
+  };
+  const hours = () => put("index.html", (h) => h.replace("</footer>", `<p>${HOURS}</p></footer>`));
+  const say = (what, c, want) => ok(c?.status === want, `sample details, ${what}: expected ${want}, got ${c?.status} (${c?.detail})`);
+  const hit = (c, word) => (c?.findings ?? []).some((f) => f.includes(word));
+
+  fresh();
+  say("a site with none of them", runIn(), "pass");
+
+  // The distinctive ones still block, in the copy and in an attribute.
+  for (const [what, text] of [["business name", "Northside Plumbing"], ["phone", "0400 000 001"], ["email", "dave@northsideplumbing.example"]]) {
+    fresh();
+    put("index.html", (h) => h.replace("</footer>", `<p>${text}</p></footer>`));
+    const c = runIn();
+    say(`${what} in visible copy`, c, "block");
+    ok(hit(c, text), `sample details, ${what}: the finding does not name it`);
+  }
+  fresh();
+  put("index.html", (h) => h.replace("<html", '<html data-x="Northside Plumbing"'));
+  say("a name in an attribute", runIn(), "block");
+
+  // Comments are not the page.
+  fresh();
+  put("styles.css", (css) => `/* Northside Plumbing: Lena, Marco, The Corner Grind. 0400 000 001 */\n${css}`);
+  put("index.html", (h) => h.replace("<body", "<!-- Northside Plumbing, dave@northsideplumbing.example -->\n<body"));
+  say("names only in a CSS comment and an HTML comment", runIn(), "pass");
+  fresh();
+  put("styles.css", (css) => `/* Northside Plumbing */\n${css}`);
+  put("index.html", (h) => h.replace("</footer>", "<p>Northside Plumbing</p></footer>"));
+  say("the same name in a comment and in the copy", runIn(), "block");
+  fresh();
+  put("styles.css", (css) => `${css}\n.x::after { content: "Northside Plumbing"; }\n`);
+  say("a name in a CSS content string", runIn(), "block");
+  fresh();
+  put("styles.css", (css) => `${css}\n/* never closed, Northside Plumbing`);
+  say("a name after a comment that never closes", runIn(), "block");
+
+  // True hours that happen to equal the sample's: blocked until confirmed.
+  fresh();
+  hours();
+  let c = runIn();
+  say("true hours equal to the sample's", c, "block");
+  ok(/these-are-ours\.local\.md/.test(c?.detail ?? ""), "sample details: the message does not say where to confirm a value that is true");
+  ok(hit(c, HOURS), "sample details: the finding does not give the hours to copy");
+  fs.writeFileSync(ours, `# Ours\n\n- \`${HOURS}\` — real hours, checked with Dave\n`);
+  c = runIn();
+  say("the same hours once confirmed", c, "pass");
+  ok(c.detail.includes("confirmed as yours") && c.detail.includes(HOURS), `sample details: a confirmed value was passed without being named (${c.detail})`);
+  fs.writeFileSync(ours, `- 7AM to 7PM seven days Emergencies any hour\n`);
+  say("the same hours typed in capitals, no stops", runIn(), "pass");
+  fs.writeFileSync(ours, `- 7am to 7pm\n`);
+  say("only the start of the sample listed", runIn(), "block");
+
+  // Confirming one value forgives nothing else.
+  fs.writeFileSync(ours, `- ${HOURS}\n`);
+  put("index.html", (h) => h.replace("</footer>", "<p>0400 000 001</p></footer>"));
+  c = runIn();
+  say("hours confirmed, a sample phone still there", c, "block");
+  ok(hit(c, "0400 000 001") && !hit(c, "7am to 7pm"), `sample details: the wrong values were named (${(c?.findings ?? []).join(" | ")})`);
+  fs.rmSync(ours);
+  fs.rmSync(kit, { recursive: true, force: true });
+}
+
+// -- The helpers behind it -------------------------------------------------
+{
+  const list = theseAreOursValues(["# Ours", "", "Some prose with - a dash", "- 7am to 7pm, seven days.", "* `Monday to Friday` — checked", "  - Open 7am – 7pm  # the en dash is the time", "- ab", "- <!-- note -->", "-", "1. numbered"].join("\n"));
+  ok(JSON.stringify(list) === JSON.stringify(["7am to 7pm, seven days.", "Monday to Friday", "Open 7am – 7pm"]), `theseAreOursValues: got ${JSON.stringify(list)}`);
+  ok(theseAreOursValues("").length === 0 && theseAreOursValues(undefined).length === 0, "theseAreOursValues: an empty file gave values");
+  ok(theseAreOursValues("- a\r\n- Ten past\r\n").join() === "Ten past", "theseAreOursValues: CRLF or the three-character floor");
+  ok(neverPublishValues("- ab\n- abcd").join() === "abcd", "neverPublishValues: its four-character floor moved");
+  ok(sameWords("7AM  to 7pm,\n seven days. ") === sameWords("7am to 7pm, seven days") && sameWords("Maude&rsquo;s") === sameWords("Maude’s"), "sameWords: case, spacing, stops or entities");
+  ok(sameWords("Northside Plumbing") !== sameWords("Northside Plumbing Co"), "sameWords: a longer name matched a shorter one");
+  ok(withoutCssComments("/* a */x{}/* b */") === " x{} ", "withoutCssComments: plain comments");
+  ok(withoutCssComments('a{content:"/* Lena */";b:url(x/*y*/.png)}') === 'a{content:"/* Lena */";b:url(x/*y*/.png)}', "withoutCssComments: a string or an address was taken for a comment");
+  ok(withoutCssComments("a{} /* Lena").includes("Lena"), "withoutCssComments: an unclosed comment hid what followed");
+  ok(!withoutCssComments("a/* Lena */b").includes("Lena") && withoutCssComments("a/* Lena */b") === "a b", "withoutCssComments: the comment stayed, or the words ran together");
+  ok(withoutHtmlComments("a<!-- Lena -->b") === "a b", "withoutHtmlComments: plain comment");
+  ok(withoutHtmlComments('<img alt="<!-- Lena -->">').includes("Lena") && withoutHtmlComments("<script>x='<!-- Lena -->'</script>").includes("Lena"), "withoutHtmlComments: an attribute or a script was taken for a comment");
+  ok(withoutHtmlComments("<p>hi<!-- Lena").includes("Lena"), "withoutHtmlComments: an unclosed comment hid what followed");
+}
+
+// -- A design is still held to its own table -------------------------------
+// The leftover search skips comments on a site. On a design the table is the
+// contract and the sample is allowed to live in a comment, so a row whose only
+// home is the first comment line of styles.css has to stay real.
+{
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "kit-design-"));
+  fs.cpSync(path.join(ROOT, "templates", "bold-trade"), tmp, { recursive: true });
+  const row = "facebook.com/northsideplumbingsyd";
+  let moved = 0;
+  for (const name of fs.readdirSync(tmp, { recursive: true })) {
+    const full = path.join(tmp, name);
+    if (!/\.(html|svg|css|txt|json|webmanifest)$/i.test(name) || !fs.statSync(full).isFile()) continue;
+    const before = fs.readFileSync(full, "utf8");
+    const after = before.replaceAll(row, "facebook.com/someoneelse");
+    if (after !== before) moved++;
+    fs.writeFileSync(full, after);
+  }
+  ok(moved > 0, "design contract: the sample row was not in the Bold Trade folder to begin with, so this test says nothing");
+  const rows = (extra) => {
+    fs.writeFileSync(path.join(tmp, "styles.css"), `${extra}${fs.readFileSync(path.join(tmp, "styles.css"), "utf8").replace(/^\/\* \/\*/, "/*")}`);
+    const r = spawnSync(process.execPath, [path.join(HERE, "check.mjs"), "--design", tmp, "--json", "--no-browser"], { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+    return JSON.parse(r.stdout.trim()).checks.find((c) => c.id === "replace-rows");
+  };
+  ok(rows("").status === "warn", "design contract: a row that matches nothing in the folder no longer warns");
+  const c = rows(`/* ${row} */\n`);
+  ok(c.status === "pass", `design contract: a row found only in a CSS comment stopped counting as real (${c.status}: ${c.detail})`);
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
