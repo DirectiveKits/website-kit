@@ -14,6 +14,7 @@
     "update-kit": "node tools/update-kit.mjs",
     "test:update-kit": "node tools/update-kit.test.mjs",
     "test:hook-gate": "node tools/hook-gate.test.mjs",
+    "test:e2e": "node tests/new-owner.e2e.mjs",
     "test": "node tools/check.test.mjs && node tools/update-kit.test.mjs && node tools/hook-gate.test.mjs"
   },
   "devDependencies": {

@@ -29,3 +29,19 @@ Do not put a home address, a personal phone number, a private email, or a photog
 ## What not to send
 
 `content/` in someone's copy of the kit is their notes. Do not ask them to commit it, and do not commit a filled-in brief of your own here. This repository is the kit, not a website.
+
+## New-owner end-to-end test
+
+`npm run test:e2e` walks the road a brand-new owner walks, for two invented businesses (a cafe on `warm-local`, a plumber on `bold-trade`), in throwaway folders: a fresh copy of the kit, its own git history, a brief, the design filled in, the checker, html-validate, five cases the checker must refuse, a real browser at 1280 and 375 pixels, a commit, and `update-kit` against a local fake upstream. No accounts and no network, except `npx` fetching html-validate. It is not part of `npm test`, which stays fast. CI runs it in `.github/workflows/new-owner-e2e.yml`, in this repository only.
+
+```bash
+npm install && npx playwright install chromium   # once
+npm run test:e2e                                  # about 30 seconds for both
+npm run test:e2e -- --fixture testville-coffee --out /tmp/shots
+```
+
+Flags: `--fixture <slug>` (repeatable), `--out <dir>` for the screenshots, `--keep` to keep the temp folder, `--skip-html-validate` (or `E2E_SKIP_HTML_VALIDATE=1`) when offline, `--strict-warnings`, `--help`. Exit 0 passed, 1 a test failed, 2 this machine cannot run it.
+
+**Adding a fixture:** copy a folder under `tests/fixtures/new-owner/`, change `design` and the facts, and write a `replacements` pair for every row of the design's "Replace these" table, in `index.html` and `404.html`. Everything in a fixture is made up: see its README.
+
+**"fixture is stale: design X no longer contains ..."** means a design's sample text changed. Open `templates/<design>/README.md`, find the new wording, and update the matching `from` string in the fixture's `replacements`. If the checker then reports a sample detail left, add a pair for it.
