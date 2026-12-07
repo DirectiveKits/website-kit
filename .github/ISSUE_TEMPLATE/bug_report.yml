@@ -43,7 +43,7 @@ body:
     attributes:
       label: Kit version
       description: The one line in KIT-VERSION.
-      placeholder: website-kit 1.2.0
+      placeholder: website-kit 1.3.0
     validations:
       required: true
   - type: dropdown

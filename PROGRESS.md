@@ -6,7 +6,7 @@ Host: _not yet_
 Project: _not yet_
 Analytics: _not yet_
 Last refresh: _not yet_
-Kit version: 1.2.0
+Kit version: 1.3.0
 Build: static
 Assistant: _not yet_
 Mode: _not yet_

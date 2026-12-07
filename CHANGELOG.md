@@ -4,9 +4,7 @@ What changed in each version of the kit. Your own files — `content/`, `site/`,
 `PROGRESS.md`, anything in `packs/`, designs you installed into `templates/` —
 are never changed by an update. Say "update the kit" to take a new version.
 
-## 1.3.0 — Unreleased
-
-Not released. Nothing here is public until it is tagged.
+## 1.3.0 — 7 December 2026
 
 - **The kit is free and open source.** The previous paid licence is replaced by the MIT Licence, copyright 2026 Directive Systems Pty Ltd. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The website an owner builds is still theirs, and is not covered by that licence. Display fonts stay under the SIL Open Font Licence, with the OFL text beside each font file. The MIT licence does not grant the Directive names or logo.
 - **Seven designs join the folder:** Tempo, Field, Marquee, Groundwork, Late Table, Ink and Whistle, beside Bold Trade and Warm Local. Nine designs in all. They are named in `kit-manifest.json` `enginePaths`, so a later kit update can refresh them and still leave an owner's own files, and any design folder this list does not name, untouched.

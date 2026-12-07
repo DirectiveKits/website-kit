@@ -1,8 +1,8 @@
 {
   "id": "website-kit",
   "name": "Directive Website Kit",
-  "version": "1.2.0",
-  "tag": "v1.2.0",
+  "version": "1.3.0",
+  "tag": "v1.3.0",
   "tagPrefix": "v",
   "upstream": "https://github.com/DirectiveKits/website-kit.git",
   "versionUrl": "https://directivekits.com/kits/website/version.json",
