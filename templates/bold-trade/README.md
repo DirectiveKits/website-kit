@@ -12,7 +12,7 @@ Every sample detail on the page, as the literal words that ship, so that `node t
 
 | Sample | Where |
 |---|---|
-| Northside Plumbing | `<title>`, Open Graph title, top bar, footer name, copyright, the `aria-label` in `favicon.svg`, and the first comment line of `styles.css`, on all three pages. The checker greps the whole folder, not just the markup |
+| Northside Plumbing | `<title>`, Open Graph title, top bar, footer name, copyright, the `aria-label` in `favicon.svg`, and the first comment line of `styles.css`, on all three pages. Change the comment too, since the file is public, though the checker skips comments |
 | Same-day plumber, north Sydney | the rest of the `<title>` and of the Open Graph title |
 | answers the phone and turns up the same day | meta description |
 | We answer, and then we turn up. | the `h1`, and the Open Graph description opens with it |

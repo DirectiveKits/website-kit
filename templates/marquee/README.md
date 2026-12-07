@@ -8,7 +8,7 @@ Six sections: the promise, the doubt and the answer to it, what you can book, ho
 
 ## Replace these
 
-Every sample detail on the page, with the length of the sample so a replacement lands in the same shape. Counts are characters, spaces included, taken out of the markup by script; the page holds anything inside the range and starts to look different outside it. After filling, grep `site/` for each sample and expect no hits (step 2 of `templates/README.md`).
+Every sample detail on the page, with the length of the sample so a replacement lands in the same shape. Counts are characters, spaces included, taken out of the markup by script; the page holds anything inside the range and starts to look different outside it. After filling, search `site/` for each sample and expect no hits outside comments, except a value that is truly theirs (step 2 of `templates/README.md`).
 
 | Slot | Sample | Count | Works between | Where |
 |---|---|---|---|---|

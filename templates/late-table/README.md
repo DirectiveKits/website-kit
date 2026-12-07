@@ -14,7 +14,7 @@ Every sample detail that has to be gone, as the literal words that ship, so that
 
 | Sample | Where |
 |---|---|
-| Maude’s | `<title>`, Open Graph title, the wordmark, the copyright line, and the `aria-label` and `<title>` in `favicon.svg`. The checker greps the whole folder, not just the markup |
+| Maude’s | `<title>`, Open Graph title, the wordmark, the copyright line, and the `aria-label` and `<title>` in `favicon.svg`. The checker searches the stylesheet, the SVGs and the attributes as well as the visible copy |
 | Maude%E2%80%99s | the same name percent-encoded inside the closing `mailto:` subject. It is its own row because a grep for `Maude’s` cannot see it, which is how a filled site could otherwise ship the template’s business name in a live email subject and still print SITE READY |
 | a wine bar in Collingwood, open from five | the rest of the `<title>` and of the Open Graph title |
 | A twenty-eight seat wine bar on Smith Street, Collingwood. | meta description |

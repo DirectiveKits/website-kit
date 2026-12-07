@@ -12,7 +12,7 @@ The number is a `tel:` link in all four places it appears, including both button
 
 ## Replace these
 
-Every sample detail, with the length of the sample so a replacement lands in the same shape. Counts are characters, spaces included, measured from the markup; the page holds anything inside the range and starts to look different outside it. After filling, grep `site/` for each sample and expect no hits (step 2 of `templates/README.md`); grep `Southpaw`, `Marco` and `southpawboxing` last, because they appear in the most places.
+Every sample detail, with the length of the sample so a replacement lands in the same shape. Counts are characters, spaces included, measured from the markup; the page holds anything inside the range and starts to look different outside it. After filling, search `site/` for each sample and expect no hits outside comments, except a value that is truly theirs (step 2 of `templates/README.md`); grep `Southpaw`, `Marco` and `southpawboxing` last, because they appear in the most places.
 
 | Slot | Sample | Count | Works between | Where |
 |---|---|---|---|---|
