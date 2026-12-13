@@ -2,7 +2,7 @@
 
 Finished one-page designs. Every page this kit builds starts from one of them, and the build skill has three ways in: fill one with the owner's brief, take one as inspiration and move the look to them, or rebuild the site they already have inside one. Filling is the default and the fastest: the owner picks, you fill, then tune the accent and delete what the brief skips. Whichever way in, everything below this line still applies to the page that ships.
 
-The nine designs included with the kit:
+The ten designs included with the kit:
 
 | Folder | Feel | Built for | Sample business inside |
 |---|---|---|---|
@@ -15,12 +15,13 @@ The nine designs included with the kit:
 | `late-table/` | a column of figures on one rail | wine bars, small restaurants, bistros, pubs | Maude's |
 | `ink/` | the shop name set vertically in the margin | barbers, tattoo studios, record shops, bike shops | Cutthroat Barbers |
 | `whistle/` | a shape with something crossing its edge | dog groomers, vets, pet sitters, kennels, trainers | Mudlark Dog Grooming |
+| `daybook/` | the ruled line of an appointment book, the time in the gutter | physios, osteos, chiros, podiatrists, psychologists, counsellors, dentists, dietitians, bookkeepers | Linton Street Physiotherapy |
 
 Each folder holds `index.html`, `styles.css`, `favicon.svg`, `404.html`, a sample second page at `page/index.html`, one or two font files with an OFL text beside each, and a `README.md` with the same eleven headings: Replace these, Optional sections, Photo slots, Images, Social card, Tokens you may change, Type, The memorable thing, Second page, Motion, Notes. Every design ships `apple-touch-icon.png`, and step 6 draws that icon when the page is filled. Read it in full before filling. **Images** is the one the build skill quotes outside this folder: a row per photo slot with its ratio, what to crop to and what the CSS does to it, then three mood words for an image tool or a photo search. **Social card** is the one `tools/social-card.mjs` reads, and it is two keys and a paragraph. **Second page** is the one the pages skill reads when the site grows.
 
 ## Another design
 
-All nine ship in this folder. An extra design is a folder of the same shape, placed in `templates/` beside them, and from then on it is filled exactly like them. A design may carry its own `LICENSE.md`: leave that file in the design folder and do not copy it into `site/`. The font's OFL text is a different file, and it travels with the font.
+All ten ship in this folder. An extra design is a folder of the same shape, placed in `templates/` beside them, and from then on it is filled exactly like them. A design may carry its own `LICENSE.md`: leave that file in the design folder and do not copy it into `site/`. The font's OFL text is a different file, and it travels with the font.
 
 ## What a template is
 

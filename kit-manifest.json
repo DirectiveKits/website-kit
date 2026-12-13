@@ -36,6 +36,7 @@
     "templates/late-table",
     "templates/ink",
     "templates/whistle",
+    "templates/daybook",
     "tools",
     "tools/generator"
   ],
