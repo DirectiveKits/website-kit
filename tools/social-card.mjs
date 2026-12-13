@@ -124,8 +124,13 @@ const section = (md, heading) => {
   const re = new RegExp(`^##\\s+${heading}\\s*$([\\s\\S]*?)(?=^##\\s|\\Z)`, "im");
   const m = re.exec(md || "");
   if (!m) return "";
-  return m[1]
-    .replace(/<!--[\s\S]*?-->/g, "")
+  let body = m[1];
+  // Repeat until stable, so nesting like "<!<!-- -->-->" cannot leave a comment behind.
+  for (let prev; prev !== body; ) { prev = body; body = body.replace(/<!--[\s\S]*?-->/g, ""); }
+  // An unterminated comment is a comment: drop it and everything after it.
+  const open = body.indexOf("<!--");
+  if (open !== -1) body = body.slice(0, open);
+  return body
     .split(/\r?\n/)
     .map((l) => l.replace(/^\s*[-*]\s*/, "").trim())
     .filter(Boolean)

@@ -231,7 +231,7 @@ const clean = (lines) => {
   for (const raw of lines) {
     let line = raw;
     if (inComment) { if (line.includes("-->")) { inComment = false; line = line.slice(line.indexOf("-->") + 3); } else continue; }
-    line = line.replace(/<!--[\s\S]*?-->/g, "");
+    for (let prev; prev !== line; ) { prev = line; line = line.replace(/<!--[\s\S]*?-->/g, ""); }
     if (line.includes("<!--")) { inComment = true; line = line.slice(0, line.indexOf("<!--")); }
     if (!line.trim()) continue;
     if (isPlaceholder(line)) continue;

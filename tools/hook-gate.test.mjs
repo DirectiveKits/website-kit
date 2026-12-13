@@ -43,6 +43,12 @@ for (const command of [
   "cd site; git push",
   "git add -A && git commit -m x && git push",
   "git push --dry-run origin main",
+  "git -C . push",
+  "git -c a=b commit",
+  "git.exe push",
+  "git --no-pager commit -m x",
+  "echo hi | git push",
+  "cd site\ngit commit -m x",
 ])
   ok(isGitCommitOrPush(command), `fires on: ${command}`);
 
@@ -59,6 +65,17 @@ for (const command of [
   ok(!isGitCommitOrPush(command), `does not fire on: ${command}`);
 
 ok(!isGitCommitOrPush(undefined), "a missing command does not fire it");
+ok(!isGitCommitOrPush("git status && git -C . log"), "compound non-commit commands do not fire");
+
+// A pathological command must finish at once (the old regex backtracked
+// exponentially), and still fire when a push follows the noise.
+{
+  const noise = "git " + " -!".repeat(50000);
+  const t0 = Date.now();
+  ok(!isGitCommitOrPush(noise), "long option noise without a subcommand does not fire");
+  ok(isGitCommitOrPush(noise + " push"), "long option noise ending in push fires");
+  ok(Date.now() - t0 < 2000, `pathological input took ${Date.now() - t0} ms`);
+}
 
 // ---------------------------------------------------------------------------
 // What the owner reads when it closes

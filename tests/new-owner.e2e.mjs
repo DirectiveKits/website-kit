@@ -143,14 +143,18 @@ const walk = (dir, base = dir) => {
 
 const hashTree = (root, rels) => Object.fromEntries(rels.map((r) => [r, sha(fs.readFileSync(path.join(root, r)))]));
 
+const NAMED_ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"' };
+// One pass, so "&amp;lt;" becomes "&lt;" and is never decoded a second time.
 const decodeEntities = (s) =>
-  s
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"');
+  s.replace(/&(?:#(\d+)|#[xX]([0-9a-fA-F]+)|(amp|lt|gt|quot));/g, (_, dec, hex, name) =>
+    dec !== undefined
+      ? String.fromCodePoint(Number(dec))
+      : hex !== undefined
+        ? String.fromCodePoint(parseInt(hex, 16))
+        : NAMED_ENTITIES[name],
+  );
+
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const squash = (s) => s.replace(/\s+/g, " ").trim();
 
@@ -794,7 +798,7 @@ const updateKitJourney = (t, fx, { owner, upstream, files, kitVersion }) => {
 
   const real = update();
   t.ok(real.code === 0, `the update exited ${real.code}:\n${tail(real.out, 30, 3000)}`);
-  t.ok(new RegExp(`\\b${v1.replace(/\./g, "\\.")}\\b`).test(readText(path.join(owner, "KIT-VERSION"))), `KIT-VERSION should now say ${v1}, it says ${readText(path.join(owner, "KIT-VERSION")).trim()}`);
+  t.ok(new RegExp(`\\b${escapeRegExp(v1)}\\b`).test(readText(path.join(owner, "KIT-VERSION"))), `KIT-VERSION should now say ${v1}, it says ${readText(path.join(owner, "KIT-VERSION")).trim()}`);
   t.ok(exists(path.join(owner, tweak.newDoc)), `the new doc ${tweak.newDoc} should exist after the update`);
   t.ok(readText(path.join(owner, tweak.engineFile)) !== engineBefore && readText(path.join(owner, tweak.engineFile)).includes(tweak.append.trim()), `${tweak.engineFile} should have changed to the upstream's`);
   const ownedAfter = hashTree(owner, ownerFiles);
