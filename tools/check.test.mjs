@@ -432,6 +432,135 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
   ok(ready.status === 0 && /^SITE READY/.test(ready.stdout), `fixes: a ready site printed "${ready.stdout.slice(0, 60)}"`);
 }
 
+// -- Dated notices and special hours -----------------------------------------
+// Always run with --today, so nothing here depends on the real clock.
+{
+  const TODAY = "2026-12-14";
+  const copies = [];
+  /** A tmp copy of the good site, with `edit(indexHtml)` applied to the home page. */
+  const site = (edit, sub) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kit-dated-"));
+    copies.push(dir);
+    fs.cpSync(path.join(HERE, "fixtures", "good-site"), dir, { recursive: true });
+    const file = path.join(dir, sub ?? "index.html");
+    fs.writeFileSync(file, edit(fs.readFileSync(file, "utf8")));
+    return dir;
+  };
+  const notice = (value, text = "Closed 24 December to 2 January. Back on the 3rd.") => (html) => html.replace('<main id="main">', `<main id="main">\n<p class="notice" data-expires="${value}">${text}</p>`);
+  const ld = (spec) => (html) => html.replace("</head>", `<script type="application/ld+json">${JSON.stringify(spec)}</script>\n</head>`);
+  const biz = (extra) => ({ "@context": "https://schema.org", "@type": "Restaurant", name: "Harbour Lane Cafe", telephone: "+61 2 9000 0100", ...extra });
+  const closure = (validThrough, extra = {}) => ({ "@type": "OpeningHoursSpecification", name: "Summer break", validFrom: "2026-12-24", validThrough, opens: "00:00:00", closes: "00:00:00", ...extra });
+  const go = (dir, extra = []) => run(dir, ["--no-browser", "--today", TODAY, ...extra]);
+
+  // (a) the good site
+  ok(g.today && /^\d{4}-\d{2}-\d{2}$/.test(g.today), `dated: the JSON has no today (${g.today})`);
+  const a = go(path.join(HERE, "fixtures", "good-site"));
+  ok(a.out.today === TODAY, `dated: --today ${TODAY} reported as ${a.out.today}`);
+  for (const page of ["/", "/about/", "/menu/", "/404.html"]) {
+    expect(a.out, "notice-expiry", page, "pass");
+    expect(a.out, "special-hours-expiry", page, "pass");
+  }
+  ok(/no dated notices/.test(find(a.out, "notice-expiry", "/").detail), "dated: the good site does not say there are no dated notices");
+
+  // (b) a notice that is still in date, and (c) one that expires today
+  const future = go(site(notice("2027-01-02")));
+  expect(future.out, "notice-expiry", "/", "pass");
+  ok(future.code === 0 && future.out.ready, `dated: a notice in date stopped the site (exit ${future.code})`);
+  ok(/1 dated notice.*2027-01-02/.test(find(future.out, "notice-expiry", "/").detail), `dated: the pass does not say when the notice comes down: ${find(future.out, "notice-expiry", "/").detail}`);
+  const same = go(site(notice(TODAY)));
+  expect(same.out, "notice-expiry", "/", "pass", "the date is the last day it shows, so today is still fine");
+  ok(same.code === 0, "dated: a notice that expires today blocked");
+
+  // (d) an expired notice
+  const dirD = site(notice("2026-12-13", "Closed for the long weekend, back on Tuesday."));
+  const expired = go(dirD);
+  expect(expired.out, "notice-expiry", "/", "block");
+  ok(expired.code === 1 && expired.out.ready === false, `dated: an expired notice exited ${expired.code} with ready ${expired.out.ready}`);
+  const hit = find(expired.out, "notice-expiry", "/");
+  const f0 = hit.findings[0] ?? "";
+  ok(/line \d+/.test(f0) && /Closed for the long weekend/.test(f0) && /2026-12-13/.test(f0), `dated: the finding does not name the line, the words and the date: ${f0}`);
+  const fix = expired.out.fixes.find((x) => x.check === "notice-expiry");
+  ok(fix && fix.severity === "blocker" && fix.page === "/" && fix.line > 0 && fix.selector === "p.notice" && /data-expires/.test(fix.fix) && /specialOpeningHoursSpecification/.test(fix.fix) && /Google Business Profile/.test(fix.fix), `dated: the fix list entry is wrong: ${JSON.stringify(fix)}`);
+  const compact = spawnSync(process.execPath, [path.join(HERE, "check.mjs"), dirD, "--fixes", "--no-browser", "--today", TODAY], { cwd: ROOT, encoding: "utf8" });
+  ok(compact.status === 1 && compact.stdout.split("\n").some((l) => /^BLOCK notice-expiry \[\/ p\.notice line \d+\]/.test(l)), `dated: --fixes has no BLOCK notice-expiry line:\n${compact.stdout}`);
+  // The same site, a day earlier, is fine: the check follows --today and nothing else.
+  const earlier = run(dirD, ["--no-browser", "--today", "2026-12-13"]);
+  expect(earlier.out, "notice-expiry", "/", "pass", "the last day it shows");
+
+  // (e) values that cannot be read
+  for (const bad of ["2 Jan 2027", "2026-02-30", "2026-13-01", "", "2026-1-2", "2026-12-14T09:00"]) {
+    const r = go(site(notice(bad)));
+    expect(r.out, "notice-expiry", "/", "block", `data-expires="${bad}"`);
+    ok(r.code === 1, `dated: data-expires="${bad}" exited ${r.code}`);
+    ok(/YYYY-MM-DD/.test(find(r.out, "notice-expiry", "/").findings[0] ?? ""), `dated: the message for "${bad}" does not say YYYY-MM-DD`);
+  }
+
+  // (f) a sub-page
+  const sub = go(site(notice("2026-11-01", "Closed for the winter."), "about/index.html"));
+  expect(sub.out, "notice-expiry", "/about/", "block", "caught on its own page");
+  expect(sub.out, "notice-expiry", "/", "pass");
+  ok(sub.out.fixes.some((x) => x.check === "notice-expiry" && x.page === "/about/"), "dated: the sub-page notice is not in the fix list under its own page");
+  // A notice inside an HTML comment is not a notice.
+  const commented = go(site((html) => html.replace('<main id="main">', '<main id="main">\n<!-- <p data-expires="2020-01-01">old</p> -->')));
+  expect(commented.out, "notice-expiry", "/", "pass", "commented out");
+
+  // (g) special hours in the JSON-LD
+  const sp = (...e) => biz({ specialOpeningHoursSpecification: e.length === 1 ? e[0] : e });
+  const pastLd = go(site(ld(sp(closure("2026-12-01")))));
+  expect(pastLd.out, "special-hours-expiry", "/", "warn");
+  ok(pastLd.code === 0 && pastLd.out.ready, `dated: stale special hours stopped the site (exit ${pastLd.code})`);
+  ok(pastLd.out.fixes.some((x) => x.check === "special-hours-expiry" && x.severity === "warning" && /Summer break/.test(x.problem) && /remove/.test(x.fix)), "dated: stale special hours are not in the fix list as a warning that names the entry");
+  const pastTime = go(site(ld(sp(closure("2026-12-13T23:59:00+08:00")))));
+  expect(pastTime.out, "special-hours-expiry", "/", "warn", "a date-time before today");
+  const todayTime = go(site(ld(sp(closure(`${TODAY}T23:59:00+08:00`)))));
+  expect(todayTime.out, "special-hours-expiry", "/", "pass", "a date-time today");
+  const futureLd = go(site(ld(sp(closure("2027-01-02")))));
+  expect(futureLd.out, "special-hours-expiry", "/", "pass");
+  const array = go(site(ld(sp(closure("2027-01-02"), closure("2026-06-30", { name: "June closure" })))));
+  expect(array.out, "special-hours-expiry", "/", "warn", "one of an array is past");
+  ok(/June closure/.test(find(array.out, "special-hours-expiry", "/").findings.join(" ")) && find(array.out, "special-hours-expiry", "/").findings.length === 1, "dated: the array run did not name only the stale entry");
+  const graph = go(site(ld({ "@context": "https://schema.org", "@graph": [{ "@type": "WebSite", name: "x", url: "https://harbour-lane.pages.dev/" }, sp(closure("2026-06-30"))] })));
+  expect(graph.out, "special-hours-expiry", "/", "warn", "inside @graph");
+  for (const v of [undefined, "soon", "2026-02-30", 20261224]) {
+    const r = go(site(ld(sp({ ...closure("x"), validThrough: v }))));
+    expect(r.out, "special-hours-expiry", "/", "warn", `validThrough ${JSON.stringify(v)}`);
+    ok(r.code === 0, `dated: an unreadable validThrough (${JSON.stringify(v)}) blocked`);
+  }
+  const broken = go(site((html) => html.replace("</head>", '<script type="application/ld+json">{ not json</script>\n</head>')));
+  expect(broken.out, "special-hours-expiry", "/", "pass", "an unparseable block is the LocalBusiness check's to report");
+  expect(broken.out, "local-business", null, "block");
+
+  // (h) CHECK_TODAY, and the flag beating it
+  const envRun = (env, args = []) => {
+    const r = spawnSync(process.execPath, [path.join(HERE, "check.mjs"), dirD, "--json", "--no-browser", ...args], { cwd: ROOT, encoding: "utf8", env: { ...process.env, ...env }, maxBuffer: 64 * 1024 * 1024 });
+    return { code: r.status, stderr: r.stderr, out: r.stdout.trim().startsWith("{") ? JSON.parse(r.stdout) : null };
+  };
+  const viaEnv = envRun({ CHECK_TODAY: "2026-12-13" });
+  ok(viaEnv.out?.today === "2026-12-13", `dated: CHECK_TODAY was ignored (${viaEnv.out?.today})`);
+  expect(viaEnv.out, "notice-expiry", "/", "pass", "CHECK_TODAY 2026-12-13");
+  const flagWins = envRun({ CHECK_TODAY: "2026-12-13" }, ["--today", "2026-12-20"]);
+  ok(flagWins.out?.today === "2026-12-20", `dated: --today did not beat CHECK_TODAY (${flagWins.out?.today})`);
+  expect(flagWins.out, "notice-expiry", "/", "block", "--today 2026-12-20");
+  const noEnv = envRun({ CHECK_TODAY: "" });
+  ok(/^\d{4}-\d{2}-\d{2}$/.test(noEnv.out?.today ?? ""), "dated: with nothing set, today is not a local date");
+  // The value after --today is a date, never the folder to check.
+  const folderRun = spawnSync(process.execPath, [path.join(HERE, "check.mjs"), "--today", "2026-12-14", "--no-browser", "--json", "--design", path.join(ROOT, "templates", "bold-trade")], { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const folderOut = JSON.parse(folderRun.stdout);
+  ok(folderOut.mode === "design" && folderOut.today === TODAY, "dated: --today with --design changed what was checked");
+
+  // (i) a date that is not a date stops the run
+  for (const args of [["--today"], ["--today", "tomorrow"], ["--today", "2026-02-30"], ["--today", "--json"]]) {
+    const r = spawnSync(process.execPath, [path.join(HERE, "check.mjs"), path.join(HERE, "fixtures", "good-site"), "--no-browser", ...args], { cwd: ROOT, encoding: "utf8" });
+    ok(r.status === 2 && /YYYY-MM-DD|not a real date/.test(r.stderr) && r.stdout.trim() === "", `dated: ${args.join(" ")} exited ${r.status}, stderr "${r.stderr.trim().slice(0, 80)}"`);
+  }
+  const badEnv = envRun({ CHECK_TODAY: "31/12/2026" });
+  ok(badEnv.code === 2 && /CHECK_TODAY/.test(badEnv.stderr), `dated: a bad CHECK_TODAY exited ${badEnv.code}`);
+  const flagOverBadEnv = envRun({ CHECK_TODAY: "31/12/2026" }, ["--today", "2026-12-14"]);
+  ok(flagOverBadEnv.code === 1, `dated: a good --today should override a bad CHECK_TODAY (exit ${flagOverBadEnv.code})`);
+
+  for (const d of copies) fs.rmSync(d, { recursive: true, force: true });
+}
+
 // -- --shots ---------------------------------------------------------------
 {
   const pngWidth = (f) => {

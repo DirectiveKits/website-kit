@@ -9,6 +9,12 @@
 //   node tools/check.mjs --no-browser        the file checks only
 //   node tools/check.mjs --fixes             the blockers and warnings as a short fix list
 //   node tools/check.mjs --shots <dir>       also save each page's 390 and 1440 pictures
+//   node tools/check.mjs --today 2026-12-14  pretend it is that day (YYYY-MM-DD), for the
+//                                            dated-notice checks; CHECK_TODAY does the same
+//
+// "Today" is the calendar date on the machine running the checker, in its own
+// time zone, so a Perth owner at 9am on the 2nd is not told it is still the 1st.
+// --today wins over CHECK_TODAY; a date that is not a real YYYY-MM-DD stops the run.
 //
 // Every *.html under the folder is checked: the home page to the whole
 // one-page contract, each sub-page to the second-page shape, the 404 as a
@@ -236,6 +242,20 @@ const tokenise = (html) => {
   if (last < html.length) tokens.push({ type: "text", text: html.slice(last), index: last });
   return tokens;
 };
+
+/**
+ * A strict calendar day: exactly YYYY-MM-DD and a day that exists. Returns the
+ * same string, or null. Days compare as strings because the shape is fixed.
+ */
+export const calendarDay = (s) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s ?? ""));
+  if (!m) return null;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return d.getUTCFullYear() === Number(m[1]) && d.getUTCMonth() === Number(m[2]) - 1 && d.getUTCDate() === Number(m[3]) ? m[0] : null;
+};
+
+/** The machine's own calendar date, not UTC's, as YYYY-MM-DD. */
+export const localToday = (now = new Date()) => `${String(now.getFullYear()).padStart(4, "0")}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
 const lineOf = (html, index) => html.slice(0, index).split(/\r?\n/).length;
 
@@ -1016,7 +1036,7 @@ const withoutComments = (rel, text) => (/\.css$/i.test(rel) ? withoutCssComments
  * sub-page that lives at the root.
  */
 const pageChecks = (page, ctx) => {
-  const { folder, mode, designReadme, progress } = ctx;
+  const { folder, mode, designReadme, progress, today } = ctx;
   const { html, tokens, opens, isHome, is404 } = page;
   const out = [];
   const add = (group, id, name, status, detail = "", findings = []) => out.push({ group, id, name, status, detail, findings, page: page.site });
@@ -1460,6 +1480,59 @@ const pageChecks = (page, ctx) => {
     // delete words they knew were right.
     const runs = placeRuns(page);
     add("Content", "place-names", "No block of place names", runs.length ? WARN : PASS, runs.length ? `${runs.length} run${runs.length === 1 ? "" : "s"} of names in a row, worth reading once` : "no list of suburbs or towns strung together", runs.map((r) => `${at(r.t)}: "${r.text.slice(0, 80)}" reads as ${r.count} names in a row. If they are suburbs the business is not in, that is the block Google's spam policy names and the penalty lands on the whole site: say the area in a sentence ("across the north shore, Chatswood to Hornsby") and give a real second premises its own page. If they are opening days, brands, qualifications, or places the business really goes, they are true and they stay`));
+  }
+
+  {
+    // A closure notice that outlives the closure tells visitors the shop is shut
+    // when it is open. data-expires holds the last day the notice should show.
+    const dated = opens.filter((t) => "data-expires" in t.attrs);
+    const problems = [];
+    const live = [];
+    for (const t of dated) {
+      const raw = t.attrs["data-expires"];
+      const day = calendarDay(raw);
+      const text = textBetween(tokens, tokens.indexOf(t));
+      const shown = text.length > 60 ? `${text.slice(0, 57)}...` : text;
+      const sel = `${t.name}${t.attrs.id ? `#${t.attrs.id}` : ""}${(t.attrs.class || "").split(/\s+/).filter(Boolean).map((c) => `.${c}`).join("")}`;
+      if (!day) problems.push(`${sel} at ${at(t)} has data-expires="${raw}", which is not a date the checker can read, so nothing is guarding "${shown}"; write it as YYYY-MM-DD, the last day the notice should still show, for example data-expires="2027-01-02"`);
+      else if (day < today) problems.push(`${sel} at ${at(t)} says "${shown}" and its data-expires date, ${day}, has passed (today is ${today}); remove the notice, or if the closure has been extended change data-expires to the new last day; then remove the matching specialOpeningHoursSpecification entry in the JSON-LD and update Google Business Profile`);
+      else live.push(day);
+    }
+    live.sort();
+    add("Content", "notice-expiry", "Dated notices have not run out", problems.length ? BLOCK : PASS, problems.length ? `${problems.length} dated notice${problems.length === 1 ? "" : "s"} past their date or unreadable` : dated.length ? `${dated.length} dated notice${dated.length === 1 ? "" : "s"}, the first comes down after ${live[0]}` : "no dated notices", problems);
+  }
+
+  {
+    // The same closure, said to Google: specialOpeningHoursSpecification in the
+    // LocalBusiness block. Visitors never read it, so a stale entry is a warning.
+    const entries = [];
+    const walk = (n) => {
+      if (Array.isArray(n)) return n.forEach(walk);
+      if (!n || typeof n !== "object") return;
+      const sp = n.specialOpeningHoursSpecification;
+      if (sp) for (const e of [].concat(sp)) if (e && typeof e === "object") entries.push(e);
+      if (n["@graph"]) walk(n["@graph"]);
+    };
+    for (const t of opens) {
+      if (t.name !== "script" || !/ld\+json/i.test(t.attrs.type || "")) continue;
+      try {
+        walk(JSON.parse(t.rawText || ""));
+      } catch {
+        // the LocalBusiness check already blocks on a block that does not parse
+      }
+    }
+    const problems = [];
+    let current = 0;
+    for (const e of entries) {
+      const raw = e.validThrough;
+      const name = e.name ? `"${String(e.name).slice(0, 40)}" ` : "";
+      const span = `${e.validFrom ?? "?"} to ${raw ?? "?"}`;
+      const day = typeof raw === "string" ? calendarDay(raw.slice(0, 10)) : null;
+      if (!day) problems.push(`special hours ${name}(${span}) in the JSON-LD have a validThrough the checker cannot read; write it as YYYY-MM-DD or a full date-time such as 2027-01-02T23:59:00+08:00, or remove the entry`);
+      else if (day < today) problems.push(`special hours ${name}(${span}) in the JSON-LD ended before today, ${today}, and Google still reads them; remove the specialOpeningHoursSpecification entry, or change validThrough if the closure has been extended`);
+      else current++;
+    }
+    add("Content", "special-hours-expiry", "Special hours in the JSON-LD have not run out", problems.length ? WARN : PASS, problems.length ? `${problems.length} special-hours entr${problems.length === 1 ? "y" : "ies"} past or unreadable` : entries.length ? `${current} special-hours entr${current === 1 ? "y" : "ies"}, none past` : "none", problems);
   }
 
   if (progress.build === "astro") {
@@ -2366,6 +2439,10 @@ const usage = `Usage:
                                            in every photo slot <page>-390-photos.png
                                            and <page>-1440-photos.png, for looking at
                                            (needs the browser; the dir is created)
+  node tools/check.mjs --today YYYY-MM-DD  treat that as today when checking dated notices
+                                           (default: this machine's own date; the
+                                           CHECK_TODAY environment variable does the
+                                           same, and the flag wins)
 `;
 
 const knownFlags = new Set(["--design", "--json", "--no-browser", "--fixes", "--shots", "--help", "-h"]);
@@ -2394,10 +2471,24 @@ export const run = async (argv) => {
     console.error("--shots needs a folder to save the pictures in: node tools/check.mjs --shots /tmp/shots");
     return 2;
   }
+  const ti = args.indexOf("--today");
+  if (ti !== -1 && (args[ti + 1] === undefined || args[ti + 1].startsWith("-"))) {
+    console.error("--today needs a date as YYYY-MM-DD: node tools/check.mjs --today 2026-12-14");
+    return 2;
+  }
+  const todayArg = ti !== -1 ? args[ti + 1] : process.env.CHECK_TODAY;
+  let today = localToday();
+  if (todayArg !== undefined && todayArg !== "") {
+    if (!calendarDay(todayArg)) {
+      console.error(`${ti !== -1 ? "--today" : "CHECK_TODAY"} is "${todayArg}", which is not a real date. Write it as YYYY-MM-DD, for example 2026-12-14.`);
+      return 2;
+    }
+    today = todayArg;
+  }
   const di = args.indexOf("--design");
   const mode = di === -1 ? "site" : "design";
   const progress = readProgress();
-  let folder = di !== -1 ? args[di + 1] : args.find((a, n) => !a.startsWith("-") && args[n - 1] !== "--shots");
+  let folder = di !== -1 ? args[di + 1] : args.find((a, n) => !a.startsWith("-") && args[n - 1] !== "--shots" && args[n - 1] !== "--today");
   const stop = (id, name, msg) => {
     if (json) console.log(JSON.stringify({ folder: folder ? path.relative(ROOT, path.resolve(folder)).split(path.sep).join("/") : null, mode, ready: false, blockers: 1, warnings: 0, pages: [], checks: [{ group: "Files", id, name, status: BLOCK, detail: msg, findings: [], page: null }] }, null, 2));
     else console.log(`\n${msg}\n\n1 BLOCKER\n  - ${name}: not found`);
@@ -2423,6 +2514,7 @@ export const run = async (argv) => {
     folder,
     mode,
     progress,
+    today,
     pages,
     pagesByPath: new Map(pages.map((p) => [path.resolve(p.path), p])),
     pageLinks: new Map(),
@@ -2461,6 +2553,7 @@ export const run = async (argv) => {
         {
           folder: path.relative(ROOT, folder).split(path.sep).join("/") || folder,
           mode,
+          today,
           design: ctx.designReadme?.name ?? null,
           build: progress.build,
           host: progress.host,
