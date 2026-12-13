@@ -1735,7 +1735,7 @@ const siteChecks = (ctx) => {
       if (/\.html?$/i.test(f.rel) && f.size > 20 * 1024) (mode === "design" ? problems : notes).push(`${f.rel} is ${Math.round(f.size / 1024)} KB and the contract says under 20 KB a page`);
       if (FONT_EXT.has(ext) && f.size > 40 * 1024) notes.push(`${f.rel} is ${Math.round(f.size / 1024)} KB; a subset display face wants to be under 40 KB`);
     }
-    add("Weight", "sizes", "File sizes", problems.length ? BLOCK : notes.length ? WARN : PASS, problems.length ? problems[0] : `${files.length} file${files.length === 1 && !notes.length ? "" : "s"}, ${Math.round(total / 1024)} KB in total`, [...problems, ...notes]);
+    add("Weight", "sizes", "File sizes", problems.length ? BLOCK : notes.length ? WARN : PASS, problems.length ? problems[0] : `${files.length} file${files.length === 1 ? "" : "s"}, ${Math.round(total / 1024)} KB in total`, [...problems, ...notes]);
   }
 
   {

@@ -421,6 +421,7 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
   ok(fx.filter((f) => f.severity === "blocker").length >= b.blockers, `fixes: ${fx.length} entries for ${b.blockers} blockers`);
   ok(fx.every((f) => f.check && f.fix && "page" in f && "selector" in f), "fixes: an entry lacks check, page, selector or fix");
   ok(fx.some((f) => f.check === "href" && f.page === "/" && f.line === 30 && /about\//.test(f.fix)), "fixes: the page link without its slash lost its line or its fix");
+  ok(fx.some((f) => f.selector === "section#services div.hold p"), "fixes: a selector named in a finding was not lifted out");
   const selectorFinding = fixList({ items: [{ status: "warn", id: "measure", page: "/", findings: ["1440px: section#services div.hold p is too narrow"] }] }, [{ site: "/" }]);
   ok(selectorFinding[0]?.selector === "section#services div.hold p", "fixes: a selector named in a finding was not lifted out");
   ok(!fx.some((f) => f.selector && !/[#.]/.test(f.selector)), "fixes: a selector with no id or class was reported");
