@@ -40,9 +40,10 @@ Write what they say under `## Closures`, with dates or the rule ("closed from Ch
 
 Then say how it goes on the page, preferring the smaller version:
 
-- A short line near the hours — "Closed 24 December to 2 January" — on every page that carries the hours (normally all, via the footer).
-- Where the closure is the whole story for a week, a line at the top of the front page. Take it down afterwards, the part that gets forgotten: put the date it comes down in the `## Log` line and in the calendar reminder in section 8.
-- The Google Business Profile has its own special-hours setting, seen more than the website by local customers; a closure on the site and not the listing is half a job. It is a `getting-found` job and the owner does the clicking; offer to walk it.
+- A short line near the hours — "Closed 24 December to 2 January" — on every page that carries the hours (normally all, via the footer), as `<p class="notice" data-expires="2027-01-02">`. `data-expires` is the **last day** the notice should still show, as `YYYY-MM-DD`; the checker blocks once it has passed, or when it cannot be read.
+- The same closure as a `specialOpeningHoursSpecification` entry in the `LocalBusiness` JSON-LD, with the same `validFrom` and `validThrough`. `docs/hours-and-closures.md` has the snippets and the whole routine; follow it rather than improvising.
+- Where the closure is the whole story for a week, a line at the top of the front page. Take it down afterwards, the part that gets forgotten: put the date it comes down in the `## Log` line and in the calendar reminder in section 8. When the closure has passed, the notice and the JSON-LD entry both come down.
+- The Google Business Profile has its own special-hours setting, seen more than the website by local customers; a closure on the site and not the listing is half a job. The owner updates holiday hours there themselves, and on Yelp, Bing Places or Apple Business Connect only if they have those listings. It is a `getting-found` job and the owner does the clicking; offer to walk it.
 
 "We'll sort that out in December" is a correct answer. Write the date in the reminder and move on.
 
@@ -92,7 +93,7 @@ Both are cheap, both are annual, and both are expensive to get wrong.
 
 Last, because they are cheapest. Independent; parallel where supported.
 
-1. `node tools/check.mjs --fixes` on the site as it stands, with `npm run build` first when the `Build` line says `astro`. Silence plus `SITE READY` is the usual result. Any `BLOCK` line means something was published that should not have been: fix it before anything else here. `SITE READY (browser checks not run)` means those checks did not run, not that they passed. The list is yours to act on; tell the owner in plain English, never the check ids.
+1. `node tools/check.mjs --fixes` on the site as it stands, with `npm run build` first when the `Build` line says `astro`. Silence plus `SITE READY` is the usual result. Any `BLOCK` line means something was published that should not have been: fix it before anything else here. A `notice-expiry` block is a closure notice whose `data-expires` has passed: take it down, or move the date if the closure was extended, and clear the matching JSON-LD entry (a `special-hours-expiry` warning). `SITE READY (browser checks not run)` means those checks did not run, not that they passed. The list is yours to act on; tell the owner in plain English, never the check ids.
 2. **Links that leave the site.** Collect every `href` in `site/` starting with `http` (a Facebook page, a booking service, a supplier) and see what answers. A 404, or somebody else's site now, is a one-line fix; slow is not a fault. Skip the site's own pages: `tools/check.mjs` does that better.
 3. **The live page against the local one.** Open the `Live URL` and confirm it shows what `site/` says. They differ if the host's build failed (a red cross on GitHub, the previous version live). The **red cross on GitHub** and **Cloudflare deployment "Failed"** rows in `help` are the fix.
 
@@ -120,7 +121,7 @@ Anything the owner picks goes through `update`: smallest edit, preview, `node to
 **The kit cannot remind anybody of anything**, so the reminder is the owner's own calendar, set while they are still here:
 
 - If the `Last refresh` line was empty, this is the first check-in and the reminder from `deploy` section 9 either never got set or did not work. Set it now: their phone or email calendar, repeating, a date they will actually be at a desk.
-- If a closure is coming, that gets its own one-off reminder for the week before, and a second one for the day the notice comes down.
+- If a closure is coming, that gets its own one-off reminder for the week before, and a second one for the day after `data-expires`, when the notice and its JSON-LD entry come down. Nothing runs by itself, so the checker only says so the next time somebody checks the site.
 - If the domain renews inside six months, a one-off reminder two weeks before that date.
 
 Say what to do when the reminder goes off: open the website folder in the assistant and say **"how are we doing"**. Repeat it every time.

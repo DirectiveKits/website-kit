@@ -72,4 +72,6 @@ the site, remind you that your Google listing has its own holiday setting that
 customers see more often than your website, and set you a reminder for the day
 the notice needs to come down again.
 
-That last part is the bit everyone forgets.
+That last part is the bit everyone forgets. `docs/hours-and-closures.md` has
+the whole routine, including how the site stops itself being published with a
+closure notice that has run out.

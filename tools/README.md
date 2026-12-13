@@ -27,6 +27,7 @@ node tools/check.mjs --json                     the same run, for a machine
 node tools/check.mjs --no-browser               the file checks only
 node tools/check.mjs --fixes                    only what is open, one line each
 node tools/check.mjs --shots /tmp/shots         also save a picture of every page
+node tools/check.mjs --today 2026-12-14         treat that as today (closure dates); or CHECK_TODAY=2026-12-14
 ```
 
 It checks every page in the folder: `index.html` at the root as the home
@@ -487,6 +488,36 @@ fact stops the run.
 or `}` in body text is a warning. *Why:* Astro reads a brace in a template as
 the start of an expression, so a brace that was fine as HTML breaks the build,
 or is quietly evaluated. Write `&#123;` instead.
+
+**Dated notices have not run out.** Any element with a `data-expires="YYYY-MM-DD"`
+attribute, normally the "Closed 24 December to 2 January" line near the hours.
+The date is the last day the notice should still show. On that day it passes;
+the day after, it is a blocker, and the finding names the line, the notice's
+words and the date, and says to take the notice down or move the date if the
+closure was extended. A value that is not a real calendar day in exactly that
+shape (`2 Jan 2027`, `2026-02-30`, `2026-1-2`, empty) is a blocker too. *Why:*
+a notice that outlives its closure tells customers the shop is shut when it is
+open, and nothing else on the site would ever notice. An unreadable date would
+mean nothing is guarding the notice at all, so it stops the run, and the fix is
+one line. A page with no `data-expires` passes. See
+[docs/hours-and-closures.md](../docs/hours-and-closures.md).
+
+**Special hours in the JSON-LD have not run out.** Every
+`specialOpeningHoursSpecification` entry in the page's structured data
+(a single entry, an array, or inside `@graph`). Its `validThrough` is a day
+(`2027-01-02`) or a date-time (`2027-01-02T23:59:00+08:00`); the first ten
+characters are compared. One before today is a warning, and so is one the
+checker cannot read. *Why:* nobody reading the page sees this, so it does not
+stop a publish, but Google does read it, and a closure that ended in January and
+is still there in March can keep showing "closed" in search. The fix is to remove
+the entry or move `validThrough`.
+
+"Today" in both is the calendar date on the machine running the checker, in its
+own time zone, so a Perth owner at nine in the morning is not told it is still
+yesterday. To test or to see what a site will say on a later date, pass
+`--today 2026-12-14` or set `CHECK_TODAY=2026-12-14`; the flag wins if both are
+given. A date that is not a real `YYYY-MM-DD` stops the run with exit code 2, and
+`--json` prints the date used as `today`.
 
 ### Layout
 
