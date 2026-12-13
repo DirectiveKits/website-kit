@@ -2368,8 +2368,19 @@ const usage = `Usage:
                                            (needs the browser; the dir is created)
 `;
 
+const knownFlags = new Set(["--design", "--json", "--no-browser", "--fixes", "--shots", "--help", "-h"]);
+
 export const run = async (argv) => {
   const args = argv.slice(2);
+  const unknown = args.find((arg) => arg.startsWith("-") && !knownFlags.has(arg));
+  if (unknown) {
+    console.error(`Unknown flag: ${unknown}\n${usage}`);
+    return 2;
+  }
+  if (args.some((arg, i) => arg === "--design" && (!args[i + 1] || args[i + 1].startsWith("-")))) {
+    console.error("--design needs a folder: node tools/check.mjs --design templates/bold-trade");
+    return 2;
+  }
   if (args.includes("--help") || args.includes("-h")) {
     console.log(usage);
     return 0;

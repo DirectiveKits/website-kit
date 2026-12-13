@@ -465,6 +465,18 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
   ok(bare.status === 2, "shots: --shots with no folder did not stop");
 }
 
+// -- Command-line arguments ------------------------------------------------
+{
+  const check = (...args) => spawnSync(process.execPath, [path.join(HERE, "check.mjs"), ...args], { cwd: ROOT, encoding: "utf8" });
+  const typo = check("--desgin", "templates/daybook", "--json", "--no-browser");
+  ok(typo.status === 2 && typo.stdout === "" && typo.stderr.includes("--desgin") && typo.stderr.includes("Usage:"), "an unknown flag should print the flag and usage on stderr and exit 2");
+  for (const args of [["--design"], ["--design", "--no-browser"]]) {
+    const missing = check(...args);
+    ok(missing.status === 2 && missing.stderr.includes("--design needs a folder"), `${args.join(" ")} should ask for a design folder and exit 2`);
+  }
+  ok(check("--design", "templates/daybook", "--no-browser").status === 0, "a valid design command should still pass");
+}
+
 // -- Mode from the Build line ---------------------------------------------
 const help = spawnSync(process.execPath, [path.join(HERE, "check.mjs"), "--help"], { cwd: ROOT, encoding: "utf8" });
 ok(/dist\//.test(help.stdout), "the usage text does not mention dist/");
