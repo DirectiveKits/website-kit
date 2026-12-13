@@ -30,6 +30,8 @@ Two honest things about that. The protection really is off in between, for as lo
 
 Your site answers at your own address, the old `pages.dev` address keeps working as a spare, and updates work exactly as before: tell your assistant what to change, it goes live in about a minute.
 
+Want email at your own address, like hello@yourbusiness.com.au? See [business-email.md](business-email.md).
+
 ## If email stops
 
 Say "my email stopped working" to your assistant. It will walk you through putting the old settings back at your registrar, which usually restores email within the hour, and then try again more carefully.

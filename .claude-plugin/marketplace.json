@@ -1,0 +1,22 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "directive-kits",
+  "description": "Claude Code plugins from Directive Systems.",
+  "owner": {
+    "name": "Directive Systems",
+    "url": "https://directivekits.com"
+  },
+  "plugins": [
+    {
+      "name": "directive-website-kit",
+      "source": "./",
+      "description": "Twelve skills that walk a small-business owner through building, publishing and keeping up a fast, accessible website they own, with a real-browser checker.",
+      "version": "1.4.0",
+      "author": {
+        "name": "Directive Systems",
+        "url": "https://directivekits.com"
+      },
+      "license": "MIT"
+    }
+  ]
+}

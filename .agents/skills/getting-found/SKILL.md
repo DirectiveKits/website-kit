@@ -66,6 +66,15 @@ If the `Analytics:` line in `PROGRESS.md` says on, say once how the two fit: Sea
 - **Photos.** The owner's own pictures of their own work, never anything generated or stock presented as theirs.
 - **Reviews.** Say the one true thing and stop: asking a happy customer to leave a review is the highest-value thing they can do for local search. Never write a review, never suggest offering anything in exchange for one.
 
+### Yelp and Bing Places, the same details
+
+Offer this once the Business Profile is done; it is optional, and the owner can decline either. Yelp has been licensing reviews, photos and business details to OpenAI for ChatGPT (Axios, 23 July 2026), and Bing feeds Copilot and DuckDuckGo. The modest reason to do it: when the business name, address or service area, phone, hours and website read the same everywhere, people and assistants see one consistent business. Promise nothing about rankings, recommendations or being cited.
+
+- **Yelp:** the owner searches for the business at `https://biz.yelp.com` and claims the listing, or creates it if there is none.
+- **Bing Places:** `https://www.bingplaces.com`. It can import from the Google Business Profile, which is quicker and keeps the two the same. Verification is Bing's own, by phone, email or postcard.
+- The owner does both, signed in as themselves. Same rules as Google: no home address if they work from home (use a service area, checked against `## Never publish` first), only their own photos, and never write a review or offer anything in exchange for one.
+- Then read the Google Business Profile, Yelp, Bing Places and the site side by side: name, address or service area, phone, hours, website. Fix any that differ, on the listing or, if the site is the one that is wrong, through `update`.
+
 ## 6. How the page reads to an automated visitor
 
 More traffic is an assistant reading the page for somebody. A free scan:
@@ -97,16 +106,17 @@ Under `## Decisions` in `content/brief.md`, one line:
 
 ```
 Getting found: Search Console verified <date>, method <tag/file>; Bing <imported/added>
-<date>; Google Business Profile <claimed and verified / awaiting postcard / declined>
+<date>; Google Business Profile <claimed and verified / awaiting postcard / declined>;
+Yelp <claimed / created / declined>; Bing Places <imported / created / declined>
 ```
 
-A log line in `PROGRESS.md` too, naming the date and which of the four are done. Tick step 8 only when sections 3, 4 and 5 have each been done or deliberately declined; "awaiting verification" still counts as done, because the waiting is Google's.
+A log line in `PROGRESS.md` too, naming the date and which are done. Tick step 8 only when sections 3, 4 and 5 have each been done or deliberately declined (Yelp and Bing Places are offered, never required); "awaiting verification" still counts as done, because the waiting is Google's.
 
 ## 8. The search half of the loop, any month after
 
 This never finishes. The general check-in is the `refresh` skill, where "how are we doing" lands; it calls this section when the question is about Google. Run these steps on their own when the owner asks about search, and as part of `refresh` otherwise; twenty minutes.
 
-1. **What changed.** Read `PROGRESS.md`, including `## Pages`, and the recent commits. Anything that changed on the site (services, hours, phone, domain) must match the Business Profile, and a Christmas or Easter closure goes on the listing's special-hours setting too. A page added since last time needs three small things: it is in `sitemap.xml`, it is linked from at least one other page, and it has been through **Request indexing** once. The checker catches the first two; the third is a minute in Search Console.
+1. **What changed.** Read `PROGRESS.md`, including `## Pages`, and the recent commits. Anything that changed on the site (services, hours, phone, domain) must match the Business Profile (and Yelp and Bing Places, if the owner has them), and a Christmas or Easter closure goes on the listing's special-hours setting too. A page added since last time needs three small things: it is in `sitemap.xml`, it is linked from at least one other page, and it has been through **Request indexing** once. The checker catches the first two; the third is a minute in Search Console.
 2. **What Google says.** Search Console, **Performance**: what people actually typed, and whether the page is being shown at all. **Pages**: whether it is indexed. Read back two or three real search terms; "that is not what we call it" is a copy change worth making.
 3. **What the scan says now.** `npx --yes is-agentic@1.0.1 <domain>` at the same pin, judged as in section 6.
 4. **Fix one or two things.** Through `update`, in the owner's words.

@@ -93,6 +93,21 @@ copy it downloads sits in npm's cache on your laptop afterwards.
 Ignore anything it says about needing a blog, more pages or an API. You chose
 one page on purpose.
 
+### Optional: keep Yelp and Bing Places the same
+
+If you like, claim your free listings on [Yelp](https://biz.yelp.com) and
+[Bing Places](https://www.bingplaces.com). Bing Places can import from your
+Google listing, which makes it quick. Then check that your name, address or
+service area, phone, hours and website read the same on all of them and on your
+site.
+
+The reason is modest. Yelp has been licensing reviews, photos and business
+details to OpenAI for ChatGPT (Axios, 23 July 2026), and Bing feeds Copilot and
+DuckDuckGo. When your details match everywhere, people and assistants see one
+consistent business. It does not promise a ranking or a mention. The same rules
+as Google apply: no home address, only your own photos, and never write or pay
+for reviews.
+
 ## Afterwards, any month you like
 
 Say "how are we doing on Google" and your assistant runs the same short loop:

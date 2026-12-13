@@ -1,0 +1,15 @@
+{
+  "name": "directive-website-kit",
+  "displayName": "Directive Website Kit",
+  "version": "1.4.0",
+  "description": "Twelve skills that walk a small-business owner through building, publishing and keeping up a fast, accessible website they own, with a real-browser checker.",
+  "author": {
+    "name": "Directive Systems",
+    "url": "https://directivekits.com"
+  },
+  "homepage": "https://directivekits.com",
+  "repository": "https://github.com/DirectiveKits/website-kit",
+  "license": "MIT",
+  "keywords": ["website", "small-business", "static-site", "cloudflare-pages", "accessibility"],
+  "skills": "./.claude/skills"
+}
