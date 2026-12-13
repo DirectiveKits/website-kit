@@ -1,15 +1,9 @@
-<!-- Draft for review, December 2026. Not in the public repository yet. -->
-
 # An SEO and GEO checklist
 
 The short answer to "why am I not on Google?" is still
 [getting-found.md](getting-found.md). That page is deliberately short,
 and it is the one to start with. This is the longer list beside it: one
 pass you, or your assistant, can follow once the site is live.
-
-It is also a demand test. If owners and their assistants actually use
-this list, a fuller SEO kit may be worth building later. If they do
-not, the short page was enough.
 
 **SEO** is being found in ordinary search: Google, Bing, Maps. **GEO**
 is generative engine optimisation: being found and accurately described

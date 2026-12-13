@@ -2,11 +2,11 @@
 
 ![The first nine finished designs, then the Tempo preview on a laptop: one headline is changed, the checker says the design is ready, and undo puts the old headline back.](docs/demo.gif)
 
-Build and safely keep changing a small-business website you own, with Claude Code.
+**Build and keep a small-business website with your AI coding agent, as plain files you own.**
 
-Preview before it goes live. Undo any change. Keep the files, the hosting and the logins in your name.
+Preview before it goes live. Undo any change. Keep the files, the hosting and the logins in your name, with no lock-in. Hosting on Cloudflare's free plan costs nothing.
 
-This is a guided kit for Claude Code, Claude desktop and Codex. It is free and open source (MIT). Ten distinctive designs are included. A checker runs in a real browser before anything is published. When you want to change the hours next month, you open the same folder and say what changed.
+This is a guided kit for Claude Code, the Claude desktop app and Codex. It is free and open source (MIT). Ten distinctive designs are included. A checker runs in a real browser before anything is published. When you want to change the hours next month, you open the same folder and say what changed.
 
 ## What you get that a plain starter does not
 
