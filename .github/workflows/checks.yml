@@ -37,14 +37,28 @@ jobs:
           npx --yes playwright install --with-deps chromium
       - name: The checker keeps its promises
         run: node tools/check.test.mjs
+      # Designs are independent, so they run side by side, as many as the
+      # runner has cores up to three, each into its own log. The logs are
+      # printed afterwards, one group per design in a stable order, and the
+      # step fails if any exit code was not 0. A repository with no
+      # templates/ folder (an owner's, after the designs are removed) has
+      # nothing to check and passes.
       - name: Every design passes the checker
         run: |
+          out="$RUNNER_TEMP/designs"
+          rm -rf "$out"; mkdir -p "$out"
+          designs=$(for dir in templates/*/; do [ -f "${dir}index.html" ] && echo "${dir%/}"; done)
+          if [ -z "$designs" ]; then echo "no designs in this repository"; exit 0; fi
+          jobs=$(nproc); [ "$jobs" -gt 3 ] && jobs=3
+          echo "$designs" | xargs -P "$jobs" -I{} sh -c 'n=$(basename "{}"); node tools/check.mjs --design "{}" > "'"$out"'/$n.log" 2>&1; echo $? > "'"$out"'/$n.code"'
           fail=0
-          for dir in templates/*/; do
-            [ -f "${dir}index.html" ] || continue
-            echo "::group::${dir}"
-            if ! node tools/check.mjs --design "$dir"; then fail=1; fi
+          for dir in $designs; do
+            n=$(basename "$dir")
+            code=$(cat "$out/$n.code" 2>/dev/null || echo 2)
+            echo "::group::${dir} (exit ${code})"
+            cat "$out/$n.log" 2>/dev/null
             echo "::endgroup::"
+            if [ "$code" != "0" ]; then echo "::error::${dir} did not pass the checker (exit ${code})"; fail=1; fi
           done
           exit "$fail"
       - name: The two skill folders match

@@ -414,9 +414,61 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
   ok(!blocked.length, `late-table under load: ${blocked.length} of ${RUNS} runs blocked on a picture, not on the design: ${[...new Set(blocked)].slice(0, 3).join(" | ")}`);
 }
 
+// -- The fix list ----------------------------------------------------------
+{
+  ok(Array.isArray(g.fixes) && g.fixes.every((f) => f.severity === "warning"), "fixes: a ready site listed a blocker or the array is missing");
+  const fx = b.fixes || [];
+  ok(fx.filter((f) => f.severity === "blocker").length >= b.blockers, `fixes: ${fx.length} entries for ${b.blockers} blockers`);
+  ok(fx.every((f) => f.check && f.fix && "page" in f && "selector" in f), "fixes: an entry lacks check, page, selector or fix");
+  ok(fx.some((f) => f.check === "href" && f.page === "/" && f.line === 30 && /about\//.test(f.fix)), "fixes: the page link without its slash lost its line or its fix");
+  ok(fx.some((f) => f.selector === "section#services div.hold p"), "fixes: a selector named in a finding was not lifted out");
+  ok(!fx.some((f) => f.selector && !/[#.]/.test(f.selector)), "fixes: a selector with no id or class was reported");
+  const r = spawnSync(process.execPath, [path.join(HERE, "check.mjs"), path.join(HERE, "fixtures", "bad-site"), "--fixes", "--no-browser"], { cwd: ROOT, encoding: "utf8" });
+  const lines = r.stdout.trim().split("\n");
+  ok(r.status === 1 && /^\d+ BLOCKERS?, \d+ warnings?$/.test(lines[0]), `fixes: compact mode header was "${lines[0]}" with exit ${r.status}`);
+  ok(lines.slice(1).every((l) => /^(BLOCK|warn |      )/.test(l)), "fixes: compact mode printed a line that is not a fix");
+  ok(lines.some((l) => /^BLOCK href \[\/ line 30\]/.test(l)), "fixes: compact mode lost the href blocker");
+  const ready = spawnSync(process.execPath, [path.join(HERE, "check.mjs"), path.join(HERE, "fixtures", "good-site"), "--fixes", "--no-browser"], { cwd: ROOT, encoding: "utf8" });
+  ok(ready.status === 0 && /^SITE READY/.test(ready.stdout), `fixes: a ready site printed "${ready.stdout.slice(0, 60)}"`);
+}
+
+// -- --shots ---------------------------------------------------------------
+{
+  const pngWidth = (f) => {
+    const buf = fs.readFileSync(f);
+    return buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) ? buf.readUInt32BE(16) : -1;
+  };
+  if (g.meta?.browser) {
+    const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "kit-shots-")), "not", "yet");
+    const s = run(path.join(HERE, "fixtures", "good-site"), ["--shots", dir]);
+    const files = fs.existsSync(dir) ? fs.readdirSync(dir).sort() : [];
+    for (const want of ["home-390.png", "home-1440.png", "about-390.png", "about-1440.png", "menu-390.png", "menu-1440.png", "404-390.png", "404-1440.png"]) ok(files.includes(want), `shots: ${want} was not written (${files.join(", ")})`);
+    for (const f of files) ok(pngWidth(path.join(dir, f)) === Number(/-(390|1440)/.exec(f)[1]), `shots: ${f} is not a PNG of the width its name says`);
+    ok(s.out.shots.length === files.length, `shots: JSON lists ${s.out.shots.length} files, ${files.length} on disk`);
+    const none = run(path.join(HERE, "fixtures", "good-site"));
+    ok(Array.isArray(none.out.shots) && none.out.shots.length === 0, "shots: a run without --shots reported pictures");
+    fs.rmSync(path.resolve(dir, "..", ".."), { recursive: true, force: true });
+    // A design with photo slots also gets the filled pictures.
+    const dd = fs.mkdtempSync(path.join(os.tmpdir(), "kit-shots-"));
+    const d = spawnSync(process.execPath, [path.join(HERE, "check.mjs"), "--design", path.join(ROOT, "templates", "bold-trade"), "--shots", dd, "--json"], { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+    const df = fs.readdirSync(dd);
+    ok(df.includes("home-390-photos.png") && df.includes("home-1440-photos.png"), `shots: a design with photo slots has no -photos pictures (${df.join(", ")})`);
+    ok(pngWidth(path.join(dd, "home-1440-photos.png")) === 1440, "shots: the photo picture is not 1440 wide");
+    ok(d.status === 0, "shots: --design with --shots did not pass");
+    fs.rmSync(dd, { recursive: true, force: true });
+  }
+  const nb = fs.mkdtempSync(path.join(os.tmpdir(), "kit-shots-"));
+  const r = spawnSync(process.execPath, [path.join(HERE, "check.mjs"), path.join(HERE, "fixtures", "good-site"), "--no-browser", "--shots", nb], { cwd: ROOT, encoding: "utf8" });
+  ok(fs.readdirSync(nb).length === 0 && /No pictures saved/.test(r.stdout), "shots: --no-browser saved something or did not say so");
+  fs.rmSync(nb, { recursive: true, force: true });
+  const bare = spawnSync(process.execPath, [path.join(HERE, "check.mjs"), path.join(HERE, "fixtures", "good-site"), "--shots"], { cwd: ROOT, encoding: "utf8" });
+  ok(bare.status === 2, "shots: --shots with no folder did not stop");
+}
+
 // -- Mode from the Build line ---------------------------------------------
 const help = spawnSync(process.execPath, [path.join(HERE, "check.mjs"), "--help"], { cwd: ROOT, encoding: "utf8" });
 ok(/dist\//.test(help.stdout), "the usage text does not mention dist/");
+ok(/--shots/.test(help.stdout) && /--fixes/.test(help.stdout), "the usage text does not mention --shots and --fixes");
 
 if (failures.length) {
   console.log(`\n${failures.length} assertion${failures.length === 1 ? "" : "s"} failed:`);

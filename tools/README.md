@@ -25,6 +25,8 @@ node tools/check.mjs                            check site/ (or dist/, see below
 node tools/check.mjs --design templates/bold-trade   check a design instead
 node tools/check.mjs --json                     the same run, for a machine
 node tools/check.mjs --no-browser               the file checks only
+node tools/check.mjs --fixes                    only what is open, one line each
+node tools/check.mjs --shots /tmp/shots         also save a picture of every page
 ```
 
 It checks every page in the folder: `index.html` at the root as the home
@@ -52,6 +54,46 @@ answer. A warning is a suggestion and never stops anything.
 
 Exit code 0 means ready, 1 means there is at least one blocker, 2 means the
 checker itself broke.
+
+### The fix list: `--fixes` and `fixes` in `--json`
+
+For an assistant that has to act on a run, not for an owner to read. Every
+blocker and warning becomes one entry: the check's id, the page, the selector
+and line when the message names them, and the fix.
+
+```
+3 BLOCKERS, 5 warnings
+BLOCK href [/ line 30] write about/ so every host serves the same address
+BLOCK skip-link [/about/] the first link in <body> wants to be <a href="#main">Skip to the page</a> ...
+warn  lazy-first-screen [/ section#hero div.hold img] ... take the attribute off this one
+```
+
+`--json` carries the same entries as a `fixes` array of `{severity, check,
+page, selector, line, problem, fix}` beside the full `checks`. Nothing is
+kept in a second table: a finding already says what is wrong and, after its
+first `; `, what to do, and the list is read off that, so a reworded check
+rewords its fix. The exit code is the same as without the flag. More than
+eight of one check on one page print as "and N more"; the JSON keeps all.
+
+### Looking at the pages: `--shots <dir>`
+
+The checker already renders every page at 390 and 1440 pixels. `--shots`
+also saves what a visitor would see, for whoever is judging the look, into
+`<dir>` (created if it is missing):
+
+| File | What it is |
+|---|---|
+| `<page>-390.png`, `<page>-1440.png` | the whole page, as it is |
+| `<page>-390-photos.png`, `<page>-1440-photos.png` | the same, with the checker's stand-in photograph in every photo slot; written only for a page that has photo slots |
+
+`<page>` is `home`, `404`, or the page's folder with slashes turned into
+hyphens (`menu`, `services-hot-water`). It works with `--design` too. It needs
+the browser: with `--no-browser`, or where none can be found, nothing is
+written and the run says so. Without the flag nothing is written. These are
+not the pictures the contrast check reads, which have the type made
+transparent on purpose; and the `--json` run lists the files it wrote under
+`shots`. The look pass that uses them is in `AGENTS.md`: look against the
+design's rules in `templates/README.md`, fix, look again, two rounds at most.
 
 ### What it needs
 
