@@ -26,6 +26,17 @@ A seasonal closure is this loop: "we're closed over Christmas" is a line near th
 
 Tick step 6 in `PROGRESS.md` only once a change has been seen on the live address, in the next commit after that.
 
+## Approving a change on a phone
+
+Optional. An alternative to the laptop preview in steps 3 and 5 for an owner who is away from their laptop or would rather approve on their phone. It needs three things: the `Host` line in `PROGRESS.md` says Cloudflare Pages, the site is deployed from the owner's GitHub repository (a drag-and-drop upload has no Git connection and no previews), and `gh` is installed and signed in. If any is missing, say so plainly: the laptop preview is the way, or send screenshots from `node tools/check.mjs --shots <dir>`. Do not improvise another route.
+
+1. Run steps 1 to 4 as normal, the checker reaching `SITE READY`.
+2. Instead of step 5: create a branch (`git switch -c preview/<short-name>`), `git add` the named files, commit there, and `git push -u origin preview/<short-name>`. Say what will change and wait for yes first, as in step 5. Never force-push.
+3. `gh pr create` from that branch into the live branch, with a one-line title in the owner's words.
+4. Cloudflare Pages builds its own preview address for every pull request that comes from the owner's own repository ([preview deployments](https://developers.cloudflare.com/pages/configuration/preview-deployments/)). It takes a minute or two. Find the link in the pull request's checks or comments (`gh pr checks <n>`, `gh pr view <n> --comments`), open it yourself and confirm the change is there, then send it. The owner opens it on their phone and never needs to open GitHub.
+5. Before sending, say this plainly: a preview address is not listed anywhere, but it is not password-protected either, so anyone who has the link can open it. Do not use this route for a change that shows something they would not put on the live site. Nothing from `content/never-publish.local.md` goes into a preview, ever.
+6. Changes wanted: edit on the same branch, run step 4 again, commit, push; the preview updates. Approved: `gh pr merge <n> --squash`, `git switch` back to the live branch and `git pull`, then step 6 as normal and confirm on the live address. Not wanted: `gh pr close <n>`, leave the live site as it was, and ask whether to drop the branch and the change.
+
 ## Installing a pack
 
 A pack is a folder the owner has dropped into the project, usually `packs/<name>/`, containing a `SKILL.md`. When they say they have added one:
