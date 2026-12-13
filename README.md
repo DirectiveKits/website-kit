@@ -1,16 +1,16 @@
 # Directive Website Kit
 
-![Nine finished designs, then the Tempo preview on a laptop: one headline is changed, the checker says the design is ready, and undo puts the old headline back.](docs/demo.gif)
+![The first nine finished designs, then the Tempo preview on a laptop: one headline is changed, the checker says the design is ready, and undo puts the old headline back.](docs/demo.gif)
 
 Build and safely keep changing a small-business website you own, with Claude Code.
 
 Preview before it goes live. Undo any change. Keep the files, the hosting and the logins in your name.
 
-This is a guided kit for Claude Code, Claude desktop and Codex. It is free and open source (MIT). Nine distinctive designs are included. A checker runs in a real browser before anything is published. When you want to change the hours next month, you open the same folder and say what changed.
+This is a guided kit for Claude Code, Claude desktop and Codex. It is free and open source (MIT). Ten distinctive designs are included. A checker runs in a real browser before anything is published. When you want to change the hours next month, you open the same folder and say what changed.
 
 ## What you get that a plain starter does not
 
-- **Nine designs**, each with a point of view: trades, cafés, gyms, farms, bands, landscapers, wine bars, barbers and pet care. They look finished before you have a single photograph. See them at [directivekits.com/designs](https://directivekits.com/designs/).
+- **Ten designs**, each with a point of view: trades, cafés, gyms, farms, bands, landscapers, wine bars, barbers, pet care, and allied health and other booked-appointment practices. They look finished before you have a single photograph. See them at [directivekits.com/designs](https://directivekits.com/designs/).
 - **Checks that run in a real browser**, not a guess: contrast against the paint actually behind the text, layout on a phone, leftover sample content, broken links, and a few things an eager assistant will ship happily if nobody looks.
 - **A change loop you can trust months later.** Preview on your laptop, run the checks, then publish. If a change goes wrong, say "undo that." Every version is kept in a GitHub repository that belongs to you.
 - **Accounts in your name.** GitHub and Cloudflare (or another host you choose) are yours. Hosting on Cloudflare's free plan costs nothing. If this project disappeared tomorrow, your site would keep working.
@@ -48,7 +48,7 @@ Be plain about this: the first half hour is the hardest part, especially if you 
 
 If you get stuck, tell your assistant what you can see on the screen first. Then search or ask in [GitHub Discussions](https://github.com/DirectiveKits/website-kit/discussions), or see [the stuck page](https://directivekits.com/stuck).
 
-## The nine designs
+## The ten designs
 
 <table>
   <tr>
@@ -111,6 +111,13 @@ If you get stuck, tell your assistant what you can see on the screen first. Then
       <a href="https://directivekits.com/designs/whistle/preview/">Live preview</a>
     </td>
   </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <strong>Daybook</strong><br>
+      Physios, osteos, podiatrists, psychologists, dentists, bookkeepers<br>
+      <a href="templates/daybook/">In the kit</a>
+    </td>
+  </tr>
 </table>
 
 You do not have to use one. They are there so you are never starting from a blank page. Use one as it is, take one as a starting point, start from a website you already have, or describe something of your own. The same checks run either way.
@@ -135,7 +142,7 @@ Open the folder in your assistant any time and say what you want changed. It edi
 - `content/` — your business brief and raw photos. Private. Never published.
 - `site/` — your website. Empty until you build it. This is what your host publishes.
 - `docs/` — getting set up, hosts, pages, enquiries, getting found, rollback, your own domain
-- `templates/` — the nine designs, each with a front page, a second page and a not-found page
+- `templates/` — the ten designs, each with a front page, a second page and a not-found page
 - `PROGRESS.md` — where you are up to
 
 ## Keep your copy private

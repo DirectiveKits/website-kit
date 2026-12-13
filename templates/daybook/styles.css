@@ -1,0 +1,634 @@
+/* Daybook. A page ruled like the appointment book on a clinic's front desk:
+   a narrow gutter on the left for the time, one accent margin rule beside it
+   that runs from the top of the page to the bottom, and a hairline running
+   across the page from the gutter for every entry. The gutter only ever holds
+   a time or a length of time — minutes elapsed, how long an appointment is,
+   which days somebody is in, when the door is open — so the numbers in it are
+   the information, not decoration.
+
+   The promise is written on the book's lines: its baselines sit on the rules,
+   measured, not eyeballed, and a bar on the margin marks the fifty minutes it
+   describes. Cool and light on purpose: the first design in the kit that is
+   not printed on warm paper. See README.md before changing any of it. */
+
+@font-face {
+  font-family: "Literata Subset";
+  src: url("literata-subset.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Next Subset";
+  src: url("atkinsonhyperlegible-subset.woff2") format("woff2-variations"),
+       url("atkinsonhyperlegible-subset.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* If a file does not arrive, the same words set in a face already on the
+   machine, scaled to the subset's width and given its ascent and descent, so
+   line lengths hold and the promise still sits on its rules. Nothing is
+   fetched: local() only. The numbers are measured; see README.md, ## Type. */
+@font-face {
+  font-family: "Literata Fallback";
+  src: local("Georgia"), local("Gelasio");
+  size-adjust: 109.5%;
+  ascent-override: 107.5%;
+  descent-override: 28.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Literata Fallback Times";
+  src: local("Times New Roman"), local("Liberation Serif"), local("Tinos");
+  size-adjust: 120.5%;
+  ascent-override: 97.7%;
+  descent-override: 25.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Atkinson Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Arimo");
+  size-adjust: 100%;
+  ascent-override: 98.4%;
+  descent-override: 31.6%;
+  line-gap-override: 0%;
+}
+
+:root {
+  /* The contract's seven, first. */
+  --bg: #f3f6f7;          /* mist: the paper of the book */
+  --ink: #16262e;
+  --muted: #4b5d66;
+  --accent: #1d5468;      /* deep teal: the margin rule, links, the button */
+  --accent-ink: #f3f6f7;  /* type on the accent */
+  --tint: #e2ebed;        /* the title band, the footer, the empty slips */
+  --rule: #a9bcc3;        /* every ruled line */
+
+  /* The closing band, and what is set on it. */
+  --deep: #163f4f;
+  --deep-ink: #e8f0f2;
+  --deep-muted: #b9d0d8;
+  --deep-rule: #4f7a8a;
+
+  /* Type. */
+  --t-h2: clamp(1.625rem, 1.2rem + 1.3vw, 2.25rem);
+  --t-h3: clamp(1.25rem, 1.15rem + 0.35vw, 1.4375rem);
+  --t-lead: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
+  --t-body: 1.0625rem;
+  --t-small: 0.9375rem;
+  --t-at: 0.875rem;        /* the gutter */
+
+  /* The promise and the band, each a size, a line pitch and the y of the
+     rule inside that pitch. Whole pixels, so every rule is one crisp pixel.
+     --hb is the baseline: half the pitch plus 0.4345 of the size, which is
+     half of Literata's ascent less its descent. Re-measure if the face
+     changes. */
+  --hs: 2.25rem;  --hl: 44px; --hb: 38px;
+  --bs: 1.875rem; --bl: 38px; --bb: 32px;
+
+  /* Space. */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 1rem;
+  --s4: 1.5rem;
+  --s5: 2.5rem;
+  --s6: 4rem;
+  --gap: clamp(2.75rem, 6.5vw, 5.5rem);
+  --row: 0.875rem;
+
+  /* The book. --gut is the time column, --in the space between the margin
+     rule and the writing. On a phone there is no time column: the time sits
+     on its own rule, above the entry. */
+  --wrap: 75rem;
+  --edge: clamp(1rem, 4vw, 3rem);
+  --gut: 0rem;
+  --in: 1rem;
+  --mark: 1px;    /* the margin rule */
+  --booked: 3px;  /* the bar that marks a booked stretch of time on it */
+
+  --display: "Literata Subset", "Literata Fallback", "Literata Fallback Times", Georgia, serif;
+  --text: "Atkinson Next Subset", "Atkinson Fallback", Arial, sans-serif;
+}
+
+/* ---------- base ---------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: var(--t-body);
+  line-height: 1.55;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 500;
+  font-synthesis: none;
+  text-wrap: balance;
+}
+
+p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+
+img { max-width: 100%; height: auto; display: block; }
+
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; color: var(--ink); }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 10;
+  background: var(--ink);
+  color: var(--bg);
+  padding: var(--s2) var(--s3);
+}
+.skip:focus { left: 0; }
+
+.hold {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding-inline: var(--edge);
+}
+
+/* ---------- the top bar ---------- */
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "mark call" "nav nav";
+  align-items: baseline;
+  gap: var(--s2) var(--s4);
+  padding-block: var(--s3);
+}
+.top .mark { grid-area: mark; }
+.top .nav { grid-area: nav; }
+.top .call { grid-area: call; }
+
+.mark {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1.1875rem;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+}
+.mark a { color: var(--ink); text-decoration: none; }
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  font-size: var(--t-small);
+}
+
+.nav a {
+  display: inline-block;
+  padding-block: 0.3rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.nav a:hover { color: var(--accent); text-decoration: underline; }
+
+/* The page you are on is booked: the same bar that marks the fifty minutes
+   on the margin, at the height of a label. */
+.nav a[aria-current="page"] {
+  color: var(--accent);
+  font-weight: 700;
+  padding-left: 0.625rem;
+  box-shadow: inset var(--booked) 0 0 var(--accent);
+}
+
+.call { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---------- the book ---------- */
+/* .leaf is the page of the book inside each section. Its ::before is the
+   margin rule, and because the leaves touch from section to section the rule
+   runs unbroken from the top of the page to the closing band. */
+
+.leaf {
+  position: relative;
+  padding-block: var(--gap) 0;
+}
+/* Sections share the space between them rather than doubling it: each leaf
+   pads its top only, and the last one before the closing band pads both. */
+main > section:has(+ .close) .leaf,
+.close .leaf { padding-bottom: var(--gap); }
+#hero .leaf { padding-top: var(--s5); }
+@media (min-width: 40em) { #hero .leaf { padding-top: var(--s3); } }
+.leaf::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--gut);
+  width: var(--mark);
+  background: var(--accent);
+}
+
+/* Everything that is written, rather than kept in the gutter, starts here. */
+.on { padding-left: calc(var(--gut) + var(--in)); }
+
+/* A section opens on a heavier line, the way a day opens in the book. */
+.day {
+  border-top: 2px solid var(--ink);
+  padding-top: var(--s4);
+  margin-bottom: var(--s5);
+}
+
+.head {
+  font-size: var(--t-h2);
+  line-height: 1.15;
+  letter-spacing: -0.012em;
+  max-width: 24ch;
+}
+
+.say { max-width: 62ch; }
+.say + .say { margin-top: var(--s3); }
+.quiet { color: var(--muted); }
+
+/* One entry in the book: a time in the gutter, a rule across the page, and
+   what is written against it. Grid rows, so the time, the name and the figure
+   share one baseline. */
+
+.lines { border-bottom: 1px solid var(--rule); }
+
+.line {
+  display: grid;
+  grid-template-columns: var(--gut) minmax(0, 1fr) auto;
+  align-items: baseline;
+  border-top: 1px solid var(--rule);
+  padding-block: var(--row) calc(var(--row) + 0.25rem);
+}
+
+.line > * { grid-column: 2; padding-left: var(--in); }
+
+.at {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: var(--t-at);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.line > .at { padding-left: 0; }
+
+.line__name {
+  grid-row: 1;
+  font-size: var(--t-h3);
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+}
+
+.line__fig {
+  grid-column: 3;
+  grid-row: 1;
+  padding-left: var(--s4);
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: var(--t-h3);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.line__text { grid-row: 1; max-width: 46ch; }
+.line__name--big { font-size: var(--t-h2); line-height: 1.15; letter-spacing: -0.012em; text-wrap: pretty; }
+.line__name + .line__fig + .line__text,
+.line__name + .line__text { grid-row: 2; margin-top: var(--s1); color: var(--muted); }
+
+.after { margin-top: var(--s4); max-width: 62ch; color: var(--muted); }
+
+/* ---------- the promise, written on the book's lines ---------- */
+
+.sheet { position: relative; --pad: 0px; }
+
+.promise {
+  font-size: var(--hs);
+  line-height: var(--hl);
+  letter-spacing: -0.018em;
+  max-width: none;
+  padding: var(--pad) 0 var(--pad) calc(var(--gut) + var(--in));
+  text-wrap: pretty;
+  background: repeating-linear-gradient(to bottom,
+    transparent 0 var(--hb),
+    var(--rule) var(--hb) calc(var(--hb) + 1px),
+    transparent calc(var(--hb) + 1px) var(--hl));
+}
+
+/* The bar on the margin: the stretch of time the promise describes, from the
+   cap height of its first line to the baseline of its last. */
+.promise--booked { position: relative; }
+.promise--booked::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--gut) - 1px);
+  width: var(--booked);
+  top: calc(var(--pad) + var(--hb) - var(--hs) * 0.72);
+  bottom: calc(var(--pad) + var(--hl) - var(--hb));
+  background: var(--accent);
+}
+
+.sheet__from { margin-bottom: var(--s2); }
+.sheet__to { margin-top: var(--s3); }
+
+.lead { font-size: var(--t-lead); line-height: 1.5; max-width: 52ch; }
+
+.hero__under { margin-top: var(--s4); display: grid; gap: var(--s4); }
+.hero__say { display: grid; gap: var(--s2); }
+
+/* ---------- the actions ---------- */
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s4);
+}
+
+.act {
+  display: inline-block;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 2px solid var(--accent);
+  padding: 0.8rem 1.35rem 0.85rem;
+  font-weight: 700;
+  font-size: var(--t-body);
+  line-height: 1.2;
+  text-decoration: none;
+}
+.act:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+.ring { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---------- photo slots ---------- */
+/* Empty, a slot is a blank page of the same book: ruled, with its own margin
+   rule, and one true thing written on the lines. Filled, the photograph takes
+   the frame and the page is hidden. */
+
+.shot { position: relative; }
+.shot img { width: 100%; object-fit: cover; }
+.shot[data-aspect="3:2"] img { aspect-ratio: 3 / 2; }
+.shot[data-aspect="4:5"] img { aspect-ratio: 4 / 5; }
+.shot:not(.is-empty) > p { display: none; }
+
+/* The slip is the empty figure itself; the moment an <img> goes in and
+   is-empty comes off, none of this applies. */
+.slip.is-empty {
+  --pitch: 2rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--pitch);
+  background-color: var(--tint);
+  background-image: repeating-linear-gradient(to bottom,
+    transparent 0 calc(var(--pitch) * 0.78),
+    var(--rule) calc(var(--pitch) * 0.78) calc(var(--pitch) * 0.78 + 1px),
+    transparent calc(var(--pitch) * 0.78 + 1px) var(--pitch));
+  padding: var(--pitch) var(--s4) var(--pitch) calc(var(--s5) + var(--s3));
+}
+.slip.is-empty[data-aspect="3:2"] { aspect-ratio: 3 / 2; }
+.slip.is-empty[data-aspect="4:5"] { aspect-ratio: 4 / 5; }
+
+.slip.is-empty::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--s5);
+  width: var(--mark);
+  background: var(--accent);
+}
+
+/* Both lines sit on the slip's rules: the line at Literata's baseline, the
+   note nudged down by the difference between the two faces' baselines. */
+.slip__line {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1.25rem;
+  line-height: var(--pitch);
+  max-width: 26ch;
+  text-wrap: pretty;
+  position: relative;
+  top: var(--nudge-line, 0.017rem);
+}
+
+.slip__note {
+  font-size: var(--t-small);
+  line-height: var(--pitch);
+  max-width: 46ch;
+  position: relative;
+  top: var(--nudge-note, 0.247rem);
+}
+
+/* ---------- the closing band ---------- */
+
+.close { background: var(--deep); color: var(--deep-ink); }
+.close .leaf::before { background: var(--deep-rule); }
+.close .line { border-top-color: var(--deep-rule); }
+.close .lines { border-bottom-color: var(--deep-rule); }
+.close .at { color: var(--deep-muted); }
+.close .quiet { color: var(--deep-muted); }
+.close a { color: var(--deep-ink); }
+.close .act { background: var(--bg); border-color: var(--bg); color: var(--deep); }
+.close .act:hover { background: var(--tint); border-color: var(--tint); color: var(--ink); }
+.close :focus-visible { outline-color: var(--deep-ink); }
+
+.close__in { display: grid; gap: var(--s4); border-top: 1px solid var(--deep-rule); }
+.close .line { border-top: 0; }
+
+/* ---------- the title band of every other page ---------- */
+
+.band { background: var(--tint); --paper: var(--tint); }
+.band .leaf { padding-block: var(--s5) var(--gap); }
+.band .sheet { --hs: var(--bs); --hl: var(--bl); --hb: var(--bb); }
+
+/* ---------- footer ---------- */
+
+.foot { background: var(--bg); }
+.foot .leaf { padding-block: var(--gap) var(--s5); }
+
+.where { font-size: var(--t-lead); line-height: 1.45; margin-bottom: var(--s4); }
+
+.ways { display: grid; gap: var(--s2); margin-bottom: var(--s5); }
+.ways a { display: inline-block; padding-block: 0.2rem; overflow-wrap: anywhere; }
+
+.hours dd { grid-row: 1; font-variant-numeric: tabular-nums; }
+
+.rights { margin-top: var(--s5); font-size: var(--t-small); color: var(--muted); }
+
+/* ---------- phones: the time on its own rule ---------- */
+/* Under 40em there is no room for a time column and a readable measure, so
+   the time moves onto the rule above its entry: a short length of rule from
+   the margin, the time, and the rule running on to the edge. The margin rule
+   stays where the gutter was. */
+
+@media (max-width: 39.99em) {
+  :root { --t-body: 1rem; --t-lead: 1.0625rem; }
+  body { line-height: 1.5; }
+  .slip.is-empty {
+    --pitch: 1.75rem;
+    --nudge-line: 0rem;
+    --nudge-note: 0.177rem;
+    padding: var(--pitch) var(--s3) calc(var(--pitch) / 2) 2.5rem;
+  }
+  .slip.is-empty::before { left: 1.5rem; }
+  .slip__line { font-size: 1.125rem; }
+  .line { padding-bottom: 0.75rem; }
+  .line { grid-template-columns: 0 minmax(0, 1fr) auto; border-top: 0; padding-top: 0; }
+  .line > .at { grid-column: 1 / -1; margin-bottom: 0.375rem; }
+  .line > .at, .sheet .at {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+  .line > .at::before, .sheet .at::before { content: ""; width: calc(var(--in) - 0.625rem); height: 1px; background: var(--rule); }
+  .line > .at::after, .sheet .at::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+  .close .line > .at::before, .close .line > .at::after { background: var(--deep-rule); }
+  .side { margin-top: var(--s5); margin-left: var(--in); }
+  /* An empty slip on a phone is as tall as its words and no taller: a blank
+     4:5 page the width of the screen is a screen of nothing. A photograph
+     keeps its ratio, at a portrait's width rather than the column's. */
+  .slip.is-empty[data-aspect] { aspect-ratio: auto; }
+  .shot[data-aspect="4:5"]:not(.is-empty) { max-width: 15rem; }
+  .day { padding-top: var(--s3); margin-bottom: var(--s4); }
+  .after { margin-top: var(--s3); }
+  .close__in { border-top: 0; }
+  .close__in > .acts { padding-left: var(--in); }
+  .line__name, .line__fig, .line__text, .hours dd { grid-row: 2; }
+  .line__name + .line__fig + .line__text,
+  .line__name + .line__text { grid-row: 3; grid-column: 2 / -1; }
+  .lines { border-bottom: 0; }
+
+  /* The hours are short enough to keep the book's own row on a phone: the
+     day against the margin, the times beside it, one rule under the pair. */
+  .hours .line { grid-template-columns: 7.5rem minmax(0, 1fr); border-top: 1px solid var(--rule); padding-block: 0.5rem; }
+  .hours .line > .at { grid-column: 1; display: block; margin: 0; padding-left: var(--in); }
+  .hours .line > .at::before, .hours .line > .at::after { content: none; }
+  .hours .line > dd { grid-column: 2; grid-row: 1; padding-left: 0; }
+  .hours { border-bottom: 1px solid var(--rule); }
+}
+
+/* ---------- from 40em: the gutter opens ---------- */
+
+@media (min-width: 40em) {
+  :root {
+    --gut: 6.5rem;
+    --in: 1.5rem;
+    --hs: 3.25rem; --hl: 62px; --hb: 54px;
+    --bs: 2.5rem;  --bl: 48px; --bb: 41px;
+    --row: 1rem;
+  }
+
+  .at { text-align: right; padding-right: var(--in); }
+
+  /* In the hero the time sits in the gutter on the promise's own rule: its
+     baseline is put on --hb by arithmetic, because grid baseline alignment
+     cannot reach the last line. 0.834em is where Atkinson's baseline falls
+     in a line box of 1. */
+  /* The time is written over the rule, and the rule stops either side of
+     it, as it does on a phone. */
+  .sheet .at {
+    display: block;
+    position: absolute;
+    right: calc(100% - var(--gut) + var(--in));
+    padding: 0 0.5rem;
+    line-height: 1;
+    background: var(--paper, var(--bg));
+    z-index: 1;
+  }
+  /* One empty ruled line above the promise and one below it, so the entry
+     sits on a page of the book rather than on two loose rules. */
+  .sheet { --pad: var(--hl); }
+  .sheet__from { top: calc(var(--pad) + var(--hb) - 0.834em); margin: 0; }
+  .sheet__to { bottom: calc(var(--pad) + var(--hl) - var(--hb) - 0.166em); margin: 0; }
+
+  .slip.is-empty { --pitch: 2.25rem; --nudge-line: 0.033rem; --nudge-note: 0.317rem; }
+  .slip__line { font-size: 1.375rem; }
+}
+
+/* ---------- from 64em: the page at full size ---------- */
+
+@media (min-width: 64em) {
+  :root {
+    --gut: 9rem;
+    --in: 1.75rem;
+    --hs: 4.75rem; --hl: 88px; --hb: 77px;
+    --bs: 3.375rem; --bl: 63px; --bb: 55px;
+    --t-body: 1.125rem;
+    --row: 1.125rem;
+  }
+
+  /* A list and its photograph side by side. The list keeps the gutter; the
+     photograph stands to the right of the writing, off the rules. */
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    column-gap: var(--s6);
+    align-items: start;
+  }
+  .pair--narrow { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+  .pair > .shot { margin-top: 0; }
+
+
+  .foot .pair { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+
+  /* The closing entry on the left, and the two ways to act stacked on the
+     right, the button over the number, centred on the entry. */
+  .close__in { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s6); }
+  .close__in > .acts { flex-direction: column; align-items: flex-start; align-self: center; padding-left: 0; }
+
+  .top { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "mark nav call"; column-gap: var(--s5); }
+  .top .nav { justify-self: end; }
+
+}
+
+@media (min-width: 40em) and (max-width: 63.99em) {
+  .side { margin-top: var(--s5); margin-left: calc(var(--gut) + var(--in)); }
+}
+
+/* 320 is a real phone. The promise takes one more step down so it keeps
+   three lines rather than four. */
+@media (max-width: 22.5em) {
+  :root {
+    --hs: 2rem; --hl: 40px; --hb: 34px;
+    --bs: 1.75rem; --bl: 36px; --bb: 30px;
+    --in: 0.875rem;
+    --t-body: 1rem;
+    --t-lead: 1.0625rem;
+    --t-h2: 1.5rem;
+    --gap: 2.25rem;
+  }
+  .nav { column-gap: var(--s3); }
+  .act { padding-inline: 1rem; }
+}
+
+/* No motion at all. Nothing on the page moves, fades or slides; a hover is
+   a change of colour and of underline weight, at once. */
+
+@media (forced-colors: active) {
+  .leaf::before, .slip.is-empty::before, .promise--booked::before,
+  .line > .at::before, .line > .at::after, .sheet .at::before, .sheet .at::after { background: CanvasText; }
+  .promise, .slip.is-empty { background-image: none; }
+  .slip.is-empty { border: 1px solid CanvasText; }
+  .nav a[aria-current="page"] { box-shadow: none; border-left: 3px solid CanvasText; }
+}
