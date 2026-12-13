@@ -53,8 +53,32 @@ const readStdin = () => {
 export const isGitCommitOrPush = (command) => {
   if (typeof command !== "string" || !command.trim()) return false;
   const parts = command.split(/&&|\|\||;|\||\n/);
-  const shape = /(^|\s)git(\.exe)?\s+(?:-\S+(?:\s+\S+)?\s+)*(commit|push)(\s|$)/;
-  return parts.some((part) => shape.test(part.trim()));
+  return parts.some((part) => hasGitSubcommand(part));
+};
+
+/**
+ * Does this one command part run `git [options] commit|push`? Walks the
+ * whitespace-separated tokens in linear time; a single regex with nested
+ * optional groups backtracks exponentially. An option (`-C`, `-c`) may take one
+ * argument token, so after an option both "no argument" and "one argument" are
+ * tried, which keeps the test as loose as it was.
+ */
+const hasGitSubcommand = (part) => {
+  const tokens = part.split(/\s+/).filter(Boolean);
+  const reach = new Array(tokens.length + 2).fill(false);
+  tokens.forEach((t, i) => {
+    if (t === "git" || t === "git.exe") reach[i + 1] = true;
+  });
+  for (let i = 0; i < tokens.length; i++) {
+    if (!reach[i]) continue;
+    const t = tokens[i];
+    if (t === "commit" || t === "push") return true;
+    if (t.length > 1 && t[0] === "-") {
+      reach[i + 1] = true;
+      reach[i + 2] = true;
+    }
+  }
+  return false;
 };
 
 /** The checker's own JSON run. Null when it could not be run or read. */
