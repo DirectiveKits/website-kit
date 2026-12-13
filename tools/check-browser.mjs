@@ -303,6 +303,59 @@ const sampleRect = (img, rect, scale = 1, maxSamples = 160) => {
     .sort((a, b) => b.share - a.share);
 };
 
+/**
+ * One tall picture out of screen-sized ones. Each tile is a plain screenshot of
+ * the window with the page scrolled to `y`; a later tile paints over the
+ * overlap an earlier one left, which is the same pixels anyway.
+ *
+ * This replaces a full-page screenshot. That one asks Chrome to paint beyond
+ * the window, and under load Chrome sometimes lays the page out shorter for the
+ * length of that capture, so a button is photographed 30 or 40 pixels above
+ * where the page measured it and the checker reports a contrast failure the
+ * design does not have. A window-sized shot never asks for that, and nothing
+ * about the layout changes, so `vh` heights and fixed furniture stay as the
+ * owner's visitor sees them.
+ */
+export const stitchTiles = (tiles, width, height) => {
+  const channels = tiles[0].img.channels;
+  const out = Buffer.alloc(width * height * channels);
+  for (const { img, y } of tiles) {
+    const rows = Math.min(img.height, height - y);
+    const cols = Math.min(img.width, width) * channels;
+    for (let row = 0; row < rows; row++) img.data.copy(out, ((y + row) * width) * channels, row * img.width * channels, row * img.width * channels + cols);
+  }
+  return { width, height, channels, data: out };
+};
+
+/**
+ * Does the photograph show the page that was measured? The probe lists plain
+ * boxes in one opaque colour and, `landmarks`, points just inside their top
+ * and bottom edges where nothing else is painted over them. The picture has to
+ * be that box's colour at every one of them. A picture painted from a different
+ * layout, even one only 30 pixels out, fails the points on the moved boxes,
+ * because an edge is exactly where a colour changes. A couple of misses are
+ * allowed, for a design that stripes or shadows the edge of a box with a
+ * pseudo-element the browser does not report as a separate thing.
+ */
+export const ALIGNED_AT_LEAST = 0.95;
+export const MISSES_ALLOWED = 2;
+export const alignmentOf = (plate, probe, scale = 1) => {
+  if (Math.abs(plate.height - probe.pageHeight * scale) > 2) return { aligned: false, why: `the picture is ${plate.height}px tall and the page measured ${probe.pageHeight * scale}px`, tested: 0, matched: 0 };
+  let tested = 0;
+  let matched = 0;
+  const misses = [];
+  for (const l of probe.landmarks || []) {
+    const px = pixelAt(plate, Math.round(l.x * scale), Math.round(l.y * scale));
+    if (!px) continue;
+    tested++;
+    if (px.every((v, i) => Math.abs(v - l.colour[i]) <= 8)) matched++;
+    else if (misses.length < 3) misses.push(`${Math.round(l.x)},${Math.round(l.y)} should be ${hex(l.colour)} and is ${hex(px)}`);
+  }
+  // Too few boxes to say anything: the height is all there is to go on.
+  if (tested < 6) return { aligned: true, tested, matched };
+  return { aligned: tested - matched <= Math.max(MISSES_ALLOWED, tested * (1 - ALIGNED_AT_LEAST)), why: `${tested - matched} of ${tested} points just inside a box are not that box's colour (${misses.join("; ")})`, tested, matched };
+};
+
 // ---------------------------------------------------------------------------
 // What the page says about itself
 // ---------------------------------------------------------------------------
@@ -338,6 +391,7 @@ const PROBE = () => {
 
   const texts = [];
   const buttons = [];
+  const landmarkBoxes = [];
   const paragraphs = [];
   const clipped = [];
   const overflowing = [];
@@ -355,6 +409,25 @@ const PROBE = () => {
 
     if (cs.position === "fixed" || cs.position === "sticky") fixed.push({ sel: label(el), rect: doc(r), position: cs.position });
     if (r.right > vw + 1) overflowing.push({ sel: label(el), right: Math.round(r.right), width: Math.round(r.width) });
+
+    // A landmark is a plain box painted in one opaque colour, which is what
+    // the photograph has to show again at the same place: it is how the
+    // checker knows the picture and the measurements are of the same page.
+    // Anything that paints other than its own flat box is left out.
+    {
+      const lbg = parseColour(cs.backgroundColor);
+      if (lbg && lbg.a === 1 && cs.backgroundImage === "none" && r.width >= 24 && r.height >= 16 && cs.clipPath === "none") {
+        let plain = true;
+        for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
+          const c = n === el ? cs : getComputedStyle(n);
+          if (c.position === "fixed" || c.position === "sticky" || px(c.opacity) < 1 || c.transform !== "none" || c.filter !== "none" || c.mixBlendMode !== "normal" || c.backdropFilter !== "none" || c.clipPath !== "none") {
+            plain = false;
+            break;
+          }
+        }
+        if (plain) landmarkBoxes.push({ el, rect: doc(r), colour: lbg.rgb, top: px(cs.borderTopWidth) + 3, bottom: px(cs.borderBottomWidth) + 4 });
+      }
+    }
 
     const own = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim().length);
     // Type drawn as SVG is type. It is painted with `fill` rather than
@@ -695,6 +768,38 @@ const PROBE = () => {
     top: Math.round(img.getBoundingClientRect().top + scrollY),
   }));
 
+  // Just inside the top edge and the bottom edge of each plain box, the page
+  // is that box's colour, provided nothing else is painted on top of the
+  // point. Ask the browser what is topmost there, a screen at a time, and keep
+  // only the points where it is the box itself or bare text inside it: a point
+  // under a photograph or an overlapping card says nothing about the picture.
+  const landmarks = [];
+  {
+    const sx = window.scrollX;
+    const sy = window.scrollY;
+    const bare = (el, top) => {
+      for (let n = top; n; n = n.parentElement) {
+        if (n.closest("img, svg, video, canvas, picture, iframe, object")) return false;
+        const c = getComputedStyle(n);
+        if (n !== el && (c.backgroundImage !== "none" || parseColour(c.backgroundColor)?.a > 0)) return false;
+        if (n === el) return true;
+      }
+      return false;
+    };
+    const step = Math.max(1, Math.ceil(landmarkBoxes.length / 80));
+    for (let i = 0; i < landmarkBoxes.length; i += step) {
+      const b = landmarkBoxes[i];
+      const x = b.rect.x + b.rect.width / 2;
+      // Inside the border, which is painted over the background.
+      for (const y of [b.rect.y + b.top, b.rect.y + b.rect.height - b.bottom]) {
+        window.scrollTo({ top: Math.max(0, y - window.innerHeight / 2), left: 0, behavior: "instant" });
+        const top = document.elementFromPoint(x - window.scrollX, y - window.scrollY);
+        if (top && (top === b.el || (b.el.contains(top) && bare(b.el, top)))) landmarks.push({ x, y, colour: b.colour });
+      }
+    }
+    window.scrollTo({ top: sy, left: sx, behavior: "instant" });
+  }
+
   return {
     smallTargets,
     lazyImages,
@@ -710,6 +815,7 @@ const PROBE = () => {
     drawnBlocks,
     texts,
     buttons,
+    landmarks,
     paragraphs,
     clipped,
     overflowing,
@@ -1207,6 +1313,16 @@ const renderPage = async (browser, page, ctx) => {
   let forced = null;
   let buttonProblems = [];
   let reshot = 0;
+  // Photographs that still disagree with the page after a second try.
+  const misaligned = [];
+  const unusable = new Set();
+  const points = { tested: 0, matched: 0 };
+  const textPlates = [
+    { width: DESK, label: "1440px", pinned: false },
+    { width: PHONE, label: "390px", pinned: false },
+    { width: DESK, label: "1440px", pinned: true },
+    { width: PHONE, label: "390px", pinned: true },
+  ];
   const selfHosted = [...new Set((ctx.fonts || []).flatMap((f) => f.families))];
 
   const openAt = async (width) => {
@@ -1229,6 +1345,43 @@ const renderPage = async (browser, page, ctx) => {
     return page;
   };
 
+  /** The whole page as one picture, a window at a time (see stitchTiles). */
+  const captureFull = async (page) => {
+    const { height, inner, width } = await page.evaluate(() => ({ height: document.documentElement.scrollHeight, inner: window.innerHeight, width: window.innerWidth }));
+    const tiles = [];
+    for (let y = 0; y < height; y += inner) {
+      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), Math.min(y, Math.max(0, height - inner)));
+      await settle(page);
+      // Where the window really is, which is not where it was asked to be if
+      // the page is shorter than it was a moment ago.
+      const at = await page.evaluate(() => Math.round(window.scrollY));
+      tiles.push({ img: decodePng(await page.screenshot({ fullPage: false, type: "png" })), y: at });
+    }
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await settle(page);
+    return stitchTiles(tiles, width, height);
+  };
+
+  /**
+   * The picture of the page, checked against the page. If the paint and the
+   * measurements disagree, take it once more; if they still do, say so rather
+   * than hand a wrong picture to the contrast checks, which would blame the
+   * design for what the screenshot did.
+   */
+  const shootPlate = async (page, probe) => {
+    let plate = await captureFull(page);
+    let seen = alignmentOf(plate, probe);
+    if (!seen.aligned) {
+      reshot++;
+      await settle(page);
+      plate = await captureFull(page);
+      seen = alignmentOf(plate, probe);
+    }
+    points.tested += seen.tested;
+    points.matched += seen.matched;
+    return { plate, misaligned: seen.aligned ? null : seen.why };
+  };
+
   /** The probe and the plate, taken from the same layout or taken again. */
   const photograph = async (page) => {
     let last;
@@ -1243,8 +1396,8 @@ const renderPage = async (browser, page, ctx) => {
       const pinnedPlate = decodePng(await page.screenshot({ fullPage: false, type: "png" }));
       await page.addStyleTag({ content: HIDE_PINNED });
       await settle(page);
-      const plate = decodePng(await page.screenshot({ fullPage: true, type: "png" }));
-      last = { probe, plate, pinnedPlate };
+      const { plate, misaligned } = await shootPlate(page, probe);
+      last = { probe, plate, pinnedPlate, misaligned };
       // Making a glyph transparent moves no box, so if anything has moved
       // between the probe and the picture then the page was still settling
       // and the two do not describe the same layout. Take them again, once.
@@ -1285,6 +1438,10 @@ const renderPage = async (browser, page, ctx) => {
         probes[width] = shot.probe;
         pinnedPlates[width] = shot.pinnedPlate;
         plates[width] = shot.plate;
+        if (shot.misaligned) {
+          misaligned.push(`${width}px: ${shot.misaligned}`);
+          unusable.add(width);
+        }
       } else probes[width] = await page.evaluate(PROBE);
       if (width === DESK || probes[width].photoSlots) {
         // Again with a photograph in every slot, which is what the owner does
@@ -1299,9 +1456,18 @@ const renderPage = async (browser, page, ctx) => {
           photoStyles = await p2.evaluate(PHOTO_STYLES);
           filledProbe = await p2.evaluate(PROBE);
           filledVoids = await p2.evaluate(VOIDS, "filled");
+          await p2.evaluate(TAG_PINNED);
           await p2.addStyleTag({ content: HIDE_TEXT });
+          // Fixed furniture would be photographed again in every window of
+          // the stitched picture, and its words are not read from this one.
+          await p2.addStyleTag({ content: HIDE_PINNED });
           await settle(p2);
-          filledPlate = decodePng(await p2.screenshot({ fullPage: true, type: "png" }));
+          const shot = await shootPlate(p2, filledProbe);
+          filledPlate = shot.plate;
+          if (shot.misaligned) {
+            misaligned.push(`1440px with photos: ${shot.misaligned}`);
+            unusable.add("filled");
+          }
         }
         await p2.close();
       }
@@ -1313,14 +1479,31 @@ const renderPage = async (browser, page, ctx) => {
     // cold first run reported 1.00:1 and the next fifteen passed. Anything
     // it finds is photographed a second time on a fresh page, and only what
     // survives both is reported.
-    buttonProblems = buttonFindings(probes[DESK], plates[DESK], { label: "1440px" });
-    if (buttonProblems.length) {
-      const again = await openAt(DESK);
+    //
+    // The same second photograph backs up the text contrast below, under the
+    // same rule. A finding is matched on who and what it names, never on its
+    // ratio, which is the part that moves.
+    const key = (s) => s.slice(0, s.indexOf(" is ") + 1);
+    const survivors = (first, second) => first.filter((p) => second.some((q) => key(q) === key(p)));
+    buttonProblems = unusable.has(DESK) ? [] : buttonFindings(probes[DESK], plates[DESK], { label: "1440px" });
+    for (const sp of textPlates) {
+      const from = sp.pinned ? pinnedPlates[sp.width] : plates[sp.width];
+      sp.found = unusable.has(sp.width) && !sp.pinned ? [] : contrastFindings(probes[sp.width], from, sp);
+    }
+    for (const width of [DESK, PHONE]) {
+      const mine = textPlates.filter((sp) => sp.width === width && sp.found.length);
+      const wantButtons = width === DESK && buttonProblems.length > 0;
+      if (!mine.length && !wantButtons) continue;
+      const again = await openAt(width);
       const shot = await photograph(again);
-      const second = buttonFindings(shot.probe, shot.plate, { label: "1440px" });
-      const key = (s) => s.slice(0, s.indexOf(" is ") + 1);
-      buttonProblems = buttonProblems.filter((p) => second.some((q) => key(q) === key(p)));
       await again.close();
+      if (shot.misaligned) {
+        // A second picture that does not match its page proves nothing
+        // either way, so nothing is reported from it.
+        misaligned.push(`${width}px, second photograph: ${shot.misaligned}`);
+        if (wantButtons) buttonProblems = [];
+      } else if (wantButtons) buttonProblems = survivors(buttonProblems, buttonFindings(shot.probe, shot.plate, { label: "1440px" }));
+      for (const sp of mine) sp.found = shot.misaligned && !sp.pinned ? [] : survivors(sp.found, contrastFindings(shot.probe, sp.pinned ? shot.pinnedPlate : shot.plate, sp));
     }
 
     // One render in Windows high contrast. A background painted on an empty
@@ -1337,14 +1520,20 @@ const renderPage = async (browser, page, ctx) => {
 
   // -- Contrast ------------------------------------------------------------
   {
-    const problems = [
-      ...contrastFindings(probes[DESK], plates[DESK], { label: "1440px" }),
-      ...contrastFindings(probes[PHONE], plates[PHONE], { label: "390px" }),
-      ...contrastFindings(probes[DESK], pinnedPlates[DESK], { label: "1440px", pinned: true }),
-      ...contrastFindings(probes[PHONE], pinnedPlates[PHONE], { label: "390px", pinned: true }),
-    ];
+    const problems = textPlates.flatMap((sp) => sp.found);
     const n = probes[DESK].texts.length + probes[PHONE].texts.length;
     add("contrast", "Contrast, measured against what is painted behind", problems.length ? BLOCK : PASS, problems.length ? `${problems.length} piece${problems.length === 1 ? "" : "s"} of text below the floor` : `${n} pieces of text at two widths, every one above 4.5:1 (3:1 for large)`, problems);
+  }
+  {
+    // Said once and plainly, apart from the contrast checks: a design is never
+    // blamed for a photograph that did not match the page it was taken of.
+    add(
+      "screenshot-alignment",
+      "The photographs match the page",
+      misaligned.length ? BLOCK : PASS,
+      misaligned.length ? `${misaligned.length} photograph${misaligned.length === 1 ? "" : "s"} the checker took did not match the page it measured, even after taking it again` : `every photograph matches the page it was taken of (${points.matched} of ${points.tested} points just inside a box were that box's colour${reshot ? `; ${reshot} taken again` : ""})`,
+      misaligned.length ? [...misaligned, "The picture the checker took and the page it measured disagree, so the contrast of what was in them could not be judged; the design is not at fault. Run the checker again. If it keeps happening, report it with this line."] : [],
+    );
   }
   {
     const problems = buttonProblems;
@@ -1366,8 +1555,8 @@ const renderPage = async (browser, page, ctx) => {
         if (!s.objectFit || s.objectFit === "fill") problems.push(`the ${s.slot} slot has no object-fit, so a photo of the wrong shape is stretched`);
         if (!s.aspectRatio && s.overflow !== "hidden") problems.push(`the ${s.slot} slot declares no aspect-ratio and does not clip, so the page moves depending on the photo`);
       }
-      const scrim = contrastFindings(filledProbe, filledPlate, { label: "1440px with photos" }).filter((f) => !f.includes("undefined"));
-      const before = new Set(contrastFindings(probes[DESK], plates[DESK], { label: "1440px" }).map((s) => s.replace("1440px: ", "")));
+      const scrim = unusable.has("filled") ? [] : contrastFindings(filledProbe, filledPlate, { label: "1440px with photos" }).filter((f) => !f.includes("undefined"));
+      const before = new Set(textPlates[0].found.map((s) => s.replace("1440px: ", "")));
       const onlyWithPhoto = scrim.filter((s) => !before.has(s.replace("1440px with photos: ", "")));
       problems.push(...onlyWithPhoto.map((s) => `${s} (this one only fails once a photograph is in the slot: it needs a scrim)`));
       add("photos", "With a photograph in every slot", problems.length ? BLOCK : PASS, problems.length ? `${problems.length} problem${problems.length === 1 ? "" : "s"} across ${photoStyles.length} slot${photoStyles.length === 1 ? "" : "s"}` : `${photoStyles.length} slots, each cropped, and type over a photo still readable`, problems);
