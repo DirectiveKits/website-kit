@@ -113,9 +113,10 @@ If you get stuck, tell your assistant what you can see on the screen first. Then
   </tr>
   <tr>
     <td align="center" valign="top" width="33%">
+      <a href="https://directivekits.com/designs/daybook/preview/"><img src="https://directivekits.com/designs/daybook/phone.webp" width="150" alt="Daybook design on a phone"></a><br>
       <strong>Daybook</strong><br>
       Physios, osteos, podiatrists, psychologists, dentists, bookkeepers<br>
-      <a href="templates/daybook/">In the kit</a>
+      <a href="https://directivekits.com/designs/daybook/preview/">Live preview</a>
     </td>
   </tr>
 </table>
