@@ -604,6 +604,12 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
     ok(missing.status === 2 && missing.stderr.includes("--design needs a folder"), `${args.join(" ")} should ask for a design folder and exit 2`);
   }
   ok(check("--design", "templates/daybook", "--no-browser").status === 0, "a valid design command should still pass");
+  const todayOk = check("--design", "templates/daybook", "--no-browser", "--today", "2026-12-14");
+  ok(todayOk.status === 0 && !todayOk.stderr.includes("Unknown flag"), "--today with a date should be accepted by the flag validator and exit 0");
+  for (const args of [["--design", "templates/daybook", "--no-browser", "--today"], ["--design", "templates/daybook", "--no-browser", "--today", "--json"]]) {
+    const missing = check(...args);
+    ok(missing.status === 2 && missing.stderr.includes("--today needs a date") && !missing.stderr.includes("Unknown flag"), `${args.slice(3).join(" ")} should ask for a date and exit 2`);
+  }
 }
 
 // -- Mode from the Build line ---------------------------------------------
