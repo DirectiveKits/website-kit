@@ -50,17 +50,68 @@ If you get stuck, tell your assistant what you can see on the screen first. Then
 
 ## The nine designs
 
-| Design | Built for |
-|---|---|
-| **Bold Trade** | Trades, mechanics, removals, emergency call-outs |
-| **Warm Local** | Cafés, bakeries, florists, salons, bookshops |
-| **Tempo** | Gyms, martial arts, run clubs, dance and swim schools |
-| **Field** | Florists, farm gates, markets, growers, nurseries |
-| **Marquee** | Bands, DJs, event hire, mobile bars, food trucks |
-| **Groundwork** | Landscapers, builders, renovators, paving, fencing |
-| **Late Table** | Wine bars, small restaurants, bistros, pubs |
-| **Ink** | Barbers, tattoo studios, record shops, bike shops |
-| **Whistle** | Dog groomers, vets, pet sitters, kennels, trainers |
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="https://directivekits.com/designs/bold-trade/preview/"><img src="https://directivekits.com/designs/bold-trade/phone.webp" width="150" alt="Bold Trade design on a phone"></a><br>
+      <strong>Bold Trade</strong><br>
+      Trades, mechanics, removals, emergency call-outs<br>
+      <a href="https://directivekits.com/designs/bold-trade/preview/">Live preview</a>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://directivekits.com/designs/warm-local/preview/"><img src="https://directivekits.com/designs/warm-local/phone.webp" width="150" alt="Warm Local design on a phone"></a><br>
+      <strong>Warm Local</strong><br>
+      Cafés, bakeries, florists, salons, bookshops<br>
+      <a href="https://directivekits.com/designs/warm-local/preview/">Live preview</a>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://directivekits.com/designs/tempo/preview/"><img src="https://directivekits.com/designs/tempo/phone.webp" width="150" alt="Tempo design on a phone"></a><br>
+      <strong>Tempo</strong><br>
+      Gyms, martial arts, run clubs, dance and swim schools<br>
+      <a href="https://directivekits.com/designs/tempo/preview/">Live preview</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="https://directivekits.com/designs/field/preview/"><img src="https://directivekits.com/designs/field/phone.webp" width="150" alt="Field design on a phone"></a><br>
+      <strong>Field</strong><br>
+      Florists, farm gates, markets, growers, nurseries<br>
+      <a href="https://directivekits.com/designs/field/preview/">Live preview</a>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://directivekits.com/designs/marquee/preview/"><img src="https://directivekits.com/designs/marquee/phone.webp" width="150" alt="Marquee design on a phone"></a><br>
+      <strong>Marquee</strong><br>
+      Bands, DJs, event hire, mobile bars, food trucks<br>
+      <a href="https://directivekits.com/designs/marquee/preview/">Live preview</a>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://directivekits.com/designs/groundwork/preview/"><img src="https://directivekits.com/designs/groundwork/phone.webp" width="150" alt="Groundwork design on a phone"></a><br>
+      <strong>Groundwork</strong><br>
+      Landscapers, builders, renovators, paving, fencing<br>
+      <a href="https://directivekits.com/designs/groundwork/preview/">Live preview</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="https://directivekits.com/designs/late-table/preview/"><img src="https://directivekits.com/designs/late-table/phone.webp" width="150" alt="Late Table design on a phone"></a><br>
+      <strong>Late Table</strong><br>
+      Wine bars, small restaurants, bistros, pubs<br>
+      <a href="https://directivekits.com/designs/late-table/preview/">Live preview</a>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://directivekits.com/designs/ink/preview/"><img src="https://directivekits.com/designs/ink/phone.webp" width="150" alt="Ink design on a phone"></a><br>
+      <strong>Ink</strong><br>
+      Barbers, tattoo studios, record shops, bike shops<br>
+      <a href="https://directivekits.com/designs/ink/preview/">Live preview</a>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://directivekits.com/designs/whistle/preview/"><img src="https://directivekits.com/designs/whistle/phone.webp" width="150" alt="Whistle design on a phone"></a><br>
+      <strong>Whistle</strong><br>
+      Dog groomers, vets, pet sitters, kennels, trainers<br>
+      <a href="https://directivekits.com/designs/whistle/preview/">Live preview</a>
+    </td>
+  </tr>
+</table>
 
 You do not have to use one. They are there so you are never starting from a blank page. Use one as it is, take one as a starting point, start from a website you already have, or describe something of your own. The same checks run either way.
 
@@ -92,6 +143,10 @@ Open the folder in your assistant any time and say what you want changed. It edi
 **Your working repository should be private.** Choose Private when you create it.
 
 The kit is free to use and to share. Your copy is private because `content/` holds your working notes and the original photographs straight off your phone, which often carry the location they were taken at. The website in `site/` is published either way; there is no reason for the rest of it to be.
+
+## Contributing
+
+Fixes and improvements are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and please follow the [Code of Conduct](CODE_OF_CONDUCT.md). If you are new here, look at the [good first issues](https://github.com/DirectiveKits/website-kit/labels/good%20first%20issue). Commit with your GitHub noreply email so your personal address stays out of public history.
 
 ## Support
 
