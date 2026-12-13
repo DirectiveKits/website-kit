@@ -1621,7 +1621,7 @@ const renderPage = async (browser, page, ctx) => {
       "measure",
       "Line length",
       problems.length ? BLOCK : narrow.length || tight.length ? WARN : PASS,
-      problems.length ? `${problems.length} paragraph${problems.length === 1 ? "" : "s"} outside 45 to 75 characters` : narrow.length ? `${narrow.length} short column${narrow.length === 1 ? "" : "s"}${wide}` : `${probes[DESK].paragraphs.length} paragraph${probes[DESK].paragraphs.length === 1 && !tight.length ? "" : "s"}, all between ${MEASURE_MIN} and ${MEASURE_MAX} characters${wide}`,
+      problems.length ? `${problems.length} paragraph${problems.length === 1 ? "" : "s"} outside 45 to 75 characters` : narrow.length ? `${narrow.length} short column${narrow.length === 1 ? "" : "s"}${wide}` : `${probes[DESK].paragraphs.length} paragraph${probes[DESK].paragraphs.length === 1 ? "" : "s"}, all between ${MEASURE_MIN} and ${MEASURE_MAX} characters${wide}`,
       [...problems, ...narrow, ...tight],
     );
   }
