@@ -1085,7 +1085,7 @@ const pageChecks = (page, ctx) => {
       if (prev && level > prev + 1) problems.push(`${t.name} at ${at(t)} follows h${prev}, so a level is skipped`);
       prev = level;
     }
-    add("Structure", "heading-order", "Headings in order", problems.length ? BLOCK : PASS, problems.length ? `${problems.length} skipped level${problems.length === 1 ? "" : "s"}` : `${heads.length} headings, no skipped levels`, problems);
+    add("Structure", "heading-order", "Headings in order", problems.length ? BLOCK : PASS, problems.length ? `${problems.length} skipped level${problems.length === 1 ? "" : "s"}` : `${heads.length} heading${heads.length === 1 ? "" : "s"}, no skipped levels`, problems);
   }
 
   {
@@ -1115,7 +1115,7 @@ const pageChecks = (page, ctx) => {
     const reason = designReadme && /^\s*(?:[-*]\s*)?\**Sections:\**\s*(.{20,})$/im.exec(designReadme.text || "");
     const over = n > 6;
     const status = !over ? PASS : reason ? PASS : mode === "design" ? BLOCK : WARN;
-    add("Structure", "section-count", "Section count", status, over ? (reason ? `${n} sections, and the README gives the reason` : `${n} sections; six is the ceiling and a seventh needs a line in the README beginning "Sections:"`) : `${n} sections`);
+    add("Structure", "section-count", "Section count", status, over ? (reason ? `${n} sections, and the README gives the reason` : `${n} sections; six is the ceiling and a seventh needs a line in the README beginning "Sections:"`) : `${n} section${n === 1 ? "" : "s"}`);
   }
 
   {
@@ -1337,7 +1337,7 @@ const pageChecks = (page, ctx) => {
         }
       }
     }
-    add("Links", "href", "Every link", problems.length ? BLOCK : PASS, problems.length ? `${problems.length} broken` : `${linked.length} links, all of them go somewhere`, problems);
+    add("Links", "href", "Every link", problems.length ? BLOCK : PASS, problems.length ? `${problems.length} broken` : `${linked.length} link${linked.length === 1 ? "" : "s"}, all of them go somewhere`, problems);
 
     if (is404) {
       // A host serves 404.html at whatever depth the missing address had, so
@@ -1359,14 +1359,14 @@ const pageChecks = (page, ctx) => {
       else if (!num.startsWith("+")) telProblems.push(`${href} at ${where}: no country code, so it fails for anyone dialling from overseas`);
     }
     const telStatus = telProblems.length === 0 ? PASS : telProblems.some((p) => p.includes("nothing else")) || mode !== "design" ? BLOCK : WARN;
-    add("Links", "tel", "Phone links", tels.length === 0 ? (isHome ? WARN : PASS) : telStatus, tels.length === 0 ? `no tel: link on ${isHome ? "the page" : "this page"}` : telProblems.length ? `${telProblems.length} of ${tels.length} malformed` : `${tels.length} tel: links, all with a country code`, telProblems);
+    add("Links", "tel", "Phone links", tels.length === 0 ? (isHome ? WARN : PASS) : telStatus, tels.length === 0 ? `no tel: link on ${isHome ? "the page" : "this page"}` : telProblems.length ? `${telProblems.length} of ${tels.length} malformed` : `${tels.length} tel: link${tels.length === 1 ? "" : "s"}, all with a country code`, telProblems);
 
     const mailProblems = [];
     for (const { href, where } of mails) {
       const addr = href.slice(7).split("?")[0];
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr)) mailProblems.push(`${href} at ${where} is not a working email address`);
     }
-    add("Links", "mailto", "Email links", mails.length === 0 ? (isHome ? WARN : PASS) : mailProblems.length ? BLOCK : PASS, mails.length === 0 ? `no mailto: link on ${isHome ? "the page" : "this page"}` : mailProblems.length ? `${mailProblems.length} malformed` : `${mails.length} mailto: links`, mailProblems);
+    add("Links", "mailto", "Email links", mails.length === 0 ? (isHome ? WARN : PASS) : mailProblems.length ? BLOCK : PASS, mails.length === 0 ? `no mailto: link on ${isHome ? "the page" : "this page"}` : mailProblems.length ? `${mailProblems.length} malformed` : `${mails.length} mailto: link${mails.length === 1 ? "" : "s"}`, mailProblems);
 
     if (isHome) {
       const mapLink = linked.some((t) => /maps\.|map|openstreetmap|goo\.gl\/maps/i.test(decode(t.attrs.href || "")));
@@ -1444,7 +1444,7 @@ const pageChecks = (page, ctx) => {
         break;
       }
     }
-    add("Content", "banned-headings", "Headings name real things", hits.length ? (mode === "design" ? BLOCK : WARN) : PASS, hits.length ? `${hits.length} template heading${hits.length === 1 ? "" : "s"}` : `${headings.length} headings, none of them a template heading`, hits);
+    add("Content", "banned-headings", "Headings name real things", hits.length ? (mode === "design" ? BLOCK : WARN) : PASS, hits.length ? `${hits.length} template heading${hits.length === 1 ? "" : "s"}` : `${headings.length} heading${headings.length === 1 ? "" : "s"}, none of them a template heading`, hits);
   }
 
   {
@@ -1597,7 +1597,7 @@ const siteChecks = (ctx) => {
         return parts.some((p) => somewhereIn(hay, p));
       };
       const missing = samples.filter((s) => !found(s)).map((s) => `"${s}" is in the Replace these table and nowhere in the folder, so it greps for nothing and the owner is told to replace something that is not there`);
-      add("Content", "replace-rows", "Every Replace these row is real", missing.length ? WARN : samples.length ? PASS : WARN, missing.length ? `${missing.length} of ${samples.length} rows match nothing in the folder` : samples.length ? `${samples.length} rows, every one a string that is really in the folder` : "the README has no Replace these table", missing);
+      add("Content", "replace-rows", "Every Replace these row is real", missing.length ? WARN : samples.length ? PASS : WARN, missing.length ? `${missing.length} of ${samples.length} rows match nothing in the folder` : samples.length ? `${samples.length} row${samples.length === 1 ? "" : "s"}, every one a string that is really in the folder` : "the README has no Replace these table", missing);
     }
   }
 
@@ -1735,7 +1735,7 @@ const siteChecks = (ctx) => {
       if (/\.html?$/i.test(f.rel) && f.size > 20 * 1024) (mode === "design" ? problems : notes).push(`${f.rel} is ${Math.round(f.size / 1024)} KB and the contract says under 20 KB a page`);
       if (FONT_EXT.has(ext) && f.size > 40 * 1024) notes.push(`${f.rel} is ${Math.round(f.size / 1024)} KB; a subset display face wants to be under 40 KB`);
     }
-    add("Weight", "sizes", "File sizes", problems.length ? BLOCK : notes.length ? WARN : PASS, problems.length ? problems[0] : `${files.length} files, ${Math.round(total / 1024)} KB in total`, [...problems, ...notes]);
+    add("Weight", "sizes", "File sizes", problems.length ? BLOCK : notes.length ? WARN : PASS, problems.length ? problems[0] : `${files.length} file${files.length === 1 && !notes.length ? "" : "s"}, ${Math.round(total / 1024)} KB in total`, [...problems, ...notes]);
   }
 
   {

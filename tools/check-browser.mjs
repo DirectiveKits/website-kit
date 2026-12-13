@@ -1559,7 +1559,7 @@ const renderPage = async (browser, page, ctx) => {
   {
     const problems = textPlates.flatMap((sp) => sp.found);
     const n = probes[DESK].texts.length + probes[PHONE].texts.length;
-    add("contrast", "Contrast, measured against what is painted behind", problems.length ? BLOCK : PASS, problems.length ? `${problems.length} piece${problems.length === 1 ? "" : "s"} of text below the floor` : `${n} pieces of text at two widths, every one above 4.5:1 (3:1 for large)`, problems);
+    add("contrast", "Contrast, measured against what is painted behind", problems.length ? BLOCK : PASS, problems.length ? `${problems.length} piece${problems.length === 1 ? "" : "s"} of text below the floor` : `${n} piece${n === 1 ? "" : "s"} of text at two widths, every one above 4.5:1 (3:1 for large)`, problems);
   }
   {
     // Said once and plainly, apart from the contrast checks: a design is never
@@ -1578,7 +1578,7 @@ const renderPage = async (browser, page, ctx) => {
       "contrast-buttons",
       "Buttons stand out from the page",
       problems.length ? BLOCK : PASS,
-      problems.length ? `${problems.length} button${problems.length === 1 ? "" : "s"} under 3:1, photographed twice` : `${probes[DESK].buttons.length} buttons, each clear of the page behind it`,
+      problems.length ? `${problems.length} button${problems.length === 1 ? "" : "s"} under 3:1, photographed twice` : `${probes[DESK].buttons.length} button${probes[DESK].buttons.length === 1 ? "" : "s"}, each clear of the page behind it`,
       problems,
     );
   }
@@ -1596,7 +1596,7 @@ const renderPage = async (browser, page, ctx) => {
       const before = new Set(textPlates[0].found.map((s) => s.replace("1440px: ", "")));
       const onlyWithPhoto = scrim.filter((s) => !before.has(s.replace("1440px with photos: ", "")));
       problems.push(...onlyWithPhoto.map((s) => `${s} (this one only fails once a photograph is in the slot: it needs a scrim)`));
-      add("photos", "With a photograph in every slot", problems.length ? BLOCK : PASS, problems.length ? `${problems.length} problem${problems.length === 1 ? "" : "s"} across ${photoStyles.length} slot${photoStyles.length === 1 ? "" : "s"}` : `${photoStyles.length} slots, each cropped, and type over a photo still readable`, problems);
+      add("photos", "With a photograph in every slot", problems.length ? BLOCK : PASS, problems.length ? `${problems.length} problem${problems.length === 1 ? "" : "s"} across ${photoStyles.length} slot${photoStyles.length === 1 ? "" : "s"}` : `${photoStyles.length} slot${photoStyles.length === 1 ? "" : "s"}, each cropped, and type over a photo still readable`, problems);
     }
   }
 
@@ -1621,7 +1621,7 @@ const renderPage = async (browser, page, ctx) => {
       "measure",
       "Line length",
       problems.length ? BLOCK : narrow.length || tight.length ? WARN : PASS,
-      problems.length ? `${problems.length} paragraph${problems.length === 1 ? "" : "s"} outside 45 to 75 characters` : narrow.length ? `${narrow.length} short column${narrow.length === 1 ? "" : "s"}${wide}` : `${probes[DESK].paragraphs.length} paragraphs, all between ${MEASURE_MIN} and ${MEASURE_MAX} characters${wide}`,
+      problems.length ? `${problems.length} paragraph${problems.length === 1 ? "" : "s"} outside 45 to 75 characters` : narrow.length ? `${narrow.length} short column${narrow.length === 1 ? "" : "s"}${wide}` : `${probes[DESK].paragraphs.length} paragraph${probes[DESK].paragraphs.length === 1 && !tight.length ? "" : "s"}, all between ${MEASURE_MIN} and ${MEASURE_MAX} characters${wide}`,
       [...problems, ...narrow, ...tight],
     );
   }
@@ -1702,7 +1702,7 @@ const renderPage = async (browser, page, ctx) => {
     const centred = narrow
       .filter((s) => s.centred)
       .map((s) => `1440px: the ${s.id} section uses ${Math.round(s.ratio * 100)}% of its width, centred, so it reads as a composition rather than a hole; worth knowing it is narrow`);
-    add("stranded", "The empty state is composed", problems.length ? soft(mode === "design" ? BLOCK : WARN) : centred.length ? WARN : PASS, problems.length ? `${problems.length} stranded column${problems.length === 1 ? "" : "s"}` : centred.length ? `${centred.length} narrow but centred section${centred.length === 1 ? "" : "s"}` : `${probes[DESK].sections.length} sections, each one filling its width or centred on purpose`, [...problems, ...centred]);
+    add("stranded", "The empty state is composed", problems.length ? soft(mode === "design" ? BLOCK : WARN) : centred.length ? WARN : PASS, problems.length ? `${problems.length} stranded column${problems.length === 1 ? "" : "s"}` : centred.length ? `${centred.length} narrow but centred section${centred.length === 1 ? "" : "s"}` : `${probes[DESK].sections.length} section${probes[DESK].sections.length === 1 ? "" : "s"}, each one filling its width or centred on purpose`, [...problems, ...centred]);
   }
 
   // -- A hole beside a short column ---------------------------------------
@@ -1763,7 +1763,7 @@ const renderPage = async (browser, page, ctx) => {
       "hvoids",
       "No section leaves a hole beside the words",
       report.length ? WARN : PASS,
-      report.length ? `${report.length} section${report.length === 1 ? "" : "s"} with over a quarter of the measure empty on one side` : `${counted} sections measured from the type and the pictures, empty and filled, none of them stranded`,
+      report.length ? `${report.length} section${report.length === 1 ? "" : "s"} with over a quarter of the measure empty on one side` : `${counted} section${counted === 1 ? "" : "s"} measured from the type and the pictures, empty and filled, none of them stranded`,
       report,
     );
   }
@@ -1869,7 +1869,7 @@ const renderPage = async (browser, page, ctx) => {
       }
     }
     const problems = [...by.values()].map((e) => `${e.tag} "${e.text}" in ${e.sel} renders at ${e.smallest}px against ${e.body}px body text, at ${e.widths.join(", ")}px; a heading smaller than the words under it is not read as a heading`);
-    add("heading-size", "Headings are bigger than the body text", problems.length ? WARN : PASS, problems.length ? `${problems.length} heading${problems.length === 1 ? "" : "s"} under the body size` : `${counted} h2 and h3 headings, each one at least the body size at ${widths.length === 3 ? "all three widths" : "both widths"}`, problems);
+    add("heading-size", "Headings are bigger than the body text", problems.length ? WARN : PASS, problems.length ? `${problems.length} heading${problems.length === 1 ? "" : "s"} under the body size` : `${counted} h2 and h3 heading${counted === 1 ? "" : "s"}, each one at least the body size at ${widths.length === 3 ? "all three widths" : "both widths"}`, problems);
   }
 
   // -- Images lazy-loaded in the first screen ------------------------------
@@ -1898,7 +1898,7 @@ const renderPage = async (browser, page, ctx) => {
       if (!early.length) problems.push(`nothing to act on in the first ${FIRST_SCREEN}px on a phone; the first is at ${Math.min(...acts.map((a) => a.top))}px`);
       if (!late.length) problems.push("nothing to act on at the foot of the page, where a reader who got that far is ready");
     }
-    add("primary-action", full ? "Something to do, at the top and at the end" : "Something to do", problems.length ? soft(BLOCK) : PASS, problems.length ? problems[0] : full ? `${acts.length} ways to act, ${early.length} in the first screen` : `${acts.length} way${acts.length === 1 ? "" : "s"} to act`, problems);
+    add("primary-action", full ? "Something to do, at the top and at the end" : "Something to do", problems.length ? soft(BLOCK) : PASS, problems.length ? problems[0] : full ? `${acts.length} way${acts.length === 1 ? "" : "s"} to act, ${early.length} in the first screen` : `${acts.length} way${acts.length === 1 ? "" : "s"} to act`, problems);
     if (sms.length) {
       const phones = p.actions.filter((a) => a.kind === "phone").length;
       add("sms-links", "Text-message links have a phone link beside them", phones ? WARN : BLOCK, `${sms.length} sms: link${sms.length === 1 ? "" : "s"}; an sms: link does nothing on a desktop${phones ? "" : ", and there is no tel: link on the page for the same number"}`, sms.map((a) => `${a.sel} "${a.text}" is sms:, so a visitor on a laptop cannot use it; give the number a tel: link and keep sms: as a second choice`));
