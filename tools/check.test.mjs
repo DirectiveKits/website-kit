@@ -337,6 +337,83 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
+// -- The photograph has to be of the page that was measured ---------------
+// Under load Chrome has painted a page 30 to 45px shorter than it measured it,
+// and the contrast checks then blamed the design. The verifier compares what is
+// painted just inside each measured box with that box's colour.
+{
+  const { alignmentOf, stitchTiles } = await import("./check-browser.mjs");
+  const W = 200;
+  const H = 1000;
+  const bands = [[22, 40, 60], [200, 120, 40], [30, 90, 30], [240, 230, 210], [70, 20, 110]];
+  const colourAt = (y) => bands[Math.floor(y / 100) % bands.length];
+  const paint = (shift) => {
+    const data = Buffer.alloc(W * H * 3);
+    for (let y = 0; y < H; y++) {
+      // Everything from y = 300 down painted `shift` pixels too high.
+      const from = y >= 300 - shift && shift ? Math.min(H - 1, y + shift) : y;
+      const [r, g, b] = colourAt(from);
+      for (let x = 0; x < W; x++) data.set([r, g, b], (y * W + x) * 3);
+    }
+    return { width: W, height: H, channels: 3, data };
+  };
+  const probe = { pageHeight: H, landmarks: [] };
+  for (let band = 0; band < 10; band++) for (const y of [band * 100 + 3, band * 100 + 96]) probe.landmarks.push({ x: 100, y, colour: colourAt(y) });
+  ok(alignmentOf(paint(0), probe).aligned, "alignment: a picture painted where the page measured it was refused");
+  for (const shift of [31, 38, 45]) {
+    const seen = alignmentOf(paint(shift), probe);
+    ok(!seen.aligned, `alignment: a picture painted ${shift}px out was accepted (${seen.matched} of ${seen.tested} points matched)`);
+  }
+  const short = { ...paint(0), height: H - 40, data: paint(0).data.subarray(0, W * (H - 40) * 3) };
+  ok(!alignmentOf(short, probe).aligned, "alignment: a picture 40px shorter than the page was accepted");
+  ok(alignmentOf(paint(31), { pageHeight: H, landmarks: [] }).aligned, "alignment: with no boxes measured, only the height should be held against the picture");
+  // Windows of the page stitched back into one picture, the last one overlapping.
+  const whole = paint(0);
+  const tile = (y, h) => ({ y, img: { width: W, height: h, channels: 3, data: whole.data.subarray(y * W * 3, (y + h) * W * 3) } });
+  const joined = stitchTiles([tile(0, 400), tile(400, 400), tile(600, 400)], W, H);
+  ok(joined.height === H && joined.data.equals(whole.data), "stitching: tiles did not join into the picture they were cut from");
+}
+
+// The same design, run together, over and over. The flake this guards against
+// only showed with the machine busy, so the load is the other runs. None of
+// them may call the design's contrast wrong, and none may report that its own
+// photograph did not match the page.
+{
+  const { spawn } = await import("node:child_process");
+  const runOne = () =>
+    new Promise((resolve) => {
+      const child = spawn(process.execPath, [path.join(HERE, "check.mjs"), "--design", path.join(ROOT, "templates", "late-table"), "--json"], { cwd: ROOT });
+      let out = "";
+      child.stdout.on("data", (d) => (out += d));
+      child.on("close", (code) => resolve({ code, out }));
+    });
+  const RUNS = 16;
+  const AT_ONCE = 8;
+  const results = [];
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: AT_ONCE }, async () => {
+      while (next < RUNS) {
+        next++;
+        results.push(await runOne());
+      }
+    }),
+  );
+  const blocked = [];
+  for (const r of results) {
+    let parsed;
+    try {
+      parsed = JSON.parse(r.out);
+    } catch {
+      blocked.push("no JSON");
+      continue;
+    }
+    for (const c of parsed.checks) if (["contrast", "contrast-buttons", "screenshot-alignment"].includes(c.id) && c.status === "block") blocked.push(`${c.id}: ${c.findings[0] ?? c.detail}`);
+  }
+  ok(results.length === RUNS, `late-table under load: ${results.length} runs finished of ${RUNS}`);
+  ok(!blocked.length, `late-table under load: ${blocked.length} of ${RUNS} runs blocked on a picture, not on the design: ${[...new Set(blocked)].slice(0, 3).join(" | ")}`);
+}
+
 // -- Mode from the Build line ---------------------------------------------
 const help = spawnSync(process.execPath, [path.join(HERE, "check.mjs"), "--help"], { cwd: ROOT, encoding: "utf8" });
 ok(/dist\//.test(help.stdout), "the usage text does not mention dist/");
