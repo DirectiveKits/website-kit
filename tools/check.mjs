@@ -2445,7 +2445,7 @@ const usage = `Usage:
                                            same, and the flag wins)
 `;
 
-const knownFlags = new Set(["--design", "--json", "--no-browser", "--fixes", "--shots", "--help", "-h"]);
+const knownFlags = new Set(["--design", "--json", "--no-browser", "--fixes", "--shots", "--today", "--help", "-h"]);
 
 export const run = async (argv) => {
   const args = argv.slice(2);
