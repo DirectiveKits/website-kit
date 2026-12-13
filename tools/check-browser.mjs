@@ -1192,6 +1192,42 @@ const buttonFindings = (probe, plate, { label, scale = 1 }) => {
 // ---------------------------------------------------------------------------
 
 /**
+ * `--shots <dir>`: a picture of every page as a visitor sees it, for whoever is
+ * judging the look. Separate from the measurements above on purpose: those
+ * photographs have the text made transparent, and these do not. Per page,
+ * `<slug>-390.png` and `<slug>-1440.png`, and the same two again as
+ * `<slug>-390-photos.png` and `<slug>-1440-photos.png` with the checker's
+ * stand-in photograph in every photo slot, on a page that has any.
+ */
+export const shotSlug = (site) => site.replace(/\.html$/i, "").replace(/^\/+|\/+$/g, "").replace(/\//g, "-") || "home";
+
+const savePageShots = async (browser, page, ctx) => {
+  const slug = shotSlug(page.site);
+  const serve = serveFolder(ctx.folder);
+  for (const photos of [false, true]) {
+    for (const width of [PHONE, DESK]) {
+      const p = await browser.newPage({ viewport: { width, height: width === DESK ? 900 : 844 }, deviceScaleFactor: 1 });
+      try {
+        await p.route((u) => u.href.startsWith(`${ORIGIN}/`), serve);
+        await p.goto(`${ORIGIN}${page.site}`, { waitUntil: "load" });
+        await p.emulateMedia({ reducedMotion: "reduce" });
+        await settle(p);
+        if (photos) {
+          const slots = await p.evaluate(FILL_PHOTOS, PHOTO_URI);
+          if (!slots.length) break;
+          await settle(p);
+        }
+        const file = path.join(ctx.shots, `${slug}-${width}${photos ? "-photos" : ""}.png`);
+        fs.writeFileSync(file, await p.screenshot({ fullPage: true, type: "png" }));
+        ctx.shotFiles.push(file);
+      } finally {
+        await p.close().catch(() => {});
+      }
+    }
+  }
+};
+
+/**
  * Every page through the browser. The home page gets the whole run: three
  * widths, both photo states, forced colours, the word-break walk at 320. A
  * sub-page and the 404 get the second-page run: 1440 and 390, both photo
@@ -1229,6 +1265,7 @@ export const renderChecks = async (ctx) => {
       const t0 = Date.now();
       const r = await renderPage(browser, page, ctx);
       timings.push({ page: page.site, ms: Date.now() - t0 });
+      if (ctx.shots) await savePageShots(browser, page, ctx);
       checks.push(...r.checks);
       if (page.isHome) meta = r.meta;
       for (const [fam, chars] of Object.entries(r.faces || {})) {

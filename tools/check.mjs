@@ -7,6 +7,8 @@
 //   node tools/check.mjs --design templates/bold-trade
 //   node tools/check.mjs --json              the same run, for a machine
 //   node tools/check.mjs --no-browser        the file checks only
+//   node tools/check.mjs --fixes             the blockers and warnings as a short fix list
+//   node tools/check.mjs --shots <dir>       also save each page's 390 and 1440 pictures
 //
 // Every *.html under the folder is checked: the home page to the whole
 // one-page contract, each sub-page to the second-page shape, the 404 as a
@@ -68,6 +70,64 @@ const ordered = (report, pages) => {
   const rank = new Map(pages.map((p, i) => [p.site, i]));
   const key = (i) => (i.page == null ? pages.length : (rank.get(i.page) ?? pages.length));
   return report.items.map((i, n) => ({ i, n })).sort((a, b) => key(a.i) - key(b.i) || a.n - b.n).map((x) => x.i);
+};
+
+// ---------------------------------------------------------------------------
+// The fix list: every blocker and warning as one line an assistant can act on.
+// Nothing is written twice. A check's findings already say what is wrong and,
+// after the first "; ", what to do about it, so the list is read off them
+// rather than kept in a table that would drift from the checks.
+// ---------------------------------------------------------------------------
+
+const TAGS = "html|body|header|nav|main|section|article|aside|footer|div|span|p|a|img|picture|figure|button|ul|ol|li|h[1-6]|form|input|label|link|meta";
+const SEL_TOKEN = `(?:${TAGS})(?:[#.][\\w-]+)*`;
+const SELECTOR = new RegExp(`(?<![\\w./-])${SEL_TOKEN}(?: ${SEL_TOKEN})*(?![\\w-])`, "g");
+
+/** The selector a finding names, when it names one: `section#hero div.hold img`. */
+export const selectorIn = (text) => {
+  for (const m of text.matchAll(SELECTOR)) if (/[#.]/.test(m[0])) return m[0];
+  return null;
+};
+
+export const fixList = (report, pages) => {
+  const out = [];
+  for (const i of ordered(report, pages)) {
+    if (i.status !== BLOCK && i.status !== WARN) continue;
+    const texts = i.findings.length ? i.findings : [i.detail || i.name];
+    for (const t of texts) {
+      const cut = t.indexOf("; ");
+      // The part after "; " is the advice, unless it is too short to stand alone.
+      const advice = cut !== -1 && t.length - cut - 2 >= 40;
+      const line = /\bat line (\d+)/.exec(t);
+      const entry = {
+        severity: i.status === BLOCK ? "blocker" : "warning",
+        check: i.id,
+        page: i.page ?? null,
+        selector: selectorIn(t),
+        line: line ? Number(line[1]) : null,
+        problem: advice ? t.slice(0, cut) : t,
+        fix: (advice ? t.slice(cut + 2) : t).replace(/\s+/g, " ").trim(),
+      };
+      if (!out.some((o) => o.check === entry.check && o.page === entry.page && o.fix === entry.fix && o.line === entry.line)) out.push(entry);
+    }
+  }
+  return out;
+};
+
+const printFixes = (fixes, report) => {
+  const b = report.blockers.length;
+  const w = report.warnings.length;
+  console.log(b === 0 ? `SITE READY${w ? `, ${w} warning${w === 1 ? "" : "s"}` : ""}` : `${b} BLOCKER${b === 1 ? "" : "S"}, ${w} warning${w === 1 ? "" : "s"}`);
+  const seen = new Map();
+  for (const f of fixes) {
+    const key = `${f.severity === "blocker" ? "BLOCK" : "warn"} ${f.check} ${f.page ?? ""}`.trim();
+    const n = (seen.get(key) || 0) + 1;
+    seen.set(key, n);
+    if (n > MAX_SHOWN) continue;
+    const where = [f.page, f.selector, f.line ? `line ${f.line}` : null].filter(Boolean).join(" ");
+    console.log(`${f.severity === "blocker" ? "BLOCK" : "warn "} ${f.check}${where ? ` [${where}]` : ""} ${f.fix}`);
+  }
+  for (const [key, n] of seen) if (n > MAX_SHOWN) console.log(`      ${key}: and ${n - MAX_SHOWN} more`);
 };
 
 const print = (report, { folder, mode, pages }) => {
@@ -2297,6 +2357,15 @@ const usage = `Usage:
   node tools/check.mjs --design <folder>   check a design folder instead
   node tools/check.mjs --json              print the same run as JSON
   node tools/check.mjs --no-browser        skip the checks that need a browser
+  node tools/check.mjs --fixes             print only the blockers and warnings, one
+                                           line each: check, page, selector, the fix
+                                           (with --json, the same list is the "fixes"
+                                           array in every JSON run)
+  node tools/check.mjs --shots <dir>       also save each page as <page>-390.png and
+                                           <page>-1440.png, and with a stand-in photo
+                                           in every photo slot <page>-390-photos.png
+                                           and <page>-1440-photos.png, for looking at
+                                           (needs the browser; the dir is created)
 `;
 
 export const run = async (argv) => {
@@ -2307,10 +2376,17 @@ export const run = async (argv) => {
   }
   const json = args.includes("--json");
   const noBrowser = args.includes("--no-browser");
+  const fixesOnly = args.includes("--fixes");
+  const si = args.indexOf("--shots");
+  const shotsDir = si === -1 ? null : args[si + 1];
+  if (si !== -1 && (!shotsDir || shotsDir.startsWith("-"))) {
+    console.error("--shots needs a folder to save the pictures in: node tools/check.mjs --shots /tmp/shots");
+    return 2;
+  }
   const di = args.indexOf("--design");
   const mode = di === -1 ? "site" : "design";
   const progress = readProgress();
-  let folder = di !== -1 ? args[di + 1] : args.find((a) => !a.startsWith("-"));
+  let folder = di !== -1 ? args[di + 1] : args.find((a, n) => !a.startsWith("-") && args[n - 1] !== "--shots");
   const stop = (id, name, msg) => {
     if (json) console.log(JSON.stringify({ folder: folder ? path.relative(ROOT, path.resolve(folder)).split(path.sep).join("/") : null, mode, ready: false, blockers: 1, warnings: 0, pages: [], checks: [{ group: "Files", id, name, status: BLOCK, detail: msg, findings: [], page: null }] }, null, 2));
     else console.log(`\n${msg}\n\n1 BLOCKER\n  - ${name}: not found`);
@@ -2344,7 +2420,10 @@ export const run = async (argv) => {
     files,
     designReadme: findDesignReadme(mode, folder),
     fonts: fontCoverage(files, folder),
+    shots: shotsDir && !noBrowser ? path.resolve(shotsDir) : null,
+    shotFiles: [],
   };
+  if (ctx.shots) fs.mkdirSync(ctx.shots, { recursive: true });
 
   const report = new Report();
   for (const page of pages) {
@@ -2384,6 +2463,8 @@ export const run = async (argv) => {
           blockers,
           warnings: report.warnings.length,
           meta,
+          fixes: fixList(report, pages),
+          shots: ctx.shotFiles,
           checks: ordered(report, pages),
         },
         null,
@@ -2392,12 +2473,24 @@ export const run = async (argv) => {
     );
     return blockers === 0 ? 0 : 1;
   }
-  return print(report, ctx);
+  const note = shotsDir ? (ctx.shotFiles.length ? `Saved ${ctx.shotFiles.length} picture${ctx.shotFiles.length === 1 ? "" : "s"} in ${ctx.shots}` : `No pictures saved: ${noBrowser ? "--shots needs the browser, and --no-browser was asked for" : "the browser did not run"}`) : null;
+  if (fixesOnly) {
+    printFixes(fixList(report, pages), report);
+    if (note) console.log(note);
+    return blockers === 0 ? 0 : 1;
+  }
+  const code = print(report, ctx);
+  if (note) console.log(`\n${note}`);
+  return code;
 };
 
 if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith("check.mjs")) {
   run(process.argv)
-    .then((code) => process.exit(code))
+    // exitCode, not exit(): a large --json run piped to another program is cut
+    // off at the pipe's buffer if the process ends before stdout has drained.
+    .then((code) => {
+      process.exitCode = code;
+    })
     .catch((e) => {
       console.error(`\nThe checker itself fell over: ${e?.stack || e}`);
       process.exit(2);

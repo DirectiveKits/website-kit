@@ -4,6 +4,14 @@ What changed in each version of the kit. Your own files — `content/`, `site/`,
 `PROGRESS.md`, anything in `packs/`, designs you installed into `templates/` —
 are never changed by an update. Say "update the kit" to take a new version.
 
+## Unreleased
+
+- **A look at the page, not just the numbers.** `node tools/check.mjs --shots <folder>` saves every page at 390 and 1440 pixels, and again with a stand-in photograph in every photo slot, so an assistant that can read images can look at what it built. `build`, `review` and `update` now do a short look pass in place of "at most one screenshot": look against the design's own rules, fix what is off, look again, two rounds at most. It works with `--design`, and a run without a browser, or in narrated mode, skips it as before.
+- **A short fix list from the checker.** `node tools/check.mjs --fixes` prints only what is open, one line each: the check, the page, the selector and line when it names them, and the fix. `--json` carries the same list as `fixes`. The skills use it to work through blockers and still tell the owner in plain words.
+- **A smaller `AGENTS.md`,** about 24 KB against 31 KB, so the hard rules at the end sit well inside what an assistant reads. The list of platform pages to check against moved to [docs/platforms.md](docs/platforms.md), and the preview server, progress board and photo-resizing commands to [docs/preview-server.md](docs/preview-server.md). Nothing in them changed.
+- **Shorter skills.** The twelve guides lose repetition and instructions written for less capable assistants, keep every rule and every sentence said to the owner, and say that independent steps (the checker, `html-validate`, a fetch) may run side by side.
+- **CI runs the designs side by side,** up to three at a time, with the logs grouped one design each. A repository with no `templates/` folder still passes.
+
 ## 1.3.0 — 7 December 2026
 
 - **The kit is free and open source.** The previous paid licence is replaced by the MIT Licence, copyright 2026 Directive Systems Pty Ltd. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The website an owner builds is still theirs, and is not covered by that licence. Display fonts stay under the SIL Open Font Licence, with the OFL text beside each font file. The MIT licence does not grant the Directive names or logo.
