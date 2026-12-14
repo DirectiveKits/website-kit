@@ -351,6 +351,12 @@ img { max-width: 100%; height: auto; }
 
 .band--paper .note { color: var(--deep-muted); }
 
+/* The hero's two notes run to the edge of the measure, one character inside
+   the line length the checker allows, so an owner who adds a word to either
+   blocks the front page. A slightly tighter measure in the hero leaves that
+   room; the notes further down keep the wider one. */
+#hero .note { max-width: min(24.25rem, var(--col)); }
+
 .note--end { margin-top: var(--s4); }
 
 .sub {
