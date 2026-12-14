@@ -178,6 +178,19 @@ One honest photograph of the actual door beats anything else you can put in the
 first slot, because the first slot is directions. If there is none yet, leave
 both empty: the frames were drawn to hold words.
 
+## Social card
+
+The picture that appears when somebody sends the link, 1200 by 630, drawn by `node tools/social-card.mjs` from the tokens below and the words already on the page. It uses no photograph: type on this design's own colours.
+
+- Ground: bg
+- Device: bar
+
+A warm paper, `#f3eced`, with the faint mauve bias of a stock that has been through a press before, and the printing blue `#1b4a66` as the bar along the top edge, the second printing colour the page sets its rules and its tariff in. The name sets in Bodoni Moda at the top left in the warm black, the promise under it in the same Didone at the largest size that sets inside the card, and the foot carries the words on the page's button, "Book a chair", in the blue. No rule, no panel and no shopfront: on the card the type is the whole of it, which is the same bargain the page's shopfront panel makes when it says a photograph is what goes there.
+
+A real photograph of the shopfront beats it: the window at closing time, cropped to 1200 by 630. `build`'s image step says how to use one instead. The card is what ships until there is one.
+
+`apple-touch-icon.png` is drawn in the same run, 180 by 180, from `favicon.svg`: the icon iOS puts on the home screen, where without it the phone saves a picture of the page instead. Redraw it whenever the favicon changes.
+
 ## Tokens you may change
 
 At the top of `styles.css`. Floors are the contract's: 4.5:1 text, 3:1 buttons

@@ -138,6 +138,19 @@ Shoot it at 6am with whoever turned up. Nobody in the frame has to be good at bo
 
 The ceiling the checker applies is 4,500px at both widths, and it applies it to the state the folder ships in, which passes. Everything below the first row is the owner's page, and only the last row is inside the ceiling at both widths. So: **two photographs and six sections do not fit on a phone.** Add both pictures and delete `how`, or keep all six and add one picture and accept 4,674px at 320. Whichever you choose, re-run `node tools/check.mjs --design` on the filled page rather than on this folder, because the ceiling is real: it is the point at which a phone reader stops scrolling.
 
+## Social card
+
+The picture that appears when somebody sends the link, 1200 by 630, drawn by `node tools/social-card.mjs` from the tokens below and the words already on the page. It uses no photograph: type on this design's own colours.
+
+- Ground: bg
+- Device: bar
+
+Chalk, `#eff0ea`, deliberately not cream, with the `--accent` yellow as the bar along the top edge. On the page the yellow is a field colour, painted behind the week and behind the closing band, and on the card that band is the one strip of it. The name and the promise set in Big Shoulders Display, the ultra-condensed face that is what lets a promise this long fit a card at all, and the foot carries the words on the button, "Call 0400 000 007", in the yellow. The week itself does not come with it: the timetable is what the link is for.
+
+A real photograph of the room beats it: bags and ropes with the far wall in it, cropped to 1200 by 630. `build`'s image step says how to use one instead. The card is what ships until there is one.
+
+`apple-touch-icon.png` is drawn in the same run, 180 by 180, from `favicon.svg`: the icon iOS puts on the home screen, where without it the phone saves a picture of the page instead. Redraw it whenever the favicon changes.
+
 ## Tokens you may change
 
 At the top of `styles.css`. Floors are the contract's: 4.5:1 text, 3:1 buttons and focus rings. Shipped ratios in brackets, measured rather than guessed; re-run `node tools/check.mjs` after any change, because it reads the colour actually painted behind every line.

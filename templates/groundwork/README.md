@@ -121,6 +121,19 @@ What a picture has to be to sit in this design, and three words to hand to a pho
 
 A photograph of the actual hole, with the clay and the topsoil visible as two different colours, is worth more here than a finished wall: it is the one picture that says what the page says. If there is none yet, ship empty; both frames already hold a drawing of the same thing.
 
+## Social card
+
+The picture that appears when somebody sends the link, 1200 by 630, drawn by `node tools/social-card.mjs` from the tokens below and the words already on the page. It uses no photograph: type on this design's own colours.
+
+- Ground: bg
+- Device: bar
+
+A lit dark, `#1b2124`, the same value as the page, the hero, the work section and the bedrock inside the hero drawing, so the card is the page with the drawing taken out rather than a second surface. The moss `--accent`, the one colour here that is not in the ground and that means *tap this*, is the bar along the top edge, which is also the only thing on a card this dark that carries at message size. The name and the promise set in Saira, and the foot carries the first thing the page asks a visitor to do, "Call Tom, 0400 000 005", in the moss.
+
+A real photograph of the work beats it. The open hole with its cut face in the middle third, cropped to 1200 by 630, is a better thing to arrive in somebody's messages than any card, and `build`'s image step says how to use one instead. The card is what ships until there is one.
+
+`apple-touch-icon.png` is drawn in the same run, 180 by 180, from `favicon.svg`: the icon iOS puts on the home screen, where without it the phone saves a picture of the page instead. Redraw it whenever the favicon changes.
+
 ## Tokens you may change
 
 At the top of `styles.css`. Floors are the contract's: 4.5:1 text, 3:1 buttons, focus rings and any non-text mark. Shipped ratios in brackets, all of them calculated from the hex values and then confirmed by `node tools/check.mjs`, which reads the colour actually painted behind every line at two widths.

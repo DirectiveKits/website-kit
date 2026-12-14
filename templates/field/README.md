@@ -125,6 +125,19 @@ What a picture has to be to sit in this design, and three words to hand to a pho
 
 A photograph of the actual paddock at seven in the morning beats anything else you can put here, and a flat grey studio shot will fight the twelve colours at the top of the page. If there is none yet, ship empty: the frames were drawn for it.
 
+## Social card
+
+The picture that appears when somebody sends the link to a friend, 1200 by 630, drawn by `node tools/social-card.mjs` from the tokens below and the words already on the page. It uses no photograph: type on this design's own colours.
+
+- Ground: bg
+- Device: bar
+
+Paper, `#f1f3e8`, with the deep red of `--accent` as a bar along the top edge, the single deep note the page reserves for the thing a visitor can act on. The name sets in Fraunces at the top left in the ink, the promise under it in the same face at the largest size that sets inside the card, and the foot carries the button's own words, "Order this week's bunch", in the accent. The twelve colours the page uses for its flowers are not on it: the card is type and one note of red.
+
+A real photograph of the flowers beats it. A bunch on the counter in daylight, cropped to 1200 by 630, is a better thing to arrive in somebody's messages than any card, and `build`'s image step says how to use one instead. The card is what ships until there is one, and it is what ships for the owner who never takes one.
+
+`apple-touch-icon.png` is drawn in the same run, 180 by 180, from `favicon.svg`: the icon iOS puts on the home screen, where without it the phone saves a picture of the page instead. Redraw it whenever the favicon changes.
+
 ## Tokens you may change
 
 At the top of `styles.css`. Floors are the contract's: 4.5:1 text, 3:1 buttons, focus rings and the marks that carry meaning. Shipped ratios in brackets are measured, not guessed; re-run `node tools/check.mjs` after any change, because it reads the colour actually painted behind every line.
