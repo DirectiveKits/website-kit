@@ -154,6 +154,19 @@ Mood, for anyone choosing or making a picture for this design: **warm, plain, un
 
 No starter images ship in this folder. The owner's own photographs always win, and both slots are designed to look finished with nothing in them, so leaving one empty is a decision and not a broken page. If a generated image is ever used here it may not be presented as the real business (decision 68).
 
+## Social card
+
+The picture that appears when somebody sends the link, 1200 by 630, drawn by `node tools/social-card.mjs` from the tokens below and the words already on the page. It uses no photograph: type on this design's own colours.
+
+- Ground: bg
+- Device: bar
+
+Warm white, `#fdfbf7`, with the rust `#a85512` as the bar along the top edge. The rust is the one colour this design is meant to change, and on the page it is both pills, the four price figures, the hollow outline and every stroke in the room plan; on the card it is the bar and the line at the foot. The name and the promise set in Quicksand, the rounded face the pills are drawn in, and the foot carries the words on the button, "Book a groom", in the rust. The room plan stays on the page.
+
+A real photograph of the room beats it: the chairs and the basin in daylight, cropped to 1200 by 630. `build`'s image step says how to use one instead. The card is what ships until there is one.
+
+`apple-touch-icon.png` is drawn in the same run, 180 by 180, from `favicon.svg`: the icon iOS puts on the home screen, where without it the phone saves a picture of the page instead. Redraw it whenever the favicon changes.
+
 ## Tokens you may change
 
 At the top of `styles.css`. **The five colours are declared on the contract's names** — `--bg`, `--tint`, `--rule`, `--accent`, `--ink`, plus `--accent-ink` — so step 4 of `templates/README.md`, "Set `--accent`", works here as it does in every other design. This design's own names are aliases of those: `--paper` is `--bg`, `--oat` is `--tint`, `--clay` is `--rule`, `--rust` is `--accent`. Change either name and the page changes.

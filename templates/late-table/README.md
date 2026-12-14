@@ -107,6 +107,19 @@ What a picture has to be to sit in this design, and three words to hand to a pho
 
 A photograph of the real room with the lamps on beats anything else that can go here. Shoot it after the candles are lit and before the first table arrives; a phone held still on a bar, no flash. If there is none yet, ship empty: the plan of the room is drawn, and a plan tells a stranger the thing a small wine bar most wants known, which is that the room is small.
 
+## Social card
+
+The picture that appears when somebody sends the link, 1200 by 630, drawn by `node tools/social-card.mjs` from the tokens below and the words already on the page. It uses no photograph: type on this design's own colours.
+
+- Ground: bg
+- Device: bar
+
+A lit dark, `#4e3563`, and nothing else behind it, which is the same rule the page keeps: this hue sits 17 ΔE from `warm-local`'s damson so the two hospitality pages never read as one page. The light gold `--accent` is the bar along the top edge, and on a ground this dark an accent has to be a light one to clear 4.5:1, which the tokens say and the card is where it shows most. The name and the promise set in Instrument Serif, and the foot carries the words on the page's button, "Book a table", in the gold. The paper band the menu is printed on stays on the page.
+
+A real photograph of the room beats it: the bar from the doorway with the lights on, cropped to 1200 by 630. `build`'s image step says how to use one instead. The card is what ships until there is one.
+
+`apple-touch-icon.png` is drawn in the same run, 180 by 180, from `favicon.svg`: the icon iOS puts on the home screen, where without it the phone saves a picture of the page instead. Redraw it whenever the favicon changes.
+
 ## Tokens you may change
 
 At the top of `styles.css`. Floors are the contract’s: 4.5:1 for text, 3:1 for buttons and focus rings. Every ratio in brackets is computed from the shipped hex values and agrees with the checker, which reads the painted pixels; re-run `node tools/check.mjs` after any change.

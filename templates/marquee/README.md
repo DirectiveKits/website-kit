@@ -114,6 +114,19 @@ What a picture has to be to sit in this design, and three words to hand to a pho
 
 One real photograph of the actual band mid-set beats anything else you can put here, and a phone photo taken from the dance floor beats a posed one. If there is none yet, ship empty: the frames were drawn for it and they hold real information while they wait.
 
+## Social card
+
+The picture that appears when somebody sends the link, 1200 by 630, drawn by `node tools/social-card.mjs` from the tokens below and the words already on the page. It uses no photograph: type on this design's own colours.
+
+- Ground: bg
+- Device: bar
+
+Paper, `#f7f2e7`, with the pink `#cc0064` as the bar along the top edge. Here the accent is a second ink rather than a field, saturated and dark enough to carry paper-coloured type, which is what the page does with the strip under the hero. The name and the promise set in Archivo Black, the poster face, and the foot carries the ticket's own words, "Email us your date", in the pink. The running order of a night does not come with it: a card is a card, and the dance floor is on the page.
+
+A real photograph of the band beats it: the two of them mid-set, cropped to 1200 by 630. `build`'s image step says how to use one instead. The card is what ships until there is one.
+
+`apple-touch-icon.png` is drawn in the same run, 180 by 180, from `favicon.svg`: the icon iOS puts on the home screen, where without it the phone saves a picture of the page instead. Redraw it whenever the favicon changes.
+
 ## Tokens you may change
 
 At the top of `styles.css`. Floors are the contract's: 4.5:1 text, 3:1 buttons and focus rings. Shipped ratios in brackets, measured rather than guessed; re-run `node tools/check.mjs` after any change, because it reads the colour actually painted behind every line.
