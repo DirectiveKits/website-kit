@@ -28,6 +28,16 @@ const run = (folder, extra = []) => {
   }
 };
 
+const runDesign = (folder, extra = []) => {
+  const r = spawnSync(process.execPath, [path.join(HERE, "check.mjs"), "--design", folder, "--json", ...extra], { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const text = r.stdout.trim();
+  try {
+    return { code: r.status, out: JSON.parse(text) };
+  } catch {
+    throw new Error(`${folder}: the checker did not print JSON (exit ${r.status}).\n${r.stderr}\n${text.slice(0, 800)}`);
+  }
+};
+
 const failures = [];
 const ok = (cond, what) => {
   if (!cond) failures.push(what);
@@ -65,6 +75,7 @@ expect(g, "unique-head", null, "pass");
 expect(g, "reachable", null, "pass");
 expect(g, "sitemap", null, "pass");
 expect(g, "robots", null, "pass", "the Sitemap: line points at this site's own sitemap");
+for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(g, "focus", page, "pass", "a visible focus indicator on every link and button");
 expect(g, "local-business", null, "pass");
 expect(g, "chrome-drift", null, "pass");
 expect(g, "nav-count", null, "pass");
@@ -642,6 +653,32 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
   ok(early?.status === "pass", `robots: a folder with no sitemap yet should not warn about the line, got ${early?.status}`);
 
   for (const dir of [noLine, elsewhere, lower, wrongPath, noSitemap]) fs.rmSync(dir, { recursive: true, force: true });
+}
+
+// -- Keyboard focus -------------------------------------------------------
+// A design draws a focus ring; nothing used to check that it survives. Take
+// the ring away from a real design and the check has to say so, by name.
+{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kit-focus-"));
+  fs.cpSync(path.join(ROOT, "templates", "daybook"), dir, { recursive: true });
+
+  const kept = runDesign(path.join(ROOT, "templates", "daybook"), ["--no-browser"]);
+  ok(status(kept.out, "focus") === "(absent)", "focus: the design run without a browser should not report the focus check");
+
+  fs.appendFileSync(path.join(dir, "styles.css"), "\n:focus-visible, :focus { outline: none !important; }\n");
+
+  const gone = runDesign(dir);
+  const found = find(gone.out, "focus");
+  ok(found?.status === "warn", `focus: a design with its focus ring removed should warn, got ${found?.status}`);
+  const said = `${found?.detail ?? ""} ${(found?.findings ?? []).join(" ")}`;
+  ok(/Skip to content/.test(said) || /\ba\.skip\b/.test(said), "focus: the warning does not name an element that lost its ring");
+  ok(/; /.test(said), "focus: the warning carries no fix after the first '; '");
+  ok(gone.code === 0, `focus: a missing focus ring blocked the design (exit ${gone.code}); it is a warning`);
+
+  const fine = runDesign(path.join(ROOT, "templates", "daybook"));
+  ok(status(fine.out, "focus") === "pass", `focus: daybook, which draws a ring, should pass, got ${status(fine.out, "focus")}`);
+
+  fs.rmSync(dir, { recursive: true, force: true });
 }
 
 // -- Command-line arguments ------------------------------------------------

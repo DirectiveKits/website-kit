@@ -885,6 +885,65 @@ const FILL_PHOTOS = (uri) => {
   return report;
 };
 
+/**
+ * Every focusable element, before and after it takes focus the way a keyboard
+ * gives it. `focus({ focusVisible: true })` is what makes `:focus-visible`
+ * match without pressing Tab through the whole page first.
+ */
+const FOCUS_WALK = () => {
+  const name = (el) => {
+    const cls = (el.getAttribute("class") || "").trim().split(/\s+/).filter(Boolean)[0];
+    return el.id ? `${el.tagName.toLowerCase()}#${el.id}` : cls ? `${el.tagName.toLowerCase()}.${cls}` : el.tagName.toLowerCase();
+  };
+  const snapshot = (el) => {
+    const cs = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    return {
+      outlineStyle: cs.outlineStyle,
+      outlineWidth: cs.outlineWidth,
+      outlineColor: cs.outlineColor,
+      borderWidth: cs.borderTopWidth,
+      borderStyle: cs.borderTopStyle,
+      borderColor: cs.borderTopColor,
+      background: cs.backgroundColor,
+      shadow: cs.boxShadow,
+      decoration: `${cs.textDecorationLine} ${cs.textDecorationColor}`,
+      size: `${Math.round(r.width)}x${Math.round(r.height)}`,
+    };
+  };
+  // The ring sits outside the element's own box, so the colour behind it is
+  // the first opaque background on its ancestors, not its own.
+  const band = (el) => {
+    for (let n = el.parentElement; n && n.nodeType === 1; n = n.parentElement) {
+      const c = getComputedStyle(n).backgroundColor;
+      const m = /rgba?\(([^)]+)\)/.exec(c || "");
+      if (!m) continue;
+      const parts = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+      if ((parts.length > 3 ? parts[3] : 1) > 0.5) return c;
+    }
+    return "rgb(255, 255, 255)";
+  };
+  const out = [];
+  const all = [...document.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')];
+  for (const el of all) {
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden") continue;
+    const before = snapshot(el);
+    try {
+      el.focus({ focusVisible: true });
+    } catch {
+      el.focus();
+    }
+    if (document.activeElement !== el) continue;
+    const after = snapshot(el);
+    const visible = el.matches(":focus-visible");
+    const text = (el.textContent || el.getAttribute("aria-label") || el.getAttribute("value") || "").trim().replace(/\s+/g, " ").slice(0, 40);
+    out.push({ sel: name(el), text, before, after, focusVisible: visible, band: band(el) });
+    el.blur();
+  }
+  return out;
+};
+
 const PHOTO_STYLES = () =>
   [...document.querySelectorAll("[data-photo]")].map((f) => {
     const img = f.querySelector("img");
@@ -1903,6 +1962,45 @@ const renderPage = async (browser, page, ctx) => {
       const phones = p.actions.filter((a) => a.kind === "phone").length;
       add("sms-links", "Text-message links have a phone link beside them", phones ? WARN : BLOCK, `${sms.length} sms: link${sms.length === 1 ? "" : "s"}; an sms: link does nothing on a desktop${phones ? "" : ", and there is no tel: link on the page for the same number"}`, sms.map((a) => `${a.sel} "${a.text}" is sms:, so a visitor on a laptop cannot use it; give the number a tel: link and keep sms: as a second choice`));
     }
+  }
+
+  // -- Keyboard focus ------------------------------------------------------
+  {
+    // Someone moving with the Tab key has to see where they are. The page is
+    // walked once at phone width, each focusable element focused the way a
+    // keyboard focuses it, and its painted state compared with the state
+    // before. A ring that is drawn but is the colour of the band behind it
+    // fails here too, because the ring is measured against that band.
+    const problems = [];
+    let counted = 0;
+    const p = await openAt(PHONE);
+    try {
+      const found = await p.evaluate(FOCUS_WALK);
+      for (const f of found) {
+        if (f.before.size === "0x0" && f.after.size === "0x0") continue;
+        counted++;
+        const what = f.text ? `${f.sel} "${f.text}"` : f.sel;
+        const moved = f.before.size !== f.after.size;
+        const changed = ["outlineStyle", "outlineWidth", "outlineColor", "borderWidth", "borderStyle", "borderColor", "background", "shadow", "decoration"].filter((k) => f.before[k] !== f.after[k]);
+        if (!changed.length && !moved) {
+          problems.push(`${what} shows nothing when it takes focus; give it a focus style, an outline or a border in a colour that stands out from the band it sits on, so a reader using the Tab key can see where they are`);
+          continue;
+        }
+        const ring = changed.includes("outlineColor") && f.after.outlineStyle !== "none" && parseFloat(f.after.outlineWidth) > 0 ? f.after.outlineColor : changed.includes("borderColor") ? f.after.borderColor : null;
+        if (!ring) continue;
+        const rgb = (v) => {
+          const m = /rgba?\(([^)]+)\)/.exec(v || "");
+          return m ? m[1].split(/[\s,/]+/).filter(Boolean).map(Number).slice(0, 3) : null;
+        };
+        const [ringRgb, bandRgb] = [rgb(ring), rgb(f.band)];
+        if (!ringRgb || !bandRgb) continue;
+        const ratio = contrast(ringRgb, bandRgb);
+        if (ratio + 0.05 < 3) problems.push(`${what} takes focus but its ${changed.includes("outlineColor") ? "outline" : "border"} is ${ratio.toFixed(2)}:1 against the ${hex(bandRgb)} band behind it, and a focus ring needs 3:1; give it a ring colour that stands out on that band`);
+      }
+    } finally {
+      await p.close().catch(() => {});
+    }
+    add("focus", "Keyboard focus is visible", problems.length ? WARN : PASS, problems.length ? `${problems.length} of ${counted} focusable element${counted === 1 ? "" : "s"} without a visible focus indicator` : `${counted} focusable element${counted === 1 ? "" : "s"}, each one visibly different when it takes focus`, problems);
   }
 
   // -- Live requests -------------------------------------------------------
