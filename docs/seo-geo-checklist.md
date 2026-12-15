@@ -197,13 +197,14 @@ one address per page, and nothing else. The checker item is
 
 ### robots.txt
 
-**The kit already does this**, with one small gap the checker does not
-yet look at.
+**The kit already does this**, and the checker reads the whole file.
 
 The build step writes `site/robots.txt` and allows everyone. The deploy
-step adds a `Sitemap:` line pointing at your live sitemap. The checker
-today only confirms that the file is present, not that the `Sitemap:`
-line is there and correct.
+step adds a `Sitemap:` line pointing at your live sitemap. Once the
+folder has a `sitemap.xml`, the checker warns when that line is missing,
+and when it points at an address that is not this site's own
+`/sitemap.xml`, which is what a site that moved from its `pages.dev`
+address to its own domain keeps doing.
 
 **Do this:** leave the file as the kit wrote it, unless you have a
 deliberate reason to block something. A site this size wants to be
