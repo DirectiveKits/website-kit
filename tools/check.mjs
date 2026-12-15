@@ -1565,9 +1565,44 @@ const siteChecks = (ctx) => {
   const sections = opens.filter((t) => t.name === "section" && t.attrs.id);
 
   {
+    // robots.txt, and once the folder has a sitemap, the Sitemap: line that
+    // points crawlers at it. A site that moved keeps the old address in that
+    // line and nothing said so, so the address is read here too.
     const p = path.join(folder, "robots.txt");
+    const sitemapPath = path.join(folder, "sitemap.xml");
     if (mode === "design") add("Head", "robots", "robots.txt", SKIP, "a design folder does not carry one; the build step writes it into site/");
-    else add("Head", "robots", "robots.txt", exists(p) ? PASS : BLOCK, exists(p) ? "present" : "missing from the folder");
+    else if (!exists(p)) add("Head", "robots", "robots.txt", BLOCK, "missing from the folder");
+    else if (!exists(sitemapPath)) add("Head", "robots", "robots.txt", PASS, "present; there is no sitemap yet, so there is nothing for a Sitemap: line to point at");
+    else {
+      const said = read(p).split(/\r?\n/).map((l) => /^\s*sitemap\s*:(.*)$/i.exec(l)).filter(Boolean).map((m) => m[1].trim());
+      const origins = new Set();
+      for (const m of read(sitemapPath).matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/gi)) {
+        try {
+          origins.add(new URL(decode(m[1])).origin);
+        } catch {}
+      }
+      let here = null;
+      try {
+        here = progress.live ? new URL(progress.live).origin : null;
+      } catch {}
+      if (!here && origins.size === 1) here = [...origins][0];
+      const want = here ? `${here}/sitemap.xml` : "https://<the site's address>/sitemap.xml";
+      const notes = [];
+      if (!said.length) notes.push(`robots.txt has no Sitemap: line and sitemap.xml is there; add Sitemap: ${want} as the last line, so a crawler that starts at robots.txt finds the sitemap`);
+      for (const raw of said) {
+        let u = null;
+        try {
+          u = new URL(raw);
+        } catch {}
+        if (!u || u.protocol !== "https:") {
+          notes.push(`robots.txt says Sitemap: ${raw}, which is not a full https:// address; write it as ${want}`);
+          continue;
+        }
+        const samePlace = origins.has(u.origin) || (here !== null && u.origin === here);
+        if (!samePlace || u.pathname !== "/sitemap.xml") notes.push(`robots.txt says Sitemap: ${raw} and the sitemap's own addresses are on ${origins.size ? [...origins].join(" and ") : "an address this file could not read"}; change the line to Sitemap: ${here ? `${here}/sitemap.xml` : `${u.origin}/sitemap.xml`}`);
+      }
+      add("Head", "robots", "robots.txt", notes.length ? WARN : PASS, notes.length ? notes[0] : `present, and its Sitemap: line points at ${said[0]}`, notes);
+    }
   }
 
   // -- Stylesheets and fonts stay in the folder -----------------------------

@@ -267,8 +267,11 @@ business's mark; without the second the bar above the page stays the browser's
 grey. Neither breaks a page, so neither blocks, and both are one line in the
 head that the kit's designs already ship.
 
-**robots.txt.** Present. *Why:* without it every crawler gets a 404 on its first
-request, and the file is where the sitemap line goes later.
+**robots.txt.** Present, and once the folder has a `sitemap.xml`, its last line is
+a `Sitemap:` pointing at this site's own `/sitemap.xml`. *Why:* without the file
+every crawler gets a 404 on its first request, and a site that moved from its
+`pages.dev` address keeps the old address in that line, sending crawlers to one
+that no longer answers.
 
 ### Images
 

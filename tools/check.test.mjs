@@ -64,6 +64,7 @@ expect(g, "folder-urls", null, "pass");
 expect(g, "unique-head", null, "pass");
 expect(g, "reachable", null, "pass");
 expect(g, "sitemap", null, "pass");
+expect(g, "robots", null, "pass", "the Sitemap: line points at this site's own sitemap");
 expect(g, "local-business", null, "pass");
 expect(g, "chrome-drift", null, "pass");
 expect(g, "nav-count", null, "pass");
@@ -594,6 +595,53 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
   fs.rmSync(nb, { recursive: true, force: true });
   const bare = spawnSync(process.execPath, [path.join(HERE, "check.mjs"), path.join(HERE, "fixtures", "good-site"), "--shots"], { cwd: ROOT, encoding: "utf8" });
   ok(bare.status === 2, "shots: --shots with no folder did not stop");
+}
+
+// -- The Sitemap: line in robots.txt --------------------------------------
+// The sitemap check compares addresses with the Live URL line; this one reads
+// robots.txt, because a site that moves keeps the old address in that line and
+// nothing else looks at it.
+{
+  const site = (name) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), `kit-${name}-`));
+    fs.cpSync(path.join(HERE, "fixtures", "good-site"), dir, { recursive: true });
+    return dir;
+  };
+  const write = (dir, text) => fs.writeFileSync(path.join(dir, "robots.txt"), text);
+  const robotsCheck = (dir) => find(run(dir, ["--no-browser"]).out, "robots", null);
+  const detail = (c) => `${c?.detail ?? ""} ${(c?.findings ?? []).join(" ")}`;
+
+  const noLine = site("robots-none");
+  write(noLine, "User-agent: *\nAllow: /\n");
+  const missing = robotsCheck(noLine);
+  ok(missing?.status === "warn", `robots: a missing Sitemap: line with a sitemap in the folder should warn, got ${missing?.status}`);
+  ok(/Sitemap: https:\/\/harbour-lane\.pages\.dev\/sitemap\.xml/.test(detail(missing)), "robots: the missing-line message does not say what to add");
+  const missingRun = run(noLine, ["--no-browser"]);
+  ok(missingRun.code === 0 && missingRun.out.ready === true, "robots: a missing Sitemap: line blocked the site, and it must only warn");
+
+  const elsewhere = site("robots-old");
+  write(elsewhere, "User-agent: *\nAllow: /\n\nSitemap: https://old-address.pages.dev/sitemap.xml\n");
+  const stale = robotsCheck(elsewhere);
+  ok(stale?.status === "warn", `robots: a Sitemap: line on another origin should warn, got ${stale?.status}`);
+  ok(/old-address\.pages\.dev/.test(detail(stale)) && /harbour-lane\.pages\.dev/.test(detail(stale)), "robots: the message does not name both addresses");
+
+  const lower = site("robots-case");
+  write(lower, "User-agent: *\nAllow: /\n\nsitemap:   https://harbour-lane.pages.dev/sitemap.xml\n");
+  const spaced = robotsCheck(lower);
+  ok(spaced?.status === "pass", `robots: a lower-case Sitemap: line with spaces around it should pass, got ${spaced?.status}`);
+
+  const wrongPath = site("robots-path");
+  write(wrongPath, "User-agent: *\nAllow: /\n\nSitemap: https://harbour-lane.pages.dev/other.xml\n");
+  const other = robotsCheck(wrongPath);
+  ok(other?.status === "warn", `robots: a Sitemap: line pointing at another file should warn, got ${other?.status}`);
+
+  const noSitemap = site("robots-nositemap");
+  fs.rmSync(path.join(noSitemap, "sitemap.xml"));
+  write(noSitemap, "User-agent: *\nAllow: /\n");
+  const early = robotsCheck(noSitemap);
+  ok(early?.status === "pass", `robots: a folder with no sitemap yet should not warn about the line, got ${early?.status}`);
+
+  for (const dir of [noLine, elsewhere, lower, wrongPath, noSitemap]) fs.rmSync(dir, { recursive: true, force: true });
 }
 
 // -- Command-line arguments ------------------------------------------------
