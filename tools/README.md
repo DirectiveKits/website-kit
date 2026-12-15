@@ -785,6 +785,16 @@ in turn. *Why:* a sticky call bar is a good idea that eats the last two lines of
 every section unless the page leaves room for it. Scrolling to the very bottom
 is not enough to find it; it has to be checked all the way down.
 
+**Keyboard focus is visible.** Every link with an `href`, button, form field
+and anything with a non-negative `tabindex`, the skip link included, takes focus
+the way the Tab key gives it, and its painted state is compared with the state
+before: outline, border, background, underline, shadow, box. Where the indicator
+is an outline or a border, its colour is measured against the band behind the
+element at the 3:1 floor. *Why:* a reader moving with the Tab key has to see
+where they are, and a focus ring that is the colour of the band it sits on looks
+drawn but is invisible. An owner's assistant restyling a button can take the
+ring away with `outline: none` and nothing used to notice.
+
 **Page length on a phone.** Under 4500px at 390 wide, and under 4500px at 320.
 *Why:* past that it is not a one-page site, it is a scroll, and the call to
 action at the end is somewhere nobody reaches.
