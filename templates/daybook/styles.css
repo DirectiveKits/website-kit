@@ -350,7 +350,7 @@ main > section:has(+ .close) .leaf,
 .sheet__from { margin-bottom: var(--s2); }
 .sheet__to { margin-top: var(--s3); }
 
-.lead { font-size: var(--t-lead); line-height: 1.5; max-width: 52ch; }
+.lead { font-size: var(--t-lead); line-height: 1.5; max-width: 46ch; }
 
 .hero__under { margin-top: var(--s4); display: grid; gap: var(--s4); }
 .hero__say { display: grid; gap: var(--s2); }
