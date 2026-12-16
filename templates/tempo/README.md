@@ -8,7 +8,7 @@ Six sections, not eight: the hero and the week, the first-timer's worry, the fir
 
 **Everything on this page is in sentence case except the day names.** That is the whole hierarchy. The previous version set eight headings in capitals and the timetable had to shout over its own page to be heard.
 
-The number is a `tel:` link in all four places it appears, including both buttons, and texting is offered underneath each one as an `sms:` link. This gym really does book by text, but an `sms:` link does nothing on a laptop, and half the people reading a gym timetable are at a desk.
+The number is a `tel:` link everywhere it appears — top bar, buttons, footer, and beside each `sms:` link underneath the buttons. This gym really does book by text, but an `sms:` link does nothing on a laptop, and half the people reading a gym timetable are at a desk.
 
 ## Replace these
 
@@ -23,7 +23,7 @@ Every sample detail, with the length of the sample so a replacement lands in the
 | `h1`, the promise | It takes longer to learn to stand than to hit. | 46 | 28–48 | hero. Three lines at 1440 in a 16ch column, two at 390 where the column is the page; the measure is capped, not the wrap, so a shorter promise simply sets tighter |
 | Hero lead | You skip, you shadow box, you hit a bag and you go to work. | 120 | 90–150 | hero |
 | Hero button | Call 0400 000 007 | 17 | 8–22 | hero, a `tel:` link |
-| Second action line | He is on the pads a lot. | 45, 43 | 30–58 | two, one under each button, carrying the `sms:` link. Keep each under 60 characters or it becomes a paragraph the measure test judges |
+| Second action line | On the pads a lot: | 48, 47 | 30–58 | three (hero, closing band, second-page closing band), each pairing a `tel:` link beside the `sms:` link. Keep each under 60 characters or it becomes a paragraph the measure test judges |
 | Timetable caption | Beginner class, every weekday | 29 | 16–40 | above the first rule |
 | Day name | Mon | 3 | 3–9 | five rows. Three letters is the design, not a constraint: `Monday` to `Friday` were rendered at 1440, 390 and 320 and hold on one line at all three, with no overflow and no change in page height. What full names cost is the shape — the day column grows from about 203px to 352px at 1440 — and what they buy is a fuller field. Your call |
 | Class time | 6am | 3 | 3–8 | ten cells, two a row. A row may carry one time or two |
@@ -74,7 +74,7 @@ Every sample detail, with the length of the sample so a replacement lands in the
 | 404 sentence | Whatever you were looking for, the beginner class… | 196 | 110–230 | the 404, carrying the link home inside it |
 | 404 row | Beginners, every weekday | 24 | 6–28 | the 404's ruled row, holding the one fact a lost visitor came for |
 
-Sample values to swap, in full: `Southpaw Boxing` and `Southpaw`; `Marco Reyes` and `Marco`; `Aimee, six months`; `Dan, two years`; `0400 000 007` shown three times, `tel:+61400000007` linked four times and `sms:+61400000007` twice; `marco@southpawboxing.example` with its `?subject=`; `instagram.com/southpawgym`; the Google Maps link, which searches `118+Keira+Street+Wollongong+NSW+2500`; `Wollongong`, `Keira Street`, `rear of 118`; `2026`.
+Sample values to swap, in full: `Southpaw Boxing` and `Southpaw`; `Marco Reyes` and `Marco`; `Aimee, six months`; `Dan, two years`; `0400 000 007`, `tel:+61400000007`, and `sms:+61400000007` across the header, buttons, action lines, and footer; `marco@southpawboxing.example` with its `?subject=`; `instagram.com/southpawgym`; the Google Maps link, which searches `118+Keira+Street+Wollongong+NSW+2500`; `Wollongong`, `Keira Street`, `rear of 118`; `2026`.
 
 Claims that go or get replaced, never adapted: both quotes, the free first session, "there is nothing to sign", "no contract, no joining fee", the twelve years of coaching, the borrowed wraps and gloves, "nobody hits you", the two coaches on the floor, and every time in the timetable and the hours table. Each one is a promise somebody can be held to, and the timetable is the promise this design exists to make.
 
