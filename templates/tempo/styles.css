@@ -853,3 +853,32 @@ a { color: inherit; }
     animation-iteration-count: 1 !important;
   }
 }
+
+/* A phone pays every band and every gap twice, and the two long bands are where
+   that shows: at 320px #problem and #about together carry 160px of band
+   padding, two 40px grid gaps and a 40px gap above the quotes, and the two
+   photographs add 150px more. Below 46em those two bands take the smallest
+   spacing the design already uses elsewhere, the room shot is cut 4:1 instead
+   of 3:2 and the portrait 4:3 instead of 4:5. On the narrowest phones, below
+   20em, the aside in #problem, the second paragraph in #about and the second
+   testimonial stand down, which is the copy the owner asked to have cut there
+   rather than at 390. Nothing above 46em moves, so the 1440 layout is
+   untouched (#21). */
+@media (max-width: 45.99em) {
+  #problem, #about { padding-block: var(--s2); }
+  #problem .pair, #about .pair { gap: var(--s2); }
+  #about .rows--said { margin-top: var(--s2); }
+  #problem p, #about p { margin-bottom: 0.5rem; }
+  .shot img { aspect-ratio: 4 / 1; }
+  .shot--portrait img { aspect-ratio: 4 / 3; }
+  .shot:not(.is-empty) { padding-block-start: var(--s1); }
+  .shot:not(.is-empty) .shot__cap { margin-top: var(--s1); }
+  #about .rows--said .row { padding-block: var(--s1); }
+  #about .rows--said .row__who { margin-top: 0; }
+}
+
+@media (max-width: 20em) {
+  #problem .aside,
+  #about .pair__text > p:nth-of-type(2),
+  #about .rows--said .row:last-child { display: none; }
+}
