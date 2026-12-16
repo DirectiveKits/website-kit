@@ -388,6 +388,7 @@ img { max-width: 100%; height: auto; }
 
 .doubt { display: grid; gap: var(--gap); }
 .doubt__text > * + * { margin-top: var(--s3); }
+.doubt__text .note { max-width: 28em; }
 
 /* Two things people said, one over the other, at two sizes, each on its own
    rule. Not a pair of cards. */
@@ -752,7 +753,7 @@ img { max-width: 100%; height: auto; }
     column-gap: var(--s6);
     align-items: baseline;
   }
-  .order__note { max-width: none; }
+  .order__note { max-width: 28em; }
 
   /* a wide screen crops the dance floor into a true banner */
   .print--wide img { aspect-ratio: 3 / 1; }
