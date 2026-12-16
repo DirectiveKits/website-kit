@@ -707,6 +707,30 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
   ok(fieldPlaces?.status === "pass", `place-names: templates/field front page should pass, got ${fieldPlaces?.status} (${fieldPlaces?.detail})`);
 }
 
+// -- Nowrap rules: look across every page when the front page has no match -
+{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kit-nowrap-"));
+  fs.cpSync(path.join(HERE, "fixtures", "good-site"), dir, { recursive: true });
+  fs.appendFileSync(path.join(dir, "styles.css"), "\n.about-only-badge { white-space: nowrap; }\n.never-used-nowrap { white-space: nowrap; }\n");
+  const about = path.join(dir, "about", "index.html");
+  fs.writeFileSync(about, fs.readFileSync(about, "utf8").replace("</main>", '<span class="about-only-badge">Est. 2012</span></main>'));
+
+  const res = run(dir, ["--no-browser"]);
+  const findings = find(res.out, "fixed-widths", null)?.findings ?? [];
+  const used = findings.find((f) => f.includes(".about-only-badge"));
+  const unused = findings.find((f) => f.includes(".never-used-nowrap"));
+  ok(Boolean(used && used.includes('"Est. 2012"') && used.includes("on /about/")), `nowrap: second-page class should name its text and /about/, got: ${used}`);
+  ok(Boolean(unused && unused.includes("nothing on any page matches it")), `nowrap: truly unused class should say nothing on any page matches it, got: ${unused}`);
+  fs.rmSync(dir, { recursive: true, force: true });
+
+  const tempo = runDesign(path.join(ROOT, "templates", "tempo"), ["--no-browser"]);
+  const tempoFindings = find(tempo.out, "fixed-widths", null)?.findings ?? [];
+  const bandRow = tempoFindings.find((f) => f.includes(".band-row__val"));
+  const rowFig = tempoFindings.find((f) => f.includes(".row__fig"));
+  ok(Boolean(bandRow && bandRow.includes("on /page/") && !bandRow.includes("nothing on")), `nowrap: tempo .band-row__val should match on /page/, got: ${bandRow}`);
+  ok(Boolean(rowFig && rowFig.includes("on /page/") && !rowFig.includes("nothing on")), `nowrap: tempo .row__fig should match on /page/, got: ${rowFig}`);
+}
+
 // -- Command-line arguments ------------------------------------------------
 {
   const check = (...args) => spawnSync(process.execPath, [path.join(HERE, "check.mjs"), ...args], { cwd: ROOT, encoding: "utf8" });
