@@ -2300,6 +2300,8 @@ const siteChecks = (ctx) => {
  * and on the owner's own trade qualifications.
  */
 const LOCALITY = /\b(suburb\w*|area\w*|region\w*|locat\w*|cover\w*|throughout|around|nearby|in and around|towns?|cities|postcodes?|we come to|we travel to|call ?outs? to)\b/i;
+/** Month and weekday names (short or long) do not count toward a run of place names. */
+const CALENDAR_NAME = /^(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)$/i;
 /** Tags that end a run of text. */
 const TEXT_BREAK = new Set(["body", "main", "header", "footer", "nav", "section", "article", "aside", "div", "p", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "dl", "table", "thead", "tbody", "tfoot", "tr", "form", "fieldset", "blockquote", "figure", "figcaption", "address", "pre", "label", "details", "summary", "script", "style", "template"]);
 /** Tags that stand in for the comma between one item and the next. */
@@ -2342,7 +2344,9 @@ export const placeRuns = (page) => {
       let run = 0;
       let best = 0;
       for (const it of items) {
-        const ok = /^[A-Z][A-Za-z'’-]*(?: [A-Z][A-Za-z'’-]*){0,2}$/.test(it.replace(/^(?:and|&)\s+/i, "")) && !/\d/.test(it);
+        const clean = it.replace(/^(?:and|&)\s+/i, "");
+        if (CALENDAR_NAME.test(clean)) continue;
+        const ok = /^[A-Z][A-Za-z'’-]*(?: [A-Z][A-Za-z'’-]*){0,2}$/.test(clean) && !/\d/.test(it);
         run = ok ? run + 1 : 0;
         if (run > best) best = run;
       }

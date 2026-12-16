@@ -681,6 +681,32 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
   fs.rmSync(dir, { recursive: true, force: true });
 }
 
+// -- Place-names: calendar names don't count as suburbs -------------------
+{
+  const withBody = (snippet) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kit-places-"));
+    fs.cpSync(path.join(HERE, "fixtures", "good-site"), dir, { recursive: true });
+    const index = path.join(dir, "index.html");
+    fs.writeFileSync(index, fs.readFileSync(index, "utf8").replace("</main>", `<p>${snippet}</p></main>`));
+    const res = run(dir, ["--no-browser"]);
+    fs.rmSync(dir, { recursive: true, force: true });
+    return find(res.out, "place-names", "/");
+  };
+
+  const months = withBody("Aug, Sep, Oct, Nov, Dec, Jan, Feb, Mar, Apr, May, Jun, Jul");
+  ok(months?.status === "pass", `place-names: a run of 12 short months should pass, got ${months?.status} (${months?.detail})`);
+
+  const longMonthsAndDays = withBody("January, February, March, April, May, June, July, August, September, October, November, December, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday");
+  ok(longMonthsAndDays?.status === "pass", `place-names: full month and weekday names should pass, got ${longMonthsAndDays?.status} (${longMonthsAndDays?.detail})`);
+
+  const mixedSuburbs = withBody("Carlton, Fitzroy, Collingwood, Richmond, March, Brunswick, Coburg, Preston, Northcote");
+  ok(mixedSuburbs?.status === "warn", `place-names: 8 suburbs with a month among them should still warn, got ${mixedSuburbs?.status} (${mixedSuburbs?.detail})`);
+
+  const field = runDesign(path.join(ROOT, "templates", "field"), ["--no-browser"]);
+  const fieldPlaces = find(field.out, "place-names", "/");
+  ok(fieldPlaces?.status === "pass", `place-names: templates/field front page should pass, got ${fieldPlaces?.status} (${fieldPlaces?.detail})`);
+}
+
 // -- Command-line arguments ------------------------------------------------
 {
   const check = (...args) => spawnSync(process.execPath, [path.join(HERE, "check.mjs"), ...args], { cwd: ROOT, encoding: "utf8" });
