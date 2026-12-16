@@ -1771,8 +1771,25 @@ const siteChecks = (ctx) => {
       for (const m of text.matchAll(/white-space\s*:\s*nowrap/g)) {
         const at = `${f.rel} line ${lineOf(text, m.index)}`;
         const sel = ruleSelector(text, m.index);
-        const said = sel ? matchedText(sel, tokens) : [];
-        const what = said.length ? `holding ${said.map((s) => `"${s}"`).join(", ")}` : sel ? "nothing on the page matches it" : "";
+        let what = "";
+        if (sel) {
+          const said = matchedText(sel, tokens);
+          if (said.length) {
+            what = `holding ${said.map((s) => `"${s}"`).join(", ")}`;
+          } else {
+            const other = pages
+              .filter((p) => !p.isHome)
+              .map((p) => ({ site: p.site, said: matchedText(sel, p.tokens) }))
+              .filter((x) => x.said.length);
+            if (other.length) {
+              const first = other[0];
+              const extra = other.length > 1 ? ` (+${other.length - 1} more)` : "";
+              what = `holding ${first.said.map((s) => `"${s}"`).join(", ")} on ${first.site}${extra}`;
+            } else {
+              what = "nothing on any page matches it";
+            }
+          }
+        }
         notes.push(`${at}: white-space: nowrap on ${sel || "an unnamed rule"}${what ? `, ${what}` : ""}; safe on a short label, a blocker on anything that can grow`);
       }
     }
