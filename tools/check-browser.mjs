@@ -1726,14 +1726,18 @@ const renderPage = async (browser, page, ctx) => {
     } else if (worstFilled > MAX_PHONE_HEIGHT) {
       // It passes as it ships and blocks the moment the owner does the one
       // thing the design asks of them, so say which slot costs the most.
-      status = WARN;
+      // A design is what an owner's page starts from, so one that cannot take
+      // their photographs inside the ceiling blocks; an owner's own site
+      // warns, and so does any page that is not the front page (a menu or a
+      // gallery may run longer), as every length check does.
+      status = mode === "design" && full ? BLOCK : WARN;
       const at = f320 >= fPhone ? 320 : PHONE;
       const before = emptySizes[at]?.slots || [];
       const after = filledSizes[at]?.slots || [];
       const costs = after
         .map((s, i) => ({ slot: s.slot, cost: s.height - (before[i]?.height ?? s.height) }))
         .sort((a, b) => b.cost - a.cost);
-      detail += `, and ${MAX_PHONE_HEIGHT} is the ceiling: it fits empty and goes over the moment the owner adds photographs`;
+      detail += `, and ${MAX_PHONE_HEIGHT} is the ceiling: it fits empty and goes over the moment the owner adds photographs${status === BLOCK ? ", so the design ships passing and fails on the owner's first change" : ""}`;
       if (costs.length && costs[0].cost > 0) findings.push(`the ${costs[0].slot} slot costs the most: ${costs[0].cost}px more filled than empty at ${at}px`);
       findings.push(`${worstFilled - MAX_PHONE_HEIGHT}px over filled at ${at}px; shorten a section, or give that slot a shorter shape on a phone`);
     }

@@ -731,6 +731,41 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
   ok(Boolean(rowFig && rowFig.includes("on /page/") && !rowFig.includes("nothing on")), `nowrap: tempo .row__fig should match on /page/, got: ${rowFig}`);
 }
 
+// -- Page length on a phone, with the photographs in -----------------------
+// A design that fits empty and goes over 4,500px once photographs arrive
+// blocks; an owner's site in the same state only warns.
+{
+  const tall = (px) => `\n@media (max-width: 800px) { [data-photo]:not(.is-empty) { min-height: ${px}px !important; } }\n`;
+  const copy = (src, css) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kit-height-"));
+    fs.cpSync(src, dir, { recursive: true });
+    fs.appendFileSync(path.join(dir, "styles.css"), css);
+    return dir;
+  };
+  const baseDir = path.join(ROOT, "templates", "whistle");
+  const over = copy(baseDir, tall(6000));
+  const under = copy(baseDir, tall(10));
+
+  const blocked = runDesign(over);
+  const hb = find(blocked.out, "height", "/");
+  ok(hb?.status === "block", `height: a design over 4,500px filled should block, got ${hb?.status} (${hb?.detail})`);
+  ok(/with a photograph in every slot/.test(hb?.detail ?? "") && /over the moment/.test(hb?.detail ?? ""), "height: the blocker does not say it goes over once photographs are added");
+  ok(blocked.code !== 0 && blocked.out.ready === false, `height: the design run should exit non-zero and not be ready (exit ${blocked.code}, ready ${blocked.out.ready})`);
+
+  // The same page as an owner's site only warns.
+  const asSite = copy(baseDir, tall(6000));
+  const ownerRun = run(asSite);
+  const ho = find(ownerRun.out, "height", "/");
+  ok(ho?.status === "warn", `height: an owner's site over 4,500px filled should warn, got ${ho?.status} (${ho?.detail})`);
+
+  const fine = runDesign(under);
+  ok(find(fine.out, "height", "/")?.status === "pass", `height: a filled page under 4,500px should pass as a design, got ${find(fine.out, "height", "/")?.status}`);
+  const fineSite = run(under);
+  ok(find(fineSite.out, "height", "/")?.status === "pass", `height: a filled page under 4,500px should pass as a site, got ${find(fineSite.out, "height", "/")?.status}`);
+
+  for (const d of [over, under, asSite]) fs.rmSync(d, { recursive: true, force: true });
+}
+
 // -- Command-line arguments ------------------------------------------------
 {
   const check = (...args) => spawnSync(process.execPath, [path.join(HERE, "check.mjs"), ...args], { cwd: ROOT, encoding: "utf8" });
