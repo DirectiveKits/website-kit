@@ -744,7 +744,9 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
   };
   const baseDir = path.join(ROOT, "templates", "whistle");
   const over = copy(baseDir, tall(6000));
-  const under = copy(baseDir, tall(10));
+  // Short whatever the machine's fonts do: the lower sections are hidden on a phone,
+  // so the page stays well under the near-ceiling warning line (90% of 4,500px).
+  const under = copy(baseDir, tall(10) + "\n@media (max-width: 800px) { #services, #how, #about, #cta { display: none !important; } }\n");
 
   const blocked = runDesign(over);
   const hb = find(blocked.out, "height", "/");
@@ -759,9 +761,13 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
   ok(ho?.status === "warn", `height: an owner's site over 4,500px filled should warn, got ${ho?.status} (${ho?.detail})`);
 
   const fine = runDesign(under);
-  ok(find(fine.out, "height", "/")?.status === "pass", `height: a filled page under 4,500px should pass as a design, got ${find(fine.out, "height", "/")?.status}`);
+  const hf = find(fine.out, "height", "/");
+  ok(hf?.status === "pass", `height: a filled page under 4,500px should pass as a design, got ${hf?.status} (${hf?.detail})`);
+  ok(!/over the moment/.test(hf?.detail ?? ""), "height: a short filled page should not be told it goes over once photographs are added");
   const fineSite = run(under);
-  ok(find(fineSite.out, "height", "/")?.status === "pass", `height: a filled page under 4,500px should pass as a site, got ${find(fineSite.out, "height", "/")?.status}`);
+  const hfs = find(fineSite.out, "height", "/");
+  ok(hfs?.status === "pass", `height: a filled page under 4,500px should pass as a site, got ${hfs?.status} (${hfs?.detail})`);
+  ok(!/over the moment/.test(hfs?.detail ?? ""), "height: a short filled page should not be told it goes over once photographs are added, as a site");
 
   for (const d of [over, under, asSite]) fs.rmSync(d, { recursive: true, force: true });
 }
