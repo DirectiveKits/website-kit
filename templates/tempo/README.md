@@ -23,7 +23,7 @@ Every sample detail, with the length of the sample so a replacement lands in the
 | `h1`, the promise | It takes longer to learn to stand than to hit. | 46 | 28–48 | hero. Three lines at 1440 in a 16ch column, two at 390 where the column is the page; the measure is capped, not the wrap, so a shorter promise simply sets tighter |
 | Hero lead | You skip, you shadow box, you hit a bag and you go to work. | 120 | 90–150 | hero |
 | Hero button | Call 0400 000 007 | 17 | 8–22 | hero, a `tel:` link |
-| Second action line | On the pads a lot: | 48, 47 | 30–58 | three (hero, closing band, second-page closing band), each pairing a `tel:` link beside the `sms:` link. Keep each under 60 characters or it becomes a paragraph the measure test judges |
+| Second action line | He is on the pads a lot: | 57, 55 | 30–58 | three (hero, closing band, second-page closing band), each pairing a `tel:` link beside the `sms:` link. Keep each under 60 characters or it becomes a paragraph the measure test judges |
 | Timetable caption | Beginner class, every weekday | 29 | 16–40 | above the first rule |
 | Day name | Mon | 3 | 3–9 | five rows. Three letters is the design, not a constraint: `Monday` to `Friday` were rendered at 1440, 390 and 320 and hold on one line at all three, with no overflow and no change in page height. What full names cost is the shape — the day column grows from about 203px to 352px at 1440 — and what they buy is a fuller field. Your call |
 | Class time | 6am | 3 | 3–8 | ten cells, two a row. A row may carry one time or two |
