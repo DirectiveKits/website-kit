@@ -802,7 +802,8 @@ action at the end is somewhere nobody reaches.
 **And again with the photographs in.** The filled page is measured at 390 and
 320 too, and both figures are printed beside the empty ones. Empty over the
 ceiling is a blocker; filled over the ceiling while empty is inside it is a
-warning that names the slot costing the most height, measured as that slot
+blocker on a design's front page and a warning on an owner's site or any other
+page; either way it names the slot costing the most height, measured as that slot
 filled minus that slot empty. *Why:* a design that fits empty and goes over the
 moment a photograph arrives ships passing and blocks on the owner's first
 change, which is the one thing the kit asked them to do. Two of the four
