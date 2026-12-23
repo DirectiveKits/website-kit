@@ -681,6 +681,41 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
   fs.rmSync(dir, { recursive: true, force: true });
 }
 
+// -- Text-message links: a tel: beside the same number is not a dead end --
+// The check counted every sms: link and told the owner to give the number a
+// tel: link, even when one sat in the same paragraph, so the advice could not
+// be followed. Tempo carries a tel: link beside each of its sms: links.
+{
+  const paired = runDesign(path.join(ROOT, "templates", "tempo"));
+  ok(status(paired.out, "sms-links", "/") === "(absent)", `sms-links: tempo pairs each sms: link with a tel: link beside it, so the check should not fire, got ${status(paired.out, "sms-links", "/")}`);
+  ok(status(paired.out, "sms-links", "/page/") === "(absent)", `sms-links: the same on tempo's second page, got ${status(paired.out, "sms-links", "/page/")}`);
+
+  // The tel: link taken out of the paragraph, with others still on the page.
+  const beside = fs.mkdtempSync(path.join(os.tmpdir(), "kit-sms-"));
+  fs.cpSync(path.join(ROOT, "templates", "tempo"), beside, { recursive: true });
+  const index = path.join(beside, "index.html");
+  fs.writeFileSync(index, fs.readFileSync(index, "utf8").replace('<a href="tel:+61400000007">0400 000 007</a> or <a href="sms:', '<a href="sms:'));
+  const unpaired = runDesign(beside);
+  const warn = find(unpaired.out, "sms-links", "/");
+  ok(warn?.status === "warn", `sms-links: an sms: link with no tel: link in its paragraph should warn while another tel: link is on the page, got ${warn?.status}`);
+  ok(/1 sms: link/.test(warn?.detail ?? ""), `sms-links: the warning should count the one unpaired link, said "${warn?.detail}"`);
+  ok(unpaired.code === 0, `sms-links: an unpaired link beside a phone link elsewhere blocked the design (exit ${unpaired.code}); it is a warning`);
+
+  // No tel: link anywhere on the page: still a blocker.
+  const none = fs.mkdtempSync(path.join(os.tmpdir(), "kit-sms-none-"));
+  fs.cpSync(path.join(ROOT, "templates", "tempo"), none, { recursive: true });
+  for (const file of ["index.html", path.join("page", "index.html"), "404.html"]) {
+    const p = path.join(none, file);
+    fs.writeFileSync(p, fs.readFileSync(p, "utf8").replace(/<a[^>]*href="tel:[^"]*"[^>]*>.*?<\/a>/g, ""));
+  }
+  const bare = runDesign(none);
+  const block = find(bare.out, "sms-links", "/");
+  ok(block?.status === "block", `sms-links: with no tel: link on the page at all the check should block, got ${block?.status}`);
+  ok(/no tel: link on the page/.test(block?.detail ?? ""), `sms-links: the blocker should say the page has no tel: link, said "${block?.detail}"`);
+
+  for (const dir of [beside, none]) fs.rmSync(dir, { recursive: true, force: true });
+}
+
 // -- Place-names: calendar names don't count as suburbs -------------------
 {
   const withBody = (snippet) => {

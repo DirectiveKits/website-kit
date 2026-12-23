@@ -553,7 +553,27 @@ const PROBE = () => {
           : looksLikeAButton
             ? "action"
             : null;
-    if (kind) actions.push({ kind, sel: label(a), text: a.textContent.trim().replace(/\s+/g, " ").slice(0, 40), top: Math.round(r.top + scrollY), bottom: Math.round(r.bottom + scrollY) });
+    if (kind) {
+      // An sms: link beside a tel: link for the same number is not a dead end: a
+      // visitor on a laptop can ring the number that is right there. Numbers are
+      // compared with spaces and any ?body= text left out, so "sms:+61 400 000 000"
+      // matches "tel:+61400000000".
+      let paired = false;
+      if (kind === "sms") {
+        const box = a.closest("p, li");
+        const number = (h) => (h || "").replace(/^\s*(?:sms|tel):/i, "").split("?")[0].replace(/[^\d+]/g, "");
+        const mine = number(href);
+        if (box && mine) {
+          paired = [...box.querySelectorAll("a[href]")].some((other) => {
+            if (other === a || !/^tel:/i.test(other.getAttribute("href") || "")) return false;
+            if (number(other.getAttribute("href")) !== mine) return false;
+            const ocs = getComputedStyle(other);
+            return visible(other, ocs, other.getBoundingClientRect());
+          });
+        }
+      }
+      actions.push({ kind, paired, sel: label(a), text: a.textContent.trim().replace(/\s+/g, " ").slice(0, 40), top: Math.round(r.top + scrollY), bottom: Math.round(r.bottom + scrollY) });
+    }
   }
 
   // Tap targets: every link and button a finger has to land on. WCAG 2.2
@@ -1950,7 +1970,7 @@ const renderPage = async (browser, page, ctx) => {
   {
     const p = probes[PHONE];
     const acts = p.actions.filter((a) => a.kind !== "sms");
-    const sms = p.actions.filter((a) => a.kind === "sms");
+    const sms = p.actions.filter((a) => a.kind === "sms" && !a.paired);
     const early = acts.filter((a) => a.top < FIRST_SCREEN);
     const late = acts.filter((a) => a.bottom > p.pageHeight * 0.8);
     const problems = [];
@@ -1964,7 +1984,7 @@ const renderPage = async (browser, page, ctx) => {
     add("primary-action", full ? "Something to do, at the top and at the end" : "Something to do", problems.length ? soft(BLOCK) : PASS, problems.length ? problems[0] : full ? `${acts.length} way${acts.length === 1 ? "" : "s"} to act, ${early.length} in the first screen` : `${acts.length} way${acts.length === 1 ? "" : "s"} to act`, problems);
     if (sms.length) {
       const phones = p.actions.filter((a) => a.kind === "phone").length;
-      add("sms-links", "Text-message links have a phone link beside them", phones ? WARN : BLOCK, `${sms.length} sms: link${sms.length === 1 ? "" : "s"}; an sms: link does nothing on a desktop${phones ? "" : ", and there is no tel: link on the page for the same number"}`, sms.map((a) => `${a.sel} "${a.text}" is sms:, so a visitor on a laptop cannot use it; give the number a tel: link and keep sms: as a second choice`));
+      add("sms-links", "Text-message links have a phone link beside them", phones ? WARN : BLOCK, `${sms.length} sms: link${sms.length === 1 ? "" : "s"}; an sms: link does nothing on a desktop${phones ? ", and no tel: link for the same number sits beside it" : ", and there is no tel: link on the page for the same number"}`, sms.map((a) => `${a.sel} "${a.text}" is sms:, so a visitor on a laptop cannot use it; give the number a tel: link and keep sms: as a second choice`));
     }
   }
 
