@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kestrel K-01 Reference Monitor | Kestrel Acoustics</title>
+<meta name="description" content="The Kestrel K-01 reference monitor: billet aluminium waveguide, Baltic birch cabinet, flat 34 Hz to 28 kHz. Engineered in Bristol.">
+<meta property="og:title" content="Kestrel K-01 Reference Monitor | Kestrel Acoustics">
+<meta property="og:description" content="Hear the room disappear. Flat from 34 Hz to 28 kHz, engineered in Bristol. Audition a pair in person.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kestrel-acoustics.pages.dev/">
+<meta property="og:image" content="https://kestrel-acoustics.pages.dev/images/social-card.png">
+<link rel="canonical" href="https://kestrel-acoustics.pages.dev/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="jump" href="#main">Skip to the page</a>
+
+<header class="mast">
+  <div class="hold mast__row">
+    <a class="mark" href="./">Kestrel Acoustics</a>
+    <nav aria-label="On this site">
+      <a href="#engineering">Engineering</a>
+      <a href="#dispersion">Dispersion</a>
+      <a href="#audition">Audition</a>
+      <a href="specs/">Specs</a>
+    </nav>
+    <a class="pill" href="#audition">Book an audition</a>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+
+<section id="hero" class="hero">
+  <div class="hero__media">
+    <img src="images/hero-monitor.webp" width="1280" height="720" loading="eager" fetchpriority="high" alt="The Kestrel K-01 monitor on a black plinth in low light: a dome tweeter in a machined waveguide above a woven-cone woofer, with a warm birch edge down one side.">
+  </div>
+  <canvas id="field" class="hero__field" aria-hidden="true"></canvas>
+  <div class="hold hero__body">
+    <h1><span>Hear the room</span> <em>disappear.</em></h1>
+    <p class="lead">Time-aligned anodized aluminum and Baltic birch. Engineered in Bristol for mastering rooms that cannot afford guesswork.</p>
+    <div class="actions">
+      <a class="btn" href="#audition">Book a private audition</a>
+      <a class="btn btn--quiet" href="specs/">Technical specifications</a>
+    </div>
+  </div>
+  <div class="hold hero__tele">
+    <dl class="tele">
+      <div><dt>Response</dt><dd>34 Hz &ndash; 28 kHz <small>&plusmn;1.2 dB</small></dd></div>
+      <div><dt>Peak output</dt><dd>116 dB <small>SPL</small></dd></div>
+      <div><dt>Distortion</dt><dd>0.08% <small>THD @ 95 dB</small></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="engineering" class="chapter">
+  <div class="hold split">
+    <figure class="frame rv">
+      <div class="frame__clip"><img data-par="26" src="images/waveguide-macro.webp" width="1152" height="864" alt="Close-up of the K-01 waveguide: concentric machined ridges in black aluminium spiralling into a dome tweeter, with a thin warm highlight along the rim."></div>
+    </figure>
+    <div class="copy">
+      <h2 class="rv">CNC-milled <em>dispersion.</em></h2>
+      <p class="rv">Every waveguide is cut from a single billet and finished by hand, so the sound leaving the dome arrives at your ears with nothing added on the way. Move your head and the mix stays where you left it.</p>
+      <ol class="callouts">
+        <li class="rv"><h3>Zero-diffraction throat</h3><p>A continuous curve from dome to flare removes the edge that scatters high frequencies.</p></li>
+        <li class="rv"><h3>6061-T6 billet aluminum</h3><p>Dense, inert and damped, milled to a tolerance of &plusmn;0.02&nbsp;mm.</p></li>
+        <li class="rv"><h3>Phase-coherent crossover</h3><p>Woofer and tweeter hand over at 1.9&nbsp;kHz and arrive together, so a snare is one event.</p></li>
+      </ol>
+    </div>
+  </div>
+  <div class="hold mats">
+    <h3 class="mats__title rv">Materials</h3>
+    <ul class="mats__grid">
+      <li class="mat rv"><h3>Anodized 6061-T6 aluminum</h3><dl><div><dt>Density</dt><dd>2.70 g/cm&sup3;</dd></div><div><dt>Damping</dt><dd>Low, bonded layer</dd></div><div><dt>Role</dt><dd>Waveguide and baffle</dd></div></dl></li>
+      <li class="mat rv"><h3>18&nbsp;mm Baltic birch</h3><dl><div><dt>Density</dt><dd>0.68 g/cm&sup3;</dd></div><div><dt>Damping</dt><dd>High, 13-ply</dd></div><div><dt>Role</dt><dd>Cabinet shell</dd></div></dl></li>
+      <li class="mat rv"><h3>Woven carbon composite</h3><dl><div><dt>Density</dt><dd>1.55 g/cm&sup3;</dd></div><div><dt>Damping</dt><dd>Medium, 2&times;2 twill</dd></div><div><dt>Role</dt><dd>Woofer cone</dd></div></dl></li>
+    </ul>
+  </div>
+</section>
+
+<section id="dispersion" class="lab">
+  <div class="hold">
+    <div class="lab__head">
+      <h2 class="rv">Response by <em>listening axis.</em></h2>
+      <p class="rv">Choose 0, 30 or 60 degrees, then move across the chart to read the level at any frequency.</p>
+    </div>
+
+    <div class="panel rv" id="explorer">
+      <div class="panel__bar">
+        <p class="panel__title" id="axis-label">Listening axis</p>
+        <div class="panel__tools">
+          <div class="seg" role="group" aria-labelledby="axis-label" hidden>
+            <button type="button" data-axis="0" aria-pressed="true">0&deg; <span>On-axis</span></button>
+            <button type="button" data-axis="30" aria-pressed="false">30&deg; <span>Off-axis</span></button>
+            <button type="button" data-axis="60" aria-pressed="false">60&deg; <span>Room</span></button>
+          </div>
+          <button type="button" class="tone" hidden>Audition 1.9 kHz</button>
+        </div>
+        <p class="static-note">Showing the on-axis response. Switch on JavaScript to compare the other two axes and scrub the frequency.</p>
+      </div>
+
+      <dl class="hud">
+        <div><dt>Frequency</dt><dd data-h="freq">1,900 Hz</dd></div>
+        <div><dt>Response</dt><dd data-h="resp">&minus;0.2 dB</dd></div>
+        <div><dt>Axis</dt><dd data-h="disp">0&deg; on-axis</dd></div>
+      </dl>
+
+      <figure class="chart">
+        <div class="plot">
+        <svg viewBox="0 0 640 400" role="img" aria-labelledby="fr-t fr-d">
+          <title id="fr-t">Kestrel K-01 frequency response, 20 Hz to 20 kHz</title>
+          <desc id="fr-d" class="fr-desc">On axis the response holds within 1.2 dB from 34 Hz to 28 kHz.</desc>
+          <g class="grid">
+            <path d="M56 24H624M56 188H624M56 270H624M56 352H624"/>
+            <path d="M56 24V352M131.3 24V352M188.3 24V352M245.3 24V352M320.7 24V352M377.7 24V352M510 24V352M567 24V352M624 24V352"/>
+          </g>
+          <path class="zero" d="M56 106H624"/>
+          <path class="xover" d="M430.4 24V352"/>
+          <path class="fr-ghost" d=""/>
+          <path class="fr-line" d="M56.0 270.0C59.6 259.5 70.3 227.6 77.6 207.1C84.8 186.6 92.1 162.3 99.6 147.0C107.1 131.7 114.9 122.4 122.7 115.6C130.5 108.7 136.8 108.3 146.3 106.0C155.8 103.7 167.1 102.4 179.7 101.9C192.2 101.4 205.2 102.6 221.7 103.3C238.2 104.0 259.7 105.2 278.7 106.0C297.7 106.8 319.2 107.4 335.7 108.1C352.2 108.7 365.1 109.9 377.7 110.1C390.2 110.3 402.2 109.6 411.0 109.4C419.8 109.2 420.9 110.0 430.4 108.7C439.9 107.5 456.2 103.8 468.0 101.9C479.8 100.0 494.3 97.8 501.3 97.1C508.3 96.4 504.0 97.0 510.0 97.5C516.1 98.1 528.2 99.3 537.7 100.5C547.2 101.7 559.6 103.6 567.0 104.6C574.4 105.7 577.4 106.0 582.0 106.7C586.6 107.4 587.7 107.5 594.7 108.7C601.7 110.0 619.1 113.3 624.0 114.2"/>
+          <g class="axis">
+            <text x="48" y="29" text-anchor="end">+6</text>
+            <text x="48" y="111" text-anchor="end">0 dB</text>
+            <text x="48" y="193" text-anchor="end">&minus;6</text>
+            <text x="48" y="275" text-anchor="end">&minus;12</text>
+            <text x="48" y="357" text-anchor="end">&minus;18</text>
+            <text x="56" y="378" text-anchor="start">20 Hz</text>
+            <text class="lo" x="131.3" y="378" text-anchor="middle">50 Hz</text>
+            <text class="lo" x="188.3" y="378" text-anchor="middle">100 Hz</text>
+            <text class="lo" x="320.7" y="378" text-anchor="middle">500 Hz</text>
+            <text class="lo" x="377.7" y="378" text-anchor="middle">1 kHz</text>
+            <text x="430.4" y="378" text-anchor="middle" class="xt">1.9 kHz</text>
+            <text class="lo" x="510" y="378" text-anchor="middle">5 kHz</text>
+            <text class="lo" x="574" y="378" text-anchor="end">10 kHz</text>
+            <text x="628" y="378" text-anchor="end">20 kHz</text>
+          </g>
+          <g class="cross" transform="translate(430.4 0)">
+            <path d="M0 24V352"/>
+            <circle class="cross__ring" cx="0" cy="108.7" r="6.5"/>
+            <circle class="cross__dot" cx="0" cy="108.7" r="2.8"/>
+          </g>
+        </svg>
+        </div>
+        <figcaption class="fr-cap">On axis the response holds within 1.2 dB from 34 Hz to 28 kHz.</figcaption>
+      </figure>
+
+      <dl class="readouts" aria-live="polite">
+        <div><dt>Flatness</dt><dd data-r="flat">&plusmn;1.2 dB</dd></div>
+        <div><dt>Crossover phase</dt><dd data-r="phase">4&deg;</dd></div>
+        <div><dt>Directivity index</dt><dd data-r="di">6.2 dB</dd></div>
+        <div><dt>Sweet-spot width</dt><dd data-r="sweet">1.4 m</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section id="audition" class="audition">
+  <div class="audition__media">
+    <img data-par="34" src="images/listening-room.webp" width="1280" height="720" loading="lazy" alt="A dark, wood-panelled listening room lit by a warm strip along the wall: a leather lounge chair faces a pair of monitors on stands.">
+  </div>
+  <div class="hold audition__row">
+    <div class="card rv">
+      <h2>Audition K-01 <em>in person.</em></h2>
+      <p>Bring a mix you know well. We will leave you alone with a pair in a treated room for an hour, with a kettle and no sales pitch.</p>
+      <ul class="suites">
+        <li><b>Bristol</b><span>14 Foundry Quay, BS1 4TR</span></li>
+        <li><b>London</b><span>Private suite, Clerkenwell, by appointment</span></li>
+      </ul>
+      <p class="price"><strong>&pound;4,800</strong> <span>per pair, with a 30-day room trial</span></p>
+      <div class="actions">
+        <a class="btn" href="mailto:hello@kestrelacoustics.co?subject=Audition%20the%20Kestrel%20K-01">Email to book</a>
+        <a class="btn btn--quiet" href="tel:+441174960182">+44 117 496 0182</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="hold foot__row">
+    <div>
+      <p class="mark">Kestrel Acoustics</p>
+      <p>14 Foundry Quay, Bristol BS1 4TR</p>
+      <p><a href="tel:+441174960182">+44 117 496 0182</a><br><a href="mailto:hello@kestrelacoustics.co">hello@kestrelacoustics.co</a></p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="./">Overview</a>
+      <a href="specs/">Full specs</a>
+      <a href="#audition">Audition</a>
+    </nav>
+  </div>
+  <div class="hold">
+    <p class="fine">&copy; 2026 Kestrel Acoustics. Fonts Saira and Atkinson Hyperlegible, SIL Open Font License.</p>
+  </div>
+</footer>
+
+</body>
+</html>

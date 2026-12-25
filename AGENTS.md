@@ -134,6 +134,33 @@ When the owner says they have added a pack:
 
 A pack may read `content/brief.md`. It must never re-ask anything already recorded there, including anything under `## Decisions`.
 
+## Avoiding AI-isms
+
+These are defaults to refuse, in every design and tier. Read them before writing copy or CSS, and again before showing anything.
+
+**Copy and labels**
+- No all-caps eyebrow labels. No zero-padded numbering (01, 02). No separator chains ("word · word", "a | b"); use spacing or layout.
+- Plain, literal copy. No slogans, no "X, not Y" phrasing, no repeated facts, no over-explained sublabels.
+- Delete any text the visitor can act without.
+- Buttons name the exact action ("Book a table", not "Get started").
+
+**Restraint**
+- Fewest borders possible, and never nest borders. No coloured left-border accents.
+- Badges only for real exceptions, never for default metadata or a decorative row of pills.
+- No synthetic button glows, pulsing status dots, decorative gradients or sparkle icons.
+- One filled primary button per view.
+- Monospace only for literal machine text or numbers, never for decorative labels.
+
+**Layout and behaviour**
+- Group related items by proximity. One dominant visual anchor per view.
+- Main content above the fold on a 14-inch laptop.
+- Zero layout shift: never change font weight on selection.
+- Sync active tabs and filters to the URL (`?tier=`, `?lot=`, `?axis=`) so a view survives a refresh and can be shared.
+
+**Self-critique**
+- Critique the rendered screen, then delete more before showing it.
+- When cutting UI, remove the CSS and JS that served it.
+
 ## When stuck
 
 In this order: the narrated path (tell the owner what to click, ask what they see); then GitHub Discussions; then the stuck page `https://directivekits.com/stuck`; then an email to `support@directivekits.com` with the step name and what was on screen, for anything private or personal.

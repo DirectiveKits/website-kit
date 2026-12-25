@@ -1392,8 +1392,151 @@ export const renderChecks = async (ctx) => {
   return { checks, meta: { ...meta, pagesRendered: pages.length, renderMs: Date.now() - started, timings } };
 };
 
+/**
+ * What a showcase and an interactive site add in the browser: the page read
+ * with JavaScript off, with reduced motion asked for, and, for interactive,
+ * with errors and unnamed controls watched. Each opens its own page, so none
+ * of it disturbs the measurements above.
+ */
+const tierRender = async (newPage, page, ctx) => {
+  const checks = [];
+  const add = (id, name, status, detail = "", findings = []) => checks.push({ group: "On screen", id, name, status, detail, findings, page: page.site });
+  const url = `${ORIGIN}${page.site}`;
+  const opts = { viewport: { width: DESK, height: 900 }, deviceScaleFactor: 1 };
+
+  // -- With JavaScript off ---------------------------------------------------
+  {
+    const p = await newPage({ ...opts, javaScriptEnabled: false });
+    try {
+      await p.goto(url, { waitUntil: "load" });
+      const r = await p.evaluate(() => {
+        // Hidden means this element or anything around it is not painted.
+        const hidden = (el) => {
+          for (let e = el; e; e = e.parentElement) {
+            const c = getComputedStyle(e);
+            if (c.display === "none" || c.visibility === "hidden" || Number(c.opacity) === 0) return true;
+          }
+          return false;
+        };
+        const h1 = document.querySelector("h1");
+        const main = document.querySelector("main");
+        return {
+          chars: (document.body.innerText || "").trim().length,
+          h1: h1 ? (h1.textContent || "").trim().length > 0 : false,
+          h1Hidden: h1 ? hidden(h1) : false,
+          main: main ? main.getBoundingClientRect().height : null,
+        };
+      });
+      const problems = [];
+      if (!page.is404 && r.chars < 80) problems.push(`only ${r.chars} characters of text are on the page without JavaScript; render the words in the HTML and let the script only enhance them, because a visitor whose script fails sees what is here`);
+      if (!r.h1) problems.push("there is no h1 on the page without JavaScript; write the heading in the HTML itself, not from the script");
+      else if (r.h1Hidden) problems.push("the h1 is invisible without JavaScript (opacity 0, display none or visibility hidden); start it visible and let the script add the hiding, so a reveal effect never leaves the heading blank");
+      if (r.main !== null && r.main === 0) problems.push("main has no height without JavaScript; put the content in the HTML and let the script enhance it");
+      add("js-off", "Readable with JavaScript off", problems.length ? BLOCK : PASS, problems.length ? `${problems.length} thing${problems.length === 1 ? "" : "s"} missing without JavaScript` : `${r.chars} characters of text and a visible heading with no script`, problems);
+    } catch (e) {
+      add("js-off", "Readable with JavaScript off", WARN, `the page could not be read with JavaScript off: ${String(e.message).split("\n")[0].slice(0, 100)}`);
+    } finally {
+      await p.close().catch(() => {});
+    }
+  }
+
+  // -- With reduced motion asked for ---------------------------------------
+  {
+    const p = await newPage(opts);
+    try {
+      await p.emulateMedia({ reducedMotion: "reduce" });
+      await p.goto(url, { waitUntil: "load" });
+      await settle(p);
+      // Walk the page once so anything that waits to scroll into view has had
+      // its chance; under reduced motion it should be there either way.
+      await p.evaluate(async () => {
+        const h = document.documentElement.scrollHeight;
+        for (let y = 0; y < h; y += window.innerHeight) {
+          window.scrollTo(0, y);
+          await new Promise((r) => setTimeout(r, 30));
+        }
+        window.scrollTo(0, 0);
+        await new Promise((r) => setTimeout(r, 150));
+      });
+      const r = await p.evaluate(() => {
+        const seen = (el) => !el.closest("[hidden], [aria-hidden='true'], template, noscript");
+        const stuck = [];
+        for (const el of document.querySelectorAll("main *, header *, #hero *")) {
+          if (!seen(el)) continue;
+          const c = getComputedStyle(el);
+          const b = el.getBoundingClientRect();
+          if (c.display === "none" || c.visibility === "hidden" || b.width < 2 || b.height < 2 || !(el.textContent || "").trim() && !el.querySelector("img, svg, canvas")) continue;
+          let o = 1;
+          for (let e = el; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity);
+          if (o === 0) {
+            const label = `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}${el.classList.length ? `.${[...el.classList].slice(0, 2).join(".")}` : ""}`;
+            if (!stuck.includes(label)) stuck.push(label);
+          }
+        }
+        const running = document
+          .getAnimations()
+          .filter((a) => a.playState === "running" && a.effect && a.effect.getComputedTiming().iterations === Infinity && a.effect.getComputedTiming().duration > 50)
+          .map((a) => `${a.effect.target ? a.effect.target.tagName.toLowerCase() + (a.effect.target.id ? `#${a.effect.target.id}` : a.effect.target.classList.length ? `.${a.effect.target.classList[0]}` : "") : "an element"} ${a.animationName || a.constructor.name}`);
+        return { stuck, running: [...new Set(running)] };
+      });
+      const problems = [
+        ...r.stuck.slice(0, 6).map((s) => `${s} is still at opacity 0 with reduced motion asked for; show it at once when prefers-reduced-motion is reduce, because a reveal that never plays leaves the words invisible`),
+        ...r.running.slice(0, 6).map((s) => `${s} keeps running forever with reduced motion asked for; stop it inside @media (prefers-reduced-motion: reduce), because a visitor who asked for less motion should get none`),
+      ];
+      add("reduced-motion-live", "Calm when reduced motion is asked for", problems.length ? BLOCK : PASS, problems.length ? `${r.stuck.length} hidden, ${r.running.length} still moving` : "nothing hidden and nothing looping on and on", problems);
+    } finally {
+      await p.close().catch(() => {});
+    }
+  }
+
+  // -- Interactive: errors, and names on what the script built ------------
+  if (ctx.tier === "interactive" && !page.is404) {
+    const p = await newPage(opts);
+    const errors = [];
+    try {
+      p.on("console", (m) => m.type() === "error" && errors.push(`console.error: ${m.text().slice(0, 90)}`));
+      p.on("pageerror", (e) => errors.push(`uncaught: ${String(e).slice(0, 90)}`));
+      await p.goto(url, { waitUntil: "load" });
+      await settle(p);
+      // The basic interaction: Tab through the page, then press the first few
+      // buttons and tabs that are not going to leave it.
+      for (let i = 0; i < 6; i++) await p.keyboard.press("Tab").catch(() => {});
+      const targets = await p.$$("button:not([type=submit]):not([disabled]), [role=tab]");
+      for (const el of targets.slice(0, 8)) {
+        if (await el.isVisible().catch(() => false)) await el.click({ timeout: 1500 }).catch(() => {});
+      }
+      await p.waitForTimeout(150);
+      add("interactive-errors", "No errors while it loads and is used", errors.length ? BLOCK : PASS, errors.length ? `${errors.length} error${errors.length === 1 ? "" : "s"}` : "not one console error or uncaught exception", [...new Set(errors)].map((e) => `${e}; open the browser console on this page, fix what it names, and run the check again`));
+      const unnamed = await p.evaluate(() => {
+        const out = [];
+        for (const el of document.querySelectorAll("button, input:not([type=hidden]), select, [role=tab], [role=slider]")) {
+          if (el.closest("[hidden], [aria-hidden='true']")) continue;
+          const ids = (el.getAttribute("aria-labelledby") || "").split(/\s+/).filter(Boolean);
+          const type = (el.getAttribute("type") || "").toLowerCase();
+          const named =
+            (el.getAttribute("aria-label") || "").trim() ||
+            ids.some((id) => (document.getElementById(id)?.textContent || "").trim()) ||
+            [...(el.labels || [])].some((l) => (l.textContent || "").trim()) ||
+            (/^(submit|button|reset)$/.test(type) && (el.value || "").trim()) ||
+            (el.tagName !== "INPUT" && el.tagName !== "SELECT" && ((el.textContent || "").trim() || [...el.querySelectorAll("img[alt]")].some((i) => i.alt.trim())));
+          if (!named) out.push(`${el.tagName.toLowerCase()}${el.getAttribute("role") ? `[role=${el.getAttribute("role")}]` : ""}${el.id ? `#${el.id}` : ""}`);
+        }
+        return out;
+      });
+      add("controls-named-live", "Every control the page draws has a name", unnamed.length ? BLOCK : PASS, unnamed.length ? `${unnamed.length} unnamed control${unnamed.length === 1 ? "" : "s"} once the script has run` : "every control, including any the script built, is named", unnamed.slice(0, 8).map((u) => `${u} has no name once the script has run; give it visible text, an aria-label, or a label that points at it`));
+    } finally {
+      await p.close().catch(() => {});
+    }
+  }
+  return checks;
+};
+
 const renderPage = async (browser, page, ctx) => {
-  const { mode } = ctx;
+  const { mode, tier = "brochure", budget } = ctx;
+  // A brochure's phone scroll is capped at 4,500px and warns at nine tenths of
+  // that; a showcase or interactive site tells a longer story.
+  const maxH = !budget ? MAX_PHONE_HEIGHT : budget.phoneBlock;
+  const warnH = !budget ? MAX_PHONE_HEIGHT * 0.9 : budget.phoneWarn;
   const full = page.isHome;
   const widths = full ? WIDTHS : [DESK, PHONE];
   const group = "On screen";
@@ -1740,10 +1883,10 @@ const renderPage = async (browser, page, ctx) => {
     const findings = [];
     let detail = `${h}px at 390px wide, ${h320}px at 320`;
     if (worstFilled) detail += `; with a photograph in every slot, ${fPhone || "—"}px and ${f320 || "—"}px`;
-    let status = worst > MAX_PHONE_HEIGHT ? soft(BLOCK) : worst > MAX_PHONE_HEIGHT * 0.9 ? WARN : PASS;
-    if (worst > MAX_PHONE_HEIGHT) {
-      detail += full ? `, and ${MAX_PHONE_HEIGHT} is the ceiling: that is a scroll, not a page` : `, and ${MAX_PHONE_HEIGHT} is the home page's ceiling; a menu or a gallery may run longer, so this is worth knowing rather than a blocker`;
-    } else if (worstFilled > MAX_PHONE_HEIGHT) {
+    let status = worst > maxH ? soft(BLOCK) : worst > warnH ? WARN : PASS;
+    if (worst > maxH) {
+      detail += full ? `, and ${maxH} is the ceiling: that is a scroll, not a page` : `, and ${maxH} is the home page's ceiling; a menu or a gallery may run longer, so this is worth knowing rather than a blocker`;
+    } else if (worstFilled > maxH) {
       // It passes as it ships and blocks the moment the owner does the one
       // thing the design asks of them, so say which slot costs the most.
       // A design is what an owner's page starts from, so one that cannot take
@@ -1757,9 +1900,9 @@ const renderPage = async (browser, page, ctx) => {
       const costs = after
         .map((s, i) => ({ slot: s.slot, cost: s.height - (before[i]?.height ?? s.height) }))
         .sort((a, b) => b.cost - a.cost);
-      detail += `, and ${MAX_PHONE_HEIGHT} is the ceiling: it fits empty and goes over the moment the owner adds photographs${status === BLOCK ? ", so the design ships passing and fails on the owner's first change" : ""}`;
+      detail += `, and ${maxH} is the ceiling: it fits empty and goes over the moment the owner adds photographs${status === BLOCK ? ", so the design ships passing and fails on the owner's first change" : ""}`;
       if (costs.length && costs[0].cost > 0) findings.push(`the ${costs[0].slot} slot costs the most: ${costs[0].cost}px more filled than empty at ${at}px`);
-      findings.push(`${worstFilled - MAX_PHONE_HEIGHT}px over filled at ${at}px; shorten a section, or give that slot a shorter shape on a phone`);
+      findings.push(`${worstFilled - maxH}px over filled at ${at}px; shorten a section, or give that slot a shorter shape on a phone`);
     }
     add("height", "Page length on a phone", status, detail, findings);
   }
@@ -2026,6 +2169,8 @@ const renderPage = async (browser, page, ctx) => {
     }
     add("focus", "Keyboard focus is visible", problems.length ? WARN : PASS, problems.length ? `${problems.length} of ${counted} focusable element${counted === 1 ? "" : "s"} without a visible focus indicator` : `${counted} focusable element${counted === 1 ? "" : "s"}, each one visibly different when it takes focus`, problems);
   }
+
+  if (tier !== "brochure") checks.push(...(await tierRender(newPage, page, ctx)));
 
   // -- Live requests -------------------------------------------------------
   {
