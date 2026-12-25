@@ -45,6 +45,20 @@ Work top to bottom, one pass per page, and write each finding as a short line wi
 10. **Reduced motion.** Nothing moves, nothing is missing, meaning intact.
 11. **The banned list.** Hold the page against it, line by line: generic gradients, glass cards, three equal icon boxes, stock-photo overlays, pills everywhere, centred everything, filler copy.
 
+## 2.1 Reject on sight: AI-isms
+
+Any of these in a screenshot is a finding, on every tier. Full rules in `AGENTS.md`, `## Avoiding AI-isms`.
+
+- All-caps eyebrow labels, zero-padded numbering (01, 02), separator chains ("a · b", "a | b").
+- Slogans, "X, not Y" phrasing, repeated facts, sublabels that restate the label, any text the visitor can act without. Buttons that do not name the exact action.
+- Nested borders, borders where spacing would group, coloured left-border accents.
+- Badges or pill rows that are default metadata or decoration; glowing buttons, pulsing status dots, decorative gradients, sparkle icons.
+- More than one filled primary button in a view; no single dominant anchor.
+- Monospace used as a decorative label.
+- Main content below the fold at 1440×800 (14-inch laptop).
+- Layout shift on selection (font weight changes); tabs or filters that do not update the URL (`?tier=`, `?lot=`, `?axis=`), so a refresh loses the view.
+- **Critique and delete more.** After the first fix pass, look at the rendered screen again and cut what is still decoration, then remove the CSS and JS that served what you cut.
+
 ## 2a. The studio craft bar (showcase and interactive tiers)
 
 Run this after the audit, against the 1440×900 hero shot and then each section. Be ruthless: answer no to any question and it is a finding, ranked with the broken-or-unreadable group.

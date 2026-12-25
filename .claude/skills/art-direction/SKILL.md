@@ -39,6 +39,16 @@ One display face with character, one quiet body face. The kit's rule holds: no f
 
 State the pairing and what each does: "Display: <face>, set large, tight, one weight. Body: system serif at 18px, 1.55 line height, 62ch." Say which characters the subset needs (Latin, the punctuation and figures the page uses). Fall-back stacks are part of the spec, with `font-display: swap` and `size-adjust` so the swap does not shift the layout.
 
+## 3a. Design restraint, copy and typography
+
+Write these into the spec as rules, not tastes.
+
+- Fewest borders possible; never nest them; no coloured left-border accents. Group by proximity before reaching for a box or a rule.
+- Badges only for real exceptions. One filled primary button per view. No glows, pulsing dots, decorative gradients or sparkle icons.
+- Monospace only for literal machine text or numbers. Never change font weight on selection (it shifts layout); use colour, an underline or a background.
+- Copy is plain and literal: no all-caps eyebrows, no 01/02 numbering, no "a · b" or "a | b" chains, no slogans, no "X, not Y", no repeated facts, no sublabel that explains what the label already says. Buttons name the exact action.
+- One dominant visual anchor per view, with main content above the fold on a 14-inch laptop.
+
 ## 4. Rhythm and surface
 
 - **Spacing scale**: pick a base and a ratio (8px, with steps 8, 16, 24, 40, 64, 104). Every gap on the page is one of those. Write the section padding as one value on desktop and one on phone.
@@ -78,6 +88,7 @@ Write this into the spec so `build` and `visual-review` can hold the page agains
 - emoji as icons; identical drop shadows on everything
 - centred everything; a centred H1 over a centred paragraph over two centred buttons
 - "Welcome to", "Your trusted partner", "We pride ourselves", and invented stats
+- AI-isms (full list in `AGENTS.md`, `## Avoiding AI-isms`): all-caps eyebrow labels, zero-padded numbering, separator chains, slogans and "X, not Y" copy, nested or left-accent borders, decorative badge or pill rows, button glows, pulsing dots, sparkle icons, decorative monospace labels, more than one filled primary button per view
 - showcase and interactive tiers: 1px wireframe boxes, empty flat-colour voids, tiny floating placeholder SVGs, unstyled native form controls, and a flat black sheet over a photograph (all in section 4a)
 
 ## 6. Write it and get a yes

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Marlow Coffee Roasters | Small-lot coffee, Fitzroy Melbourne</title>
+<title>Marlow Coffee Roasters, small-lot coffee in Fitzroy</title>
 <meta name="description" content="Marlow roasts four single-origin lots twice a week in Fitzroy. Explore the lots, dial in a brew and see wholesale pricing.">
-<meta property="og:title" content="Marlow Coffee Roasters | Small-lot coffee, Fitzroy Melbourne">
+<meta property="og:title" content="Marlow Coffee Roasters, small-lot coffee in Fitzroy">
 <meta property="og:description" content="Small-lot coffee, roasted for clarity. Four single-origin lots, a brew studio and wholesale for Melbourne cafes.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://marlow-roasters.pages.dev/">
@@ -23,14 +23,13 @@
 <header class="mast">
   <div class="hold mast__row">
     <a class="mark" href="./">Marlow</a>
-    <p class="loc">Fitzroy &middot; Melbourne</p>
+    <p class="loc">Fitzroy, Melbourne</p>
     <nav aria-label="On this site">
-      <a href="#lots">Current Lots</a>
-      <a href="#brew">Brew Studio</a>
+      <a href="#lots">Current lots</a>
+      <a href="#brew">Brew studio</a>
       <a href="wholesale/">Wholesale</a>
-      <a href="#visit">Tasting Bar</a>
+      <a class="nav-more" href="#visit">Tasting bar</a>
     </nav>
-    <a class="pill-cta" href="wholesale/">Order wholesale</a>
   </div>
 </header>
 
@@ -38,108 +37,85 @@
 
 <section id="hero" class="hero">
   <img class="hero__img" src="images/hero-pour.webp" width="1280" height="720" loading="eager" fetchpriority="high" alt="Hot water poured from a gooseneck kettle over a ceramic dripper in morning sun, steam rising beside an amber glass carafe">
-  <div class="hold hero__body">
-    <p class="eyebrow">Seasonal roastery &middot; Fitzroy</p>
-    <h1>Small-lot coffee, <em>roasted for clarity.</em></h1>
-    <p class="lead">Four single-origin lots, roasted in small batches on a cast-iron drum and bagged with the roast date on the front. Nothing blended, nothing hidden.</p>
-    <div class="actions">
-      <a class="btn" href="#lots">Explore the harvest</a>
-      <a class="btn btn--glass" href="#brew">Dial in a brew</a>
+  <div class="hero__body">
+    <div class="hold">
+      <h1>Small-lot coffee, <em>roasted for clarity.</em></h1>
+      <p class="lead">Four single-origin lots, roasted in small batches on a cast-iron drum. Every bag carries its roast date and the farm it came from.</p>
+      <div class="actions">
+        <a class="btn" href="#lots">Explore the harvest</a>
+        <a class="link" href="#brew">Dial in a brew</a>
+      </div>
     </div>
   </div>
-  <ul class="ticker" aria-label="At the roastery this week">
-    <li class="hold"><span>Roast day: Tuesday &amp; Friday</span><span>4 single-origin lots live</span><span>Zero-blend espresso</span></li>
-  </ul>
+  <div class="facts">
+    <ul class="hold" aria-label="At the roastery this week">
+      <li>Roasts every Tuesday and Friday</li>
+      <li>Four single-origin lots on the shelf</li>
+      <li>Rested 24 hours before bagging</li>
+    </ul>
+  </div>
 </section>
 
 <section id="lots">
   <div class="hold">
     <div class="lots-head">
       <div>
-        <p class="eyebrow">Current lots</p>
         <h2>The harvest on our table this month</h2>
-        <p>Each lot is cupped raw, roasted and a week later before it goes on sale. Filter by how it was processed and how you brew.</p>
+        <p>Each lot is cupped green, roasted, then cupped again a week later before it goes on sale.</p>
       </div>
       <div class="filters" data-js hidden>
-        <div>
-          <span class="ctl-label" id="l-proc">Process</span>
-          <div class="seg" role="group" aria-labelledby="l-proc" data-group="process">
-            <button type="button" class="pill" data-v="all" aria-pressed="true">All</button>
-            <button type="button" class="pill" data-v="washed" aria-pressed="false">Washed</button>
-            <button type="button" class="pill" data-v="natural" aria-pressed="false">Natural</button>
-            <button type="button" class="pill" data-v="honey" aria-pressed="false">Honey</button>
-          </div>
-        </div>
-        <div>
-          <span class="ctl-label" id="l-style">Brew style</span>
-          <div class="seg" role="group" aria-labelledby="l-style" data-group="style">
-            <button type="button" class="pill" data-v="all" aria-pressed="true">All</button>
-            <button type="button" class="pill" data-v="filter" aria-pressed="false">Filter</button>
-            <button type="button" class="pill" data-v="espresso" aria-pressed="false">Espresso</button>
-          </div>
+        <span class="ctl-label" id="l-proc">Process</span>
+        <div class="seg" role="group" aria-labelledby="l-proc" id="proc">
+          <button type="button" data-v="all" aria-pressed="true">All</button>
+          <button type="button" data-v="washed" aria-pressed="false">Washed</button>
+          <button type="button" data-v="natural" aria-pressed="false">Natural</button>
+          <button type="button" data-v="honey" aria-pressed="false">Honey</button>
         </div>
       </div>
     </div>
     <p class="status" id="lot-status" aria-live="polite">Showing all 4 lots.</p>
     <ul class="lots" id="lot-list">
-      <li data-process="washed" data-style="filter">
+      <li data-process="washed">
         <article class="lot">
-          <p class="lot__tag"><span>Ethiopia</span><span class="num">2,050 m</span></p>
+          <p class="lot__origin"><span>Ethiopia</span><span class="num">2,050 m</span></p>
           <h3>Worka Sakaro</h3>
-          <p class="lot__meta">Washed &middot; Heirloom &middot; Roasted Tue 22 Dec</p>
-          <ul class="notes"><li>Jasmine</li><li>Bergamot</li><li>White peach</li></ul>
-          <dl class="meters">
-            <div><dt>Acidity</dt><dd class="bar"><span class="meter" style="--v:5"><i></i></span></dd><dd class="num">5/5</dd></div>
-            <div><dt>Sweetness</dt><dd class="bar"><span class="meter" style="--v:3"><i></i></span></dd><dd class="num">3/5</dd></div>
-            <div><dt>Body</dt><dd class="bar"><span class="meter" style="--v:2"><i></i></span></dd><dd class="num">2/5</dd></div>
-          </dl>
+          <p class="lot__meta">Washed heirloom<br>Roasted Tue 22 Dec</p>
+          <svg class="radar" viewBox="0 0 200 156" role="img" aria-label="Sweetness, Acidity, Body, Floral, Clarity" aria-describedby="rd1"><g class="web"><polygon points="100,67.2 119.8,81.6 112.2,104.8 87.8,104.8 80.2,81.6"/><polygon points="100,51.6 134.6,76.8 121.4,117.4 78.6,117.4 65.4,76.8"/><polygon points="100,36 149.5,71.9 130.6,130.1 69.4,130.1 50.5,71.9"/><line x1="100" y1="88" x2="100" y2="36"/><line x1="100" y1="88" x2="149.5" y2="71.9"/><line x1="100" y1="88" x2="130.6" y2="130.1"/><line x1="100" y1="88" x2="69.4" y2="130.1"/><line x1="100" y1="88" x2="50.5" y2="71.9"/></g><polygon class="shape" points="100,56.8 149.5,71.9 112.2,104.8 69.4,130.1 50.5,71.9"/><g class="rl"><text x="100" y="28" text-anchor="middle">Sweetness</text><text x="156" y="76" text-anchor="start">Acidity</text><text x="131" y="146" text-anchor="middle">Body</text><text x="69" y="146" text-anchor="middle">Floral</text><text x="44" y="76" text-anchor="end">Clarity</text></g></svg><span hidden id="rd1">Tasting profile out of 5: sweetness 3, acidity 5, body 2, floral 5, clarity 5</span>
+          <p class="lot__notes">Jasmine, bergamot, white peach</p>
           <p class="lot__foot"><span>Filter</span><span class="price">$13.50 <small>/ 250 g</small></span></p>
         </article>
       </li>
-      <li data-process="honey" data-style="filter espresso">
+      <li data-process="honey">
         <article class="lot">
-          <p class="lot__tag"><span>Colombia</span><span class="num">1,850 m</span></p>
+          <p class="lot__origin"><span>Colombia</span><span class="num">1,850 m</span></p>
           <h3>El Paraiso</h3>
-          <p class="lot__meta">Yellow honey &middot; Caturra &middot; Roasted Tue 22 Dec</p>
-          <ul class="notes"><li>Red apple</li><li>Panela</li><li>Cacao nib</li></ul>
-          <dl class="meters">
-            <div><dt>Acidity</dt><dd class="bar"><span class="meter" style="--v:4"><i></i></span></dd><dd class="num">4/5</dd></div>
-            <div><dt>Sweetness</dt><dd class="bar"><span class="meter" style="--v:4"><i></i></span></dd><dd class="num">4/5</dd></div>
-            <div><dt>Body</dt><dd class="bar"><span class="meter" style="--v:3"><i></i></span></dd><dd class="num">3/5</dd></div>
-          </dl>
-          <p class="lot__foot"><span>Filter, espresso</span><span class="price">$12.50 <small>/ 250 g</small></span></p>
+          <p class="lot__meta">Yellow honey Caturra<br>Roasted Tue 22 Dec</p>
+          <svg class="radar" viewBox="0 0 200 156" role="img" aria-label="Sweetness, Acidity, Body, Floral, Clarity" aria-describedby="rd2"><g class="web"><polygon points="100,67.2 119.8,81.6 112.2,104.8 87.8,104.8 80.2,81.6"/><polygon points="100,51.6 134.6,76.8 121.4,117.4 78.6,117.4 65.4,76.8"/><polygon points="100,36 149.5,71.9 130.6,130.1 69.4,130.1 50.5,71.9"/><line x1="100" y1="88" x2="100" y2="36"/><line x1="100" y1="88" x2="149.5" y2="71.9"/><line x1="100" y1="88" x2="130.6" y2="130.1"/><line x1="100" y1="88" x2="69.4" y2="130.1"/><line x1="100" y1="88" x2="50.5" y2="71.9"/></g><polygon class="shape" points="100,36 139.6,75.1 118.3,113.2 87.8,104.8 70.3,78.4"/><g class="rl"><text x="100" y="28" text-anchor="middle">Sweetness</text><text x="156" y="76" text-anchor="start">Acidity</text><text x="131" y="146" text-anchor="middle">Body</text><text x="69" y="146" text-anchor="middle">Floral</text><text x="44" y="76" text-anchor="end">Clarity</text></g></svg><span hidden id="rd2">Tasting profile out of 5: sweetness 5, acidity 4, body 3, floral 2, clarity 3</span>
+          <p class="lot__notes">Red apple, panela, cacao nib</p>
+          <p class="lot__foot"><span>Filter or espresso</span><span class="price">$12.50 <small>/ 250 g</small></span></p>
         </article>
       </li>
-      <li data-process="washed" data-style="filter">
+      <li data-process="washed">
         <article class="lot">
-          <p class="lot__tag"><span>Kenya</span><span class="num">1,800 m</span></p>
+          <p class="lot__origin"><span>Kenya</span><span class="num">1,800 m</span></p>
           <h3>Nyeri AA</h3>
-          <p class="lot__meta">Washed &middot; SL28 &middot; Roasted Fri 18 Dec</p>
-          <ul class="notes"><li>Blackcurrant</li><li>Pink grapefruit</li><li>Brown sugar</li></ul>
-          <dl class="meters">
-            <div><dt>Acidity</dt><dd class="bar"><span class="meter" style="--v:5"><i></i></span></dd><dd class="num">5/5</dd></div>
-            <div><dt>Sweetness</dt><dd class="bar"><span class="meter" style="--v:3"><i></i></span></dd><dd class="num">3/5</dd></div>
-            <div><dt>Body</dt><dd class="bar"><span class="meter" style="--v:3"><i></i></span></dd><dd class="num">3/5</dd></div>
-          </dl>
+          <p class="lot__meta">Washed SL28<br>Roasted Fri 18 Dec</p>
+          <svg class="radar" viewBox="0 0 200 156" role="img" aria-label="Sweetness, Acidity, Body, Floral, Clarity" aria-describedby="rd3"><g class="web"><polygon points="100,67.2 119.8,81.6 112.2,104.8 87.8,104.8 80.2,81.6"/><polygon points="100,51.6 134.6,76.8 121.4,117.4 78.6,117.4 65.4,76.8"/><polygon points="100,36 149.5,71.9 130.6,130.1 69.4,130.1 50.5,71.9"/><line x1="100" y1="88" x2="100" y2="36"/><line x1="100" y1="88" x2="149.5" y2="71.9"/><line x1="100" y1="88" x2="130.6" y2="130.1"/><line x1="100" y1="88" x2="69.4" y2="130.1"/><line x1="100" y1="88" x2="50.5" y2="71.9"/></g><polygon class="shape" points="100,56.8 149.5,71.9 118.3,113.2 87.8,104.8 60.4,75.1"/><g class="rl"><text x="100" y="28" text-anchor="middle">Sweetness</text><text x="156" y="76" text-anchor="start">Acidity</text><text x="131" y="146" text-anchor="middle">Body</text><text x="69" y="146" text-anchor="middle">Floral</text><text x="44" y="76" text-anchor="end">Clarity</text></g></svg><span hidden id="rd3">Tasting profile out of 5: sweetness 3, acidity 5, body 3, floral 2, clarity 4</span>
+          <p class="lot__notes">Blackcurrant, pink grapefruit, brown sugar</p>
           <p class="lot__foot"><span>Filter</span><span class="price">$14.50 <small>/ 250 g</small></span></p>
         </article>
       </li>
-      <li data-process="natural" data-style="espresso">
+      <li data-process="natural">
         <article class="lot">
-          <p class="lot__tag"><span>Guatemala</span><span class="num">1,700 m</span></p>
+          <p class="lot__origin"><span>Guatemala</span><span class="num">1,700 m</span></p>
           <h3>Huehuetenango</h3>
-          <p class="lot__meta">Natural &middot; Bourbon &middot; Roasted Fri 18 Dec</p>
-          <ul class="notes"><li>Hazelnut</li><li>Milk chocolate</li><li>Dried fig</li></ul>
-          <dl class="meters">
-            <div><dt>Acidity</dt><dd class="bar"><span class="meter" style="--v:2"><i></i></span></dd><dd class="num">2/5</dd></div>
-            <div><dt>Sweetness</dt><dd class="bar"><span class="meter" style="--v:4"><i></i></span></dd><dd class="num">4/5</dd></div>
-            <div><dt>Body</dt><dd class="bar"><span class="meter" style="--v:5"><i></i></span></dd><dd class="num">5/5</dd></div>
-          </dl>
+          <p class="lot__meta">Natural Bourbon<br>Roasted Fri 18 Dec</p>
+          <svg class="radar" viewBox="0 0 200 156" role="img" aria-label="Sweetness, Acidity, Body, Floral, Clarity" aria-describedby="rd4"><g class="web"><polygon points="100,67.2 119.8,81.6 112.2,104.8 87.8,104.8 80.2,81.6"/><polygon points="100,51.6 134.6,76.8 121.4,117.4 78.6,117.4 65.4,76.8"/><polygon points="100,36 149.5,71.9 130.6,130.1 69.4,130.1 50.5,71.9"/><line x1="100" y1="88" x2="100" y2="36"/><line x1="100" y1="88" x2="149.5" y2="71.9"/><line x1="100" y1="88" x2="130.6" y2="130.1"/><line x1="100" y1="88" x2="69.4" y2="130.1"/><line x1="100" y1="88" x2="50.5" y2="71.9"/></g><polygon class="shape" points="100,46.4 119.8,81.6 130.6,130.1 93.9,96.4 80.2,81.6"/><g class="rl"><text x="100" y="28" text-anchor="middle">Sweetness</text><text x="156" y="76" text-anchor="start">Acidity</text><text x="131" y="146" text-anchor="middle">Body</text><text x="69" y="146" text-anchor="middle">Floral</text><text x="44" y="76" text-anchor="end">Clarity</text></g></svg><span hidden id="rd4">Tasting profile out of 5: sweetness 4, acidity 2, body 5, floral 1, clarity 2</span>
+          <p class="lot__notes">Hazelnut, milk chocolate, dried fig</p>
           <p class="lot__foot"><span>Espresso</span><span class="price">$11.00 <small>/ 250 g</small></span></p>
         </article>
       </li>
     </ul>
-    <p class="empty" id="lot-empty" hidden>No lot matches both choices right now. Try switching one filter back to All.</p>
   </div>
 </section>
 
@@ -147,16 +123,15 @@
   <div class="hold craft__grid">
     <figure>
       <img src="images/roaster-drum.webp" width="1152" height="864" loading="lazy" alt="The open cooling tray of a cast-iron drum roaster, freshly roasted beans being stirred by slow steel arms">
-      <figcaption>Cooling tray, Tuesday roast</figcaption>
+      <figcaption>The cooling tray during the Tuesday roast</figcaption>
     </figure>
     <div class="craft__text">
-      <p class="eyebrow">The roaster drum</p>
       <h2>Twelve minutes on cast iron, <em>cooled in ninety seconds.</em></h2>
       <p>Heat moves slowly through cast iron, so we can steer a lot gently through first crack and stop where the farm tastes best. Then the tray pulls the heat out before the sweetness bakes away.</p>
       <dl class="stats">
-        <div><dt>Loring &amp; Probat drum</dt><dd class="num">15 kg</dd></div>
-        <div><dt>post-roast rest before bagging</dt><dd class="num">24 h</dd></div>
-        <div><dt>farm-gate traceable</dt><dd class="num">100%</dd></div>
+        <div><dt>Loring and Probat drum</dt><dd class="num">15 kg</dd></div>
+        <div><dt>Rest before bagging</dt><dd class="num">24 h</dd></div>
+        <div><dt>Traceable to the farm</dt><dd class="num">100%</dd></div>
       </dl>
     </div>
   </div>
@@ -165,19 +140,18 @@
 <section id="brew" class="studio">
   <div class="hold">
     <div class="studio__head">
-      <p class="eyebrow">Brew studio</p>
-      <h2>Set the dial, get the recipe</h2>
-      <p>Pick a method and a number of cups. The dose, water, grind and pour schedule follow.</p>
+      <h2>Dial in a recipe</h2>
+      <p>Pick a method and a number of cups. Dose, water, grind and a timed pour schedule follow.</p>
     </div>
     <div class="studio__grid">
       <div class="controls" data-js hidden>
         <div>
           <span class="ctl-label" id="b-method">Method</span>
           <div class="seg" role="group" aria-labelledby="b-method" id="method-seg">
-            <button type="button" class="pill" data-v="pour" aria-pressed="true">Pour-Over</button>
-            <button type="button" class="pill" data-v="espresso" aria-pressed="false">Espresso</button>
-            <button type="button" class="pill" data-v="aero" aria-pressed="false">AeroPress</button>
-            <button type="button" class="pill" data-v="batch" aria-pressed="false">Batch</button>
+            <button type="button" data-v="pourover" aria-pressed="true">Pour-over</button>
+            <button type="button" data-v="espresso" aria-pressed="false">Espresso</button>
+            <button type="button" data-v="aeropress" aria-pressed="false">AeroPress</button>
+            <button type="button" data-v="batch" aria-pressed="false">Batch</button>
           </div>
         </div>
         <div>
@@ -187,36 +161,100 @@
             <p class="cups" aria-live="polite"><b class="num" id="cups-n">2</b><span id="cups-u">cups</span></p>
             <button type="button" class="step" id="cups-up" aria-label="More cups">+</button>
           </div>
-          <p class="range-note">From 1 to 8 cups.</p>
         </div>
         <div>
           <span class="ctl-label" id="b-roast">Roast level</span>
           <div class="seg" role="group" aria-labelledby="b-roast" id="roast-seg">
-            <button type="button" class="pill" data-v="light" aria-pressed="true">Light Filter</button>
-            <button type="button" class="pill" data-v="medium" aria-pressed="false">Medium Omni</button>
+            <button type="button" data-v="light" aria-pressed="true">Light</button>
+            <button type="button" data-v="medium" aria-pressed="false">Medium</button>
           </div>
         </div>
       </div>
-      <noscript><p class="range-note">The recipe shown is pour-over, light filter roast, for 2 cups. Switch JavaScript on to change it.</p></noscript>
-      <div class="recipe" aria-live="polite">
-        <h3>Your recipe <span id="r-cap">Pour-over &middot; light filter &middot; 2 cups</span></h3>
-        <dl class="read">
-          <div><dt>Dose</dt><dd class="num" id="r-dose">30 <small>g</small></dd></div>
-          <div><dt>Water</dt><dd class="num" id="r-water">500 <small>ml</small></dd></div>
-          <div><dt>Ratio</dt><dd class="num" id="r-ratio">1 : 16.7</dd></div>
-          <div><dt>Grind</dt><dd class="num" id="r-grind">22 <small>clicks</small></dd></div>
-          <div><dt>Water temp</dt><dd class="num" id="r-temp">94 <small>&deg;C</small></dd></div>
-          <div><dt>Total time</dt><dd class="num" id="r-time">3:00</dd></div>
-        </dl>
-        <ol class="timeline" id="tl" aria-hidden="true">
-          <li class="c1" style="--f:0.1667"></li><li class="c2" style="--f:0.25"></li><li class="c3" style="--f:0.25"></li><li class="c4" style="--f:0.3333"></li>
-        </ol>
-        <ol class="marks" id="tl-marks">
-          <li class="c1"><b>Bloom</b><span class="num">60 g by 0:30</span></li>
-          <li class="c2"><b>First pour</b><span class="num">300 g by 1:15</span></li>
-          <li class="c3"><b>Second pour</b><span class="num">500 g by 2:00</span></li>
-          <li class="c4"><b>Drawdown</b><span class="num">500 g by 3:00</span></li>
-        </ol>
+      <noscript><p class="range-note">The recipe shown is pour-over, light roast, for 2 cups. Switch JavaScript on to change it.</p></noscript>
+      <div class="recipe">
+        <div class="recipe__top">
+          <h3>Your recipe</h3>
+          <p class="cap" id="r-cap" aria-live="polite">Pour-over, light roast, 2 cups</p>
+        </div>
+        <div class="rig">
+          <div class="vessel-wrap">
+            <svg class="vessel" id="vessel" viewBox="0 0 240 280" role="img" aria-label="Pour-over dripper over a glass server" style="--lv:0.393">
+              <defs>
+                <linearGradient id="amb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8995a"/><stop offset="1" stop-color="#7a4322"/></linearGradient>
+                <clipPath id="c-pour"><path d="M92 150V168Q62 184 62 214V236Q62 256 82 256H158Q178 256 178 236V214Q178 184 148 168V150Z"/></clipPath>
+                <clipPath id="c-esp"><path d="M84 200V232Q84 256 108 256H132Q156 256 156 232V200Z"/></clipPath>
+                <clipPath id="c-aero"><path d="M72 184V236Q72 256 92 256H148Q168 256 168 236V184Z"/></clipPath>
+                <clipPath id="c-batch"><path d="M76 150V242Q76 258 92 258H148Q164 258 164 242V150Z"/></clipPath>
+              </defs>
+              <g class="vm" data-m="pourover">
+                <g clip-path="url(#c-pour)"><rect class="liq" x="60" y="172" width="120" height="84"/></g>
+                <path class="glass" d="M92 150V168Q62 184 62 214V236Q62 256 82 256H158Q178 256 178 236V214Q178 184 148 168V150"/>
+                <path class="glass" d="M86 150H154M106 138V150M134 138V150"/>
+                <ellipse class="bed" cx="120" cy="124" rx="19" ry="6"/>
+                <path class="glass" d="M70 70L106 138H134L170 70"/>
+                <path class="glass heavy" d="M64 70H176"/>
+                <path class="rib" d="M90 76L112 132M110 76L117 132M130 76L123 132M150 76L128 132"/>
+                <line class="drip" x1="120" y1="150" x2="120" y2="240"/>
+              </g>
+              <g class="vm" data-m="espresso" hidden>
+                <g clip-path="url(#c-esp)"><rect class="liq" x="84" y="200" width="72" height="56"/></g>
+                <path class="glass" d="M84 200V232Q84 256 108 256H132Q156 256 156 232V200M156 210H166Q178 210 178 224Q178 238 166 238H154M66 262H174"/>
+                <rect class="glass" x="88" y="52" width="64" height="30" rx="3"/>
+                <path class="glass" d="M96 82H144L138 110H102ZM116 110V124H124V110"/>
+                <path class="glass heavy" d="M144 96H200"/>
+                <rect class="bed" x="102" y="98" width="36" height="10" rx="2"/>
+                <line class="drip" x1="120" y1="124" x2="120" y2="240"/>
+              </g>
+              <g class="vm" data-m="aeropress" hidden>
+                <g clip-path="url(#c-aero)"><rect class="liq" x="72" y="184" width="96" height="72"/></g>
+                <path class="glass" d="M72 184V236Q72 256 92 256H148Q168 256 168 236V184"/>
+                <rect class="liq2" x="94" y="62" width="52" height="122"/>
+                <rect class="glass" x="94" y="62" width="52" height="122" rx="2"/>
+                <path class="glass heavy" d="M64 184H176"/>
+                <path class="glass" d="M100 184V192H140V184"/>
+                <g class="plunger"><path class="glass" d="M120 62V26M104 26H136"/><rect class="plug" x="97" y="62" width="46" height="8" rx="1"/></g>
+                <line class="drip" x1="120" y1="192" x2="120" y2="240"/>
+              </g>
+              <g class="vm" data-m="batch" hidden>
+                <g clip-path="url(#c-batch)"><rect class="liq" x="76" y="150" width="88" height="108"/></g>
+                <path class="glass" d="M76 150V242Q76 258 92 258H148Q164 258 164 242V150M70 150H170M108 122V136M132 122V136"/>
+                <ellipse class="bed" cx="120" cy="114" rx="24" ry="6"/>
+                <path class="glass" d="M62 74L90 122H150L178 74"/>
+                <path class="glass heavy" d="M56 74H184"/>
+                <path class="rib" d="M94 80L106 118M112 80L114 118M128 80L126 118M146 80L134 118"/>
+                <path class="glass" d="M120 38V54M92 54H148"/>
+                <path class="rib" d="M100 58V68M120 58V68M140 58V68"/>
+                <line class="drip" x1="120" y1="136" x2="120" y2="240"/>
+              </g>
+            </svg>
+            <p class="vcap" id="vcap">Ready</p>
+          </div>
+          <dl class="read">
+            <div><dt>Dose</dt><dd class="num" id="r-dose">30 <small>g</small></dd></div>
+            <div><dt>Water</dt><dd class="num" id="r-water">500 <small>ml</small></dd></div>
+            <div><dt>Ratio</dt><dd class="num" id="r-ratio">1 : 16.7</dd></div>
+            <div><dt>Grind</dt><dd class="num" id="r-grind">22 <small>clicks</small></dd></div>
+            <div><dt>Water temperature</dt><dd class="num" id="r-temp">94 <small>&deg;C</small></dd></div>
+            <div><dt>Total time</dt><dd class="num" id="r-time">3:00</dd></div>
+          </dl>
+        </div>
+        <div class="sched">
+          <h4>Pour schedule <span>running total of water</span></h4>
+          <ol class="bar" id="bar" aria-hidden="true">
+            <li style="--f:0.25"><i></i></li><li style="--f:0.25"><i></i></li><li style="--f:0.1667"><i></i></li><li style="--f:0.3333"><i></i></li>
+          </ol>
+          <ol class="stages" id="stages">
+            <li><span class="mono t">0:00</span><b>Bloom</b><span class="mono">60 ml</span></li>
+            <li><span class="mono t">0:45</span><b>Pour 1</b><span class="mono">300 ml</span></li>
+            <li><span class="mono t">1:30</span><b>Pour 2</b><span class="mono">500 ml</span></li>
+            <li><span class="mono t">2:00</span><b>Drawdown</b><span class="mono">500 ml</span></li>
+          </ol>
+        </div>
+        <div class="timer" data-js hidden>
+          <button type="button" class="btn btn--dark" id="t-go">Start 3:00 timer</button>
+          <button type="button" class="quiet" id="t-reset">Reset</button>
+          <p class="clock" id="clock" role="timer">0:00 / 3:00</p>
+        </div>
       </div>
     </div>
   </div>
@@ -225,7 +263,6 @@
 <section id="estimate">
   <div class="hold split">
     <div class="panel">
-      <p class="eyebrow">Wholesale estimator</p>
       <h2>Coffee for a counter that opens at seven</h2>
       <p>Tell us what a week looks like. We show your tier, your price per kilo and when we would roast.</p>
       <div data-js hidden>
@@ -234,9 +271,9 @@
         <p class="scale"><span>5 kg</span><span>80 kg</span></p>
         <span class="ctl-label" id="w-fmt">Bag format</span>
         <div class="seg" role="group" aria-labelledby="w-fmt" id="fmt-seg">
-          <button type="button" class="pill" data-v="0" aria-pressed="true">1 kg Whole Bean</button>
-          <button type="button" class="pill" data-v="2.6" aria-pressed="false">250 g Retail</button>
-          <button type="button" class="pill" data-v="1.3" aria-pressed="false">Mixed</button>
+          <button type="button" data-v="0" aria-pressed="true">1 kg whole bean</button>
+          <button type="button" data-v="2.6" aria-pressed="false">250 g retail</button>
+          <button type="button" data-v="1.3" aria-pressed="false">Mixed</button>
         </div>
       </div>
       <dl class="est" aria-live="polite">
@@ -250,7 +287,6 @@
     <div class="tasting" id="visit">
       <img src="images/tasting-bar.webp" width="1280" height="720" loading="lazy" alt="Sunlight across the timber tasting bar, with cupping bowls, small cups and a pour-over set ready for guests">
       <div class="tasting__body">
-        <p class="eyebrow">Tasting bar</p>
         <h3>Drink it where it is roasted</h3>
         <p>28 Millwright Lane, Fitzroy VIC 3065. Order at the bar and watch the drum.</p>
         <dl class="hours">
@@ -259,7 +295,7 @@
           <div><dt>Saturday</dt><dd class="num">9:00 to 17:00</dd></div>
           <div><dt>Sunday</dt><dd class="num">10:00 to 15:00</dd></div>
         </dl>
-        <a class="btn btn--glass" href="wholesale/">Wholesale enquiry</a>
+        <a class="link" href="wholesale/">Wholesale enquiry</a>
       </div>
     </div>
   </div>
@@ -288,7 +324,7 @@
       <ul>
         <li><a href="./">Home</a></li>
         <li><a href="wholesale/">Wholesale</a></li>
-        <li><a href="#brew">Brew Studio</a></li>
+        <li><a href="#brew">Brew studio</a></li>
       </ul>
     </div>
     <p class="fine">&copy; 2026 Marlow Coffee Roasters. A fictional roastery. Fonts Fraunces and Atkinson Hyperlegible, SIL Open Font License.</p>

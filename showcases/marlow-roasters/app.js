@@ -1,4 +1,4 @@
-// Marlow: lot filter, brew studio and wholesale estimator.
+// Marlow: lot filter, brew studio with live timer, and wholesale estimator.
 // Every section is complete HTML without this file; the script only makes the controls live.
 (function () {
   "use strict";
@@ -9,91 +9,187 @@
   var money = function (n) { return "$" + n.toLocaleString("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   var clock = function (s) { return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); };
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var query = new URLSearchParams(location.search);
 
-  // A short fade on a number that just changed, unless the visitor asked for less motion.
-  var pulse = function (el) {
-    if (!calm && el && el.animate) el.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 280, easing: "ease-out" });
+  // Keep one query value in the address bar: default values leave the address clean.
+  var sync = function (key, value, fallback) {
+    try {
+      var u = new URL(location.href);
+      if (value === fallback) u.searchParams.delete(key); else u.searchParams.set(key, value);
+      history.replaceState(null, "", u.pathname + u.search + u.hash);
+    } catch (e) { /* the page works without an address update */ }
   };
-  var put = function (el, html) {
-    if (el.innerHTML !== html) { el.innerHTML = html; pulse(el); }
-  };
-  // One group of pill buttons where exactly one is pressed. Calls back with its data-v.
+  var put = function (el, html) { if (el.innerHTML !== html) el.innerHTML = html; };
+  // One group of buttons where exactly one is pressed. Returns set(value), false when the value is unknown.
   var group = function (root, fn) {
     var btns = all("button", root);
+    var set = function (v) {
+      var hit = btns.some(function (b) { return b.getAttribute("data-v") === v; });
+      if (hit) btns.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === v ? "true" : "false"); });
+      return hit;
+    };
     btns.forEach(function (b) {
-      b.addEventListener("click", function () {
-        btns.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-        fn(b.getAttribute("data-v"));
-      });
+      b.addEventListener("click", function () { var v = b.getAttribute("data-v"); set(v); fn(v); });
     });
+    return set;
   };
 
   // Reveal the controls; before this the page shows its default state as plain text.
   all("[data-js]").forEach(function (el) { el.hidden = false; });
 
-  // 1. Lot explorer. Both filters must match; every lot is already in the HTML.
+  // 1. Lot explorer: filter by process, kept in ?lot=
   var list = $("lot-list");
   if (list) {
-    var want = { process: "all", style: "all" };
     var lots = all("li", list);
-    var show = function () {
+    var showLots = function (v) {
       var n = 0;
       lots.forEach(function (li) {
-        var ok = ["process", "style"].every(function (k) {
-          return want[k] === "all" || (" " + li.getAttribute("data-" + k) + " ").indexOf(" " + want[k] + " ") > -1;
-        });
+        var ok = v === "all" || li.getAttribute("data-process") === v;
         li.hidden = !ok;
         if (ok) n++;
       });
-      $("lot-empty").hidden = n > 0;
-      $("lot-status").textContent = n === lots.length ? "Showing all " + n + " lots." : "Showing " + n + " of " + lots.length + " lots.";
+      $("lot-status").textContent = n === lots.length ? "Showing all " + n + " lots." : "Showing " + n + (n === 1 ? " lot" : " lots") + " of " + lots.length + ".";
     };
-    all("[data-group]").forEach(function (g) {
-      group(g, function (v) { want[g.getAttribute("data-group")] = v; show(); });
-    });
+    var setLot = group($("proc"), function (v) { showLots(v); sync("lot", v, "all"); });
+    var wantLot = query.get("lot");
+    if (wantLot && setLot(wantLot)) showLots(wantLot);
   }
 
-  // 2. Brew studio. Per-cup dose and water, then a pour schedule as cumulative time and water shares.
-  var tl = $("tl");
-  if (tl) {
+  // 2. Brew studio. Stages are [name, start as a share of the total time, water poured by the end of the stage as a share of the total water].
+  var vessel = $("vessel");
+  if (vessel) {
     var methods = {
-      pour: { name: "Pour-over", dose: 15, water: 250, temp: 94, clicks: 22, base: 165, per: 15, max: 270,
-        steps: ["Bloom", "First pour", "Second pour", "Drawdown"], tc: [1 / 6, 5 / 12, 2 / 3, 1], wc: [0.12, 0.6, 1, 1] },
-      espresso: { name: "Espresso", dose: 18, water: 36, temp: 93, clicks: 9, base: 28, per: 0, max: 28,
-        steps: ["Pre-infuse", "Ramp", "Extract", "Taper"], tc: [0.2, 0.4, 0.85, 1], wc: [0.1, 0.5, 1, 1] },
-      aero: { name: "AeroPress", dose: 15, water: 225, temp: 90, clicks: 14, base: 120, per: 10, max: 180,
-        steps: ["Bloom", "Steep", "Stir", "Press"], tc: [0.2, 0.6, 0.7, 1], wc: [0.2, 1, 1, 1] },
-      batch: { name: "Batch", dose: 15.6, water: 250, temp: 96, clicks: 28, base: 300, per: 20, max: 480,
-        steps: ["Bloom", "Main spray", "Pulse", "Drawdown"], tc: [0.1, 0.5, 0.7, 1], wc: [0.1, 0.7, 1, 1] }
+      pourover: { name: "Pour-over", label: "Pour-over dripper over a glass server", dose: 15, water: 250, temp: 94, clicks: 22, base: 165, per: 15, max: 270, lo: 0.3, hi: 0.95, floor: 256, h: 84,
+        st: [["Bloom", 0, 0.12], ["Pour 1", 0.25, 0.6], ["Pour 2", 0.5, 1], ["Drawdown", 0.667, 1]] },
+      espresso: { name: "Espresso", label: "Espresso group head over a small cup", dose: 18, water: 36, temp: 93, clicks: 9, base: 28, per: 0, max: 28, lo: 0.45, hi: 0.95, floor: 256, h: 56,
+        st: [["Pre-infuse", 0, 0.1], ["Ramp", 0.2, 0.5], ["Extract", 0.4, 1], ["Taper", 0.85, 1]] },
+      aeropress: { name: "AeroPress", label: "AeroPress chamber and plunger over a cup", dose: 15, water: 225, temp: 90, clicks: 14, base: 120, per: 10, max: 180, lo: 0.3, hi: 0.95, floor: 256, h: 72,
+        st: [["Bloom", 0, 0.2], ["Fill", 0.15, 1], ["Steep", 0.3, 1], ["Press", 0.75, 1]] },
+      batch: { name: "Batch", label: "Batch brewer basket over a glass carafe", dose: 15.6, water: 250, temp: 96, clicks: 28, base: 300, per: 20, max: 480, lo: 0.3, hi: 0.9, floor: 258, h: 108,
+        st: [["Bloom", 0, 0.1], ["Brew", 0.1, 0.7], ["Pulse", 0.6, 1], ["Drawdown", 0.8, 1]] }
     };
-    var roasts = { light: { name: "light filter", dt: 0, dc: 0 }, medium: { name: "medium omni", dt: -2, dc: 2 } };
-    var s = { m: "pour", r: "light", n: 2 };
-    var segs = all("li", tl), marks = all("li", $("tl-marks"));
-    var up = $("cups-up"), dn = $("cups-dn");
+    var roasts = { light: { name: "light roast", dt: 0, dc: 0 }, medium: { name: "medium roast", dt: -2, dc: 2 } };
+    var s = { m: "pourover", r: "light", n: 2 };
+    var T = { t: 0, run: false, started: false, done: false, last: 0, timer: 0, shown: -1 };
+    var total = 180, fill = 0.4, water = 500;
+    var bars = all("li", $("bar")), stages = all("li", $("stages"));
+    var up = $("cups-up"), dn = $("cups-dn"), go = $("t-go"), clk = $("clock"), vcap = $("vcap");
+    var groups = all(".vm", vessel);
+    var plunger = vessel.querySelector(".plunger");
+    var label = function () { return "Start " + clock(total) + " timer"; };
+
+    // The state of the vessel at time t (seconds): water poured so far, how far the final stage has run, which stage is on.
+    var at = function (t) {
+      var st = methods[s.m].st, f = clamp(t / total, 0, 1), i = 0;
+      st.forEach(function (x, k) { if (f >= x[1]) i = k; });
+      var a = st[i][1], b = i < 3 ? st[i + 1][1] : 1;
+      var prev = i ? st[i - 1][2] : 0;
+      var k = b > a ? clamp((f - a) / (b - a), 0, 1) : 1;
+      var last = st[3][1];
+      return { f: f, i: i, k: k, poured: prev + (st[i][2] - prev) * k, d: clamp((f - last) / (1 - last), 0, 1) };
+    };
+
+    var paint = function () {
+      var m = methods[s.m];
+      var preview = !T.started && !T.done;
+      var v = at(preview ? total : T.t);
+      var live = at(T.t);
+      var lv, lv2 = 0, pl = 0;
+      if (s.m === "aeropress") { lv = fill * v.d; lv2 = 0.9 * v.poured * (1 - v.d); pl = v.d * 114; }
+      else lv = fill * (0.85 * v.poured + 0.15 * v.d);
+      var swell = preview ? 1 : 1 + 0.3 * (live.i === 0 ? live.k : 1) * (1 - live.d);
+      vessel.style.setProperty("--lv", lv.toFixed(3));
+      vessel.style.setProperty("--lv2", lv2.toFixed(3));
+      vessel.style.setProperty("--pl", pl.toFixed(1));
+      vessel.style.setProperty("--bed", swell.toFixed(3));
+      var drip = vessel.querySelector('.vm[data-m="' + s.m + '"] .drip');
+      if (drip) drip.setAttribute("y2", (m.floor - lv * m.h).toFixed(1));
+      var flowing = T.run && lv > 0.004 && (s.m !== "aeropress" || live.d > 0);
+      vessel.classList.toggle("is-on", flowing);
+      var secs = Math.floor(T.t);
+      if (secs !== T.shown) { T.shown = secs; clk.textContent = clock(secs) + " / " + clock(total); }
+      bars.forEach(function (li, i) {
+        var st = m.st, a = st[i][1], b = i < 3 ? st[i + 1][1] : 1;
+        li.style.setProperty("--p", clamp((live.f - a) / (b - a), 0, 1).toFixed(3));
+        var on = T.started && !T.done && live.i === i;
+        li.classList.toggle("on", on);
+        stages[i].classList.toggle("on", on);
+      });
+      vcap.textContent = T.done ? "Done" : T.started ? m.st[live.i][0] : "Ready";
+    };
+
+    var stop = function () {
+      T.run = false;
+      if (calm) clearTimeout(T.timer); else cancelAnimationFrame(T.timer);
+    };
+    var tick = function (now) {
+      T.t = Math.min(total, T.t + (now - T.last) / 1000);
+      T.last = now;
+      if (T.t >= total) { stop(); T.done = true; go.textContent = label(); paint(); return; }
+      paint();
+      next();
+    };
+    // Reduced motion: update four times a second and let the numbers do the work.
+    var next = function () {
+      if (calm) T.timer = setTimeout(function () { tick(performance.now()); }, 250);
+      else T.timer = requestAnimationFrame(tick);
+    };
+    var begin = function () {
+      if (T.done || T.t >= total) { T.t = 0; T.done = false; }
+      T.started = true; T.run = true; T.last = performance.now();
+      go.textContent = "Pause";
+      paint(); next();
+    };
+    var pause = function () { stop(); go.textContent = "Resume"; paint(); };
+    var reset = function () {
+      stop();
+      T.t = 0; T.started = false; T.done = false; T.shown = -1;
+      go.textContent = label();
+      paint();
+    };
+    go.addEventListener("click", function () { if (T.run) pause(); else begin(); });
+    $("t-reset").addEventListener("click", reset);
+    // Never run a timer nobody can see.
+    document.addEventListener("visibilitychange", function () { if (document.hidden && T.run) pause(); });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting && T.run) pause();
+      }).observe(vessel.closest(".recipe"));
+    }
+
     var brew = function () {
       var m = methods[s.m], r = roasts[s.r], n = s.n;
-      var dose = round1(m.dose * n), water = Math.round(m.water * n);
-      var total = Math.min(m.max, m.base + m.per * (n - 1));
+      var dose = round1(m.dose * n);
+      water = Math.round(m.water * n);
+      total = Math.min(m.max, m.base + m.per * (n - 1));
+      fill = m.lo + (m.hi - m.lo) * (n - 1) / 7;
       $("cups-n").textContent = n;
       $("cups-u").textContent = n === 1 ? "cup" : "cups";
       up.disabled = n >= 8;
       dn.disabled = n <= 1;
-      $("r-cap").textContent = m.name + " · " + r.name + " · " + n + (n === 1 ? " cup" : " cups");
+      $("r-cap").textContent = m.name + ", " + r.name + ", " + n + (n === 1 ? " cup" : " cups");
       put($("r-dose"), dose + " <small>g</small>");
       put($("r-water"), water + " <small>ml</small>");
       put($("r-ratio"), "1 : " + round1(m.water / m.dose).toFixed(1));
       put($("r-grind"), (m.clicks + r.dc) + " <small>clicks</small>");
       put($("r-temp"), (m.temp + r.dt) + " <small>°C</small>");
       put($("r-time"), clock(total));
-      m.steps.forEach(function (name, i) {
-        segs[i].style.setProperty("--f", (m.tc[i] - (i ? m.tc[i - 1] : 0)).toFixed(4));
-        marks[i].innerHTML = "<b>" + name + "</b><span class=\"num\">" + Math.round(water * m.wc[i]) + " g by " + clock(Math.round(total * m.tc[i])) + "</span>";
+      m.st.forEach(function (x, i) {
+        var end = i < 3 ? m.st[i + 1][1] : 1;
+        bars[i].style.setProperty("--f", (end - x[1]).toFixed(4));
+        stages[i].innerHTML = "<span class=\"mono t\">" + clock(Math.round(total * x[1])) + "</span><b>" + x[0] + "</b><span class=\"mono\">" + Math.round(water * x[2]) + " ml</span>";
       });
+      groups.forEach(function (g) { g.hidden = g.getAttribute("data-m") !== s.m; });
+      vessel.setAttribute("aria-label", m.label);
+      reset();
     };
-    group($("method-seg"), function (v) { s.m = v; brew(); });
+
+    var setMethod = group($("method-seg"), function (v) { s.m = v; brew(); sync("method", v, "pourover"); });
     group($("roast-seg"), function (v) { s.r = v; brew(); });
     up.addEventListener("click", function () { s.n = clamp(s.n + 1, 1, 8); brew(); });
     dn.addEventListener("click", function () { s.n = clamp(s.n - 1, 1, 8); brew(); });
+    var wantMethod = query.get("method");
+    if (wantMethod && methods[wantMethod] && setMethod(wantMethod)) s.m = wantMethod;
     brew();
   }
 
