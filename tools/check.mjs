@@ -136,9 +136,9 @@ const printFixes = (fixes, report) => {
   for (const [key, n] of seen) if (n > MAX_SHOWN) console.log(`      ${key}: and ${n - MAX_SHOWN} more`);
 };
 
-const print = (report, { folder, mode, pages }) => {
+const print = (report, { folder, mode, pages, tier }) => {
   const many = pages.length > 1;
-  console.log(`\nChecking ${folder} as ${mode === "design" ? "a design" : "a website"}${many ? `, ${pages.length} pages: ${pages.map((p) => p.site).join(", ")}` : ""}`);
+  console.log(`\nChecking ${folder} as ${mode === "design" ? "a design" : "a website"}${tier && tier !== "brochure" ? `, ${tier} tier` : ""}${many ? `, ${pages.length} pages: ${pages.map((p) => p.site).join(", ")}` : ""}`);
   let group = null;
   let page;
   for (const i of ordered(report, pages)) {
@@ -460,6 +460,29 @@ const progressLine = (md, name) => {
   return !v || /^_?not yet_?$/i.test(v) ? null : v;
 };
 
+// ---------------------------------------------------------------------------
+// Tiers. A site is a brochure unless it says otherwise, and a brochure is held
+// to exactly what it always was. A showcase may ship a budgeted amount of its
+// own JavaScript and a longer scroll; an interactive site, a larger budget
+// still. Nothing else loosens: no third-party request, no page that is blank
+// without JavaScript, no motion that ignores prefers-reduced-motion.
+// ---------------------------------------------------------------------------
+
+export const TIERS = ["brochure", "showcase", "interactive"];
+const KB = 1024;
+// Weights in bytes, heights in px. The warn number is where a budget starts to
+// feel tight; the other is where the build stops.
+export const TIER_BUDGETS = {
+  showcase: { jsGzWarn: 45 * KB, jsGz: 60 * KB, jsRaw: 180 * KB, cssWarn: 48 * KB, css: 64 * KB, phoneWarn: 6500, phoneBlock: 8500 },
+  interactive: { jsGzWarn: 120 * KB, jsGz: 150 * KB, jsRaw: 450 * KB, cssWarn: 60 * KB, css: 80 * KB, phoneWarn: 6500, phoneBlock: 8500 },
+};
+
+/** The tier a name stands for, or null when it is not one of the three. */
+export const tierName = (v) => {
+  const t = String(v ?? "").trim().toLowerCase();
+  return TIERS.includes(t) ? t : null;
+};
+
 export const readProgress = (root = ROOT) => {
   const p = path.join(root, "PROGRESS.md");
   const md = exists(p) ? read(p) : "";
@@ -475,7 +498,20 @@ export const readProgress = (root = ROOT) => {
     host,
     hostSaid: Boolean(hostLine),
     live: lm ? lm[0].replace(/\/+$/, "") : null,
+    tier: progressLine(md, "Tier"),
   };
+};
+
+/** A `tier` field in <folder>/site.json, or null when there is no such file or field. */
+const readSiteTier = (folder) => {
+  const p = path.join(folder, "site.json");
+  if (!exists(p)) return null;
+  try {
+    const v = JSON.parse(read(p))?.tier;
+    return typeof v === "string" && v.trim() ? v : null;
+  } catch {
+    return null;
+  }
 };
 
 // ---------------------------------------------------------------------------
@@ -1029,6 +1065,89 @@ export const withoutHtmlComments = (html) => {
 /** What a person can read of a file: the same text, less the comments only an editor shows. */
 const withoutComments = (rel, text) => (/\.css$/i.test(rel) ? withoutCssComments(text) : /\.(html|svg)$/i.test(rel) ? withoutHtmlComments(text) : text);
 
+const kb = (n) => `${(n / KB).toFixed(n < 10 * KB ? 1 : 0)} KB`;
+
+/** Every infinite animation in a stylesheet that repeats faster than three times a second. */
+export const fastLoops = (css) => {
+  const seconds = (v) => {
+    const m = /(^|[\s,])(-?\d*\.?\d+)(ms|s)(?![\w-])/.exec(` ${v}`);
+    return m ? Number(m[2]) * (m[3] === "ms" ? 0.001 : 1) : null;
+  };
+  const out = [];
+  for (const block of css.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+    const decls = new Map();
+    for (const d of block[2].split(";")) {
+      const i = d.indexOf(":");
+      if (i !== -1) decls.set(d.slice(0, i).trim().toLowerCase(), d.slice(i + 1).trim());
+    }
+    const selector = block[1].trim().split(/\s*\n\s*/).pop().replace(/\s+/g, " ");
+    const loops = [];
+    if (decls.has("animation")) {
+      for (const one of decls.get("animation").split(/,(?![^(]*\))/)) loops.push({ infinite: /\binfinite\b/i.test(one), time: seconds(one) });
+    } else if (decls.has("animation-iteration-count") && decls.has("animation-duration")) {
+      const counts = decls.get("animation-iteration-count").split(",");
+      decls.get("animation-duration").split(",").forEach((d, n) => loops.push({ infinite: /infinite/i.test(counts[n % counts.length]), time: seconds(d.trim()) }));
+    }
+    for (const l of loops) if (l.infinite && l.time !== null && l.time < 0.34) out.push({ selector, time: l.time });
+  }
+  return out;
+};
+
+/**
+ * The checks a showcase and an interactive site add, across the whole site:
+ * the script and stylesheet budgets, motion that respects prefers-reduced-
+ * motion, and an interactive site's off-screen pause. Brochure runs none of it.
+ */
+const tierChecks = (ctx) => {
+  const { files, pages, tier } = ctx;
+  const budget = TIER_BUDGETS[tier];
+  const out = [];
+  const add = (group, id, name, status, detail = "", findings = []) => out.push({ group, id, name, status, detail, findings, page: null });
+
+  // Everything the site ships as script: its own .js and .mjs files, and every
+  // inline script that is not data.
+  const scripts = files.filter((f) => /\.m?js$/i.test(f.rel)).map((f) => ({ name: f.rel, text: read(f.path) }));
+  for (const p of pages) {
+    p.opens.filter((t) => t.name === "script" && !t.attrs.src && !/ld\+json|importmap|speculationrules/i.test(t.attrs.type || "") && (t.rawText || "").trim()).forEach((t, n) => scripts.push({ name: `${p.rel} inline script ${n + 1}`, text: t.rawText }));
+  }
+  const raw = scripts.reduce((n, x) => n + Buffer.byteLength(x.text), 0);
+  const gz = scripts.reduce((n, x) => n + zlib.gzipSync(x.text, { level: 9 }).length, 0);
+  {
+    const problems = [];
+    if (gz > budget.jsGz) problems.push(`the script is ${kb(gz)} gzipped and the ${tier} tier stops at ${kb(budget.jsGz)}; cut what the page does not need, or split the rarely used part out so it is not shipped at all`);
+    if (raw > budget.jsRaw) problems.push(`the script is ${kb(raw)} raw and the ${tier} tier stops at ${kb(budget.jsRaw)}; cut what the page does not need, or split the rarely used part out so it is not shipped at all`);
+    const status = problems.length ? BLOCK : gz > budget.jsGzWarn ? WARN : PASS;
+    const heaviest = [...scripts].sort((a, b) => Buffer.byteLength(b.text) - Buffer.byteLength(a.text)).slice(0, 3).map((x) => `${x.name}: ${kb(Buffer.byteLength(x.text))}`);
+    const detail = scripts.length ? `${kb(raw)} raw, ${kb(gz)} gzipped, in ${scripts.length} script${scripts.length === 1 ? "" : "s"}` : "no script at all";
+    add("Weight", "js-budget", "Script weight", status, status === WARN ? `${detail}; ${kb(budget.jsGz)} gzipped is the limit` : detail, problems.length ? [...problems, ...heaviest.map((h) => `heaviest: ${h}`)] : status === WARN ? [`getting close to the ${kb(budget.jsGz)} gzipped limit; trim before adding more, because the next feature is the one that blocks (heaviest: ${heaviest[0]})`] : []);
+  }
+
+  // The stylesheet, files and <style> blocks together.
+  const sheets = files.filter((f) => /\.css$/i.test(f.rel)).map((f) => ({ name: f.rel, text: read(f.path) }));
+  for (const p of pages) p.opens.filter((t) => t.name === "style" && (t.rawText || "").trim()).forEach((t, n) => sheets.push({ name: `${p.rel} style block ${n + 1}`, text: t.rawText }));
+  const css = sheets.reduce((n, x) => n + Buffer.byteLength(x.text), 0);
+  add("Weight", "css-budget", "Stylesheet weight", css > budget.css ? BLOCK : css > budget.cssWarn ? WARN : PASS, `${kb(css)} of CSS${css > budget.cssWarn ? `, and the ${tier} tier stops at ${kb(budget.css)}` : ""}`, css > budget.cssWarn ? [`${kb(css)} of CSS is over ${kb(css > budget.css ? budget.css : budget.cssWarn)}; remove rules nothing uses, or share one rule between the selectors that repeat it`] : []);
+
+  // Motion has to be something a visitor can turn off.
+  const text = sheets.map((x) => withoutCssComments(x.text)).join("\n");
+  const moves = /@keyframes|(?:^|[;{\s])animation(?:-name|-timeline)?\s*:/i.test(text);
+  const reduces = /@media[^{]*prefers-reduced-motion\s*:\s*reduce/i.test(text);
+  add("Layout", "reduced-motion", "Motion respects prefers-reduced-motion", moves && !reduces ? BLOCK : PASS, !moves ? "no CSS animation" : reduces ? "animation, and a prefers-reduced-motion: reduce block that calms it" : "animation, and nothing for a visitor who has asked for less motion", moves && !reduces ? ["the stylesheet animates and has no @media (prefers-reduced-motion: reduce) block; add one that turns the animation off or makes it a plain fade, because motion sickness is real for some of the people who visit"] : []);
+
+  const fast = fastLoops(text);
+  add("Layout", "flashing", "Nothing flashes more than three times a second", fast.length ? BLOCK : PASS, fast.length ? `${fast.length} loop${fast.length === 1 ? "" : "s"} too quick` : "no animation repeats forever faster than 0.34 seconds", fast.map((f) => `${f.selector} repeats forever every ${f.time}s, which is a flashing hazard; slow it to 0.34s or more, or stop after a few turns`));
+
+  if (tier === "interactive") {
+    const js = scripts.map((x) => x.text).join("\n");
+    const canvas = pages.some((p) => p.opens.some((t) => t.name === "canvas")) || /<canvas|createElement\(\s*["']canvas["']/i.test(js);
+    const loops = /requestAnimationFrame/.test(js);
+    const pauses = /IntersectionObserver|visibilitychange/.test(js);
+    const needs = canvas || loops;
+    add("Performance", "offscreen-pause", "Animation pauses when nobody can see it", needs && !pauses ? WARN : needs ? PASS : SKIP, !needs ? "no canvas or animation loop" : pauses ? "the script watches for the page going off screen or into the background" : "a canvas or animation loop that never stops", needs && !pauses ? ["the script draws with a canvas or requestAnimationFrame and never mentions IntersectionObserver or visibilitychange; stop the loop when it is off screen or the tab is hidden, because a loop nobody can see still drains a phone's battery"] : []);
+  }
+  return out;
+};
+
 /**
  * The checks that read one page. The home page is held to the whole one-page
  * contract; a sub-page is held to the second-page shape, which has a title
@@ -1036,7 +1155,7 @@ const withoutComments = (rel, text) => (/\.css$/i.test(rel) ? withoutCssComments
  * sub-page that lives at the root.
  */
 const pageChecks = (page, ctx) => {
-  const { folder, mode, designReadme, progress, today } = ctx;
+  const { folder, mode, designReadme, progress, today, tier } = ctx;
   const { html, tokens, opens, isHome, is404 } = page;
   const out = [];
   const add = (group, id, name, status, detail = "", findings = []) => out.push({ group, id, name, status, detail, findings, page: page.site });
@@ -1428,7 +1547,38 @@ const pageChecks = (page, ctx) => {
   {
     const scripts = byName("script").filter((t) => !t.attrs.src && !/ld\+json/i.test(t.attrs.type || ""));
     const lines = scripts.reduce((n, t) => n + (t.rawText || "").split(/\r?\n/).filter((l) => l.trim()).length, 0);
-    add("Requests", "js", "JavaScript", lines === 0 ? PASS : lines <= 20 ? PASS : WARN, lines === 0 ? "none, which is the point" : `${lines} lines${lines > 20 ? ", and the contract allows twenty for a nav toggle or a call bar" : ""}`);
+    // A showcase or interactive site ships its own script on purpose; what it
+    // may ship is counted across the whole site by js-budget.
+    if (tier !== "brochure") add("Requests", "js", "JavaScript", PASS, `${lines === 0 ? "none" : `${lines} lines`} inline; the weight of all the script is counted across the site`);
+    else add("Requests", "js", "JavaScript", lines === 0 ? PASS : lines <= 20 ? PASS : WARN, lines === 0 ? "none, which is the point" : `${lines} lines${lines > 20 ? ", and the contract allows twenty for a nav toggle or a call bar" : ""}`);
+  }
+
+  // -- Interactive tier: every control has a name -------------------------------
+  if (tier === "interactive") {
+    const labels = byName("label").map((l) => ({ l, text: textBetween(tokens, tokens.indexOf(l)), end: closeIndex(tokens, l) }));
+    const ids = new Set(opens.filter((t) => t.attrs.id).map((t) => t.attrs.id));
+    const controls = opens.filter((t) => {
+      if (["button", "select"].includes(t.name)) return true;
+      if (t.name === "input") return !/^hidden$/i.test(t.attrs.type || "");
+      return /^(tab|slider)$/i.test(t.attrs.role || "");
+    });
+    const problems = [];
+    for (const t of controls) {
+      if ((t.attrs["aria-label"] || "").trim()) continue;
+      if ((t.attrs["aria-labelledby"] || "").split(/\s+/).some((id) => ids.has(id))) continue;
+      const type = (t.attrs.type || "").toLowerCase();
+      if (t.name === "input" && /^(submit|button|reset)$/.test(type) && (t.attrs.value || "").trim()) continue;
+      if (t.name === "input" && type === "image" && (t.attrs.alt || "").trim()) continue;
+      if (t.name !== "input" && t.name !== "select") {
+        const inner = tokensInside(tokens, t);
+        if (textBetween(tokens, tokens.indexOf(t)) || inner.some((x) => x.type === "open" && x.name === "img" && (x.attrs.alt || "").trim())) continue;
+      }
+      if (t.attrs.id && labels.some((x) => x.l.attrs.for === t.attrs.id && x.text)) continue;
+      if (labels.some((x) => x.text && t.index > x.l.index && t.index < x.end)) continue;
+      const how = t.attrs.role ? `[role=${t.attrs.role}]` : t.name === "input" ? `input[type=${type || "text"}]` : t.name;
+      problems.push(`<${how}> at ${at(t)} has no name a screen reader can read; give it visible text, an aria-label, or a <label for="${t.attrs.id || "its-id"}"> beside it`);
+    }
+    add("Accessibility", "controls-named", "Every control has a name", problems.length ? BLOCK : PASS, problems.length ? `${problems.length} control${problems.length === 1 ? "" : "s"} with no name` : `${controls.length} control${controls.length === 1 ? "" : "s"}, each one named`, problems);
   }
 
   // -- Content, on this page ------------------------------------------------
@@ -1557,7 +1707,7 @@ const pageChecks = (page, ctx) => {
  * checks read against.
  */
 const siteChecks = (ctx) => {
-  const { folder, mode, files, designReadme, pages, progress } = ctx;
+  const { folder, mode, files, designReadme, pages, progress, tier } = ctx;
   const home = pages.find((p) => p.isHome);
   const { html, tokens, opens } = home;
   const out = [];
@@ -1847,6 +1997,8 @@ const siteChecks = (ctx) => {
     add("Layout", "motion", "Motion is declared", status, detail, where);
   }
 
+  if (tier !== "brochure") out.push(...tierChecks(ctx));
+
   // -- Weight --------------------------------------------------------------
   {
     const total = files.reduce((n, f) => n + f.size, 0);
@@ -1856,7 +2008,7 @@ const siteChecks = (ctx) => {
     for (const f of files) {
       const ext = path.extname(f.rel).toLowerCase();
       if (IMAGE_EXT.has(ext) && ext !== ".svg" && f.size > 600 * 1024) problems.push(`${f.rel} is ${Math.round(f.size / 1024)} KB; anything over 600 KB goes back through the image step`);
-      if (f.rel === "styles.css" && f.size > 25 * 1024) (mode === "design" ? problems : notes).push(`styles.css is ${Math.round(f.size / 1024)} KB and the contract says under 25 KB`);
+      if (f.rel === "styles.css" && f.size > 25 * 1024 && ctx.tier === "brochure") (mode === "design" ? problems : notes).push(`styles.css is ${Math.round(f.size / 1024)} KB and the contract says under 25 KB`);
       if (/\.html?$/i.test(f.rel) && f.size > 20 * 1024) (mode === "design" ? problems : notes).push(`${f.rel} is ${Math.round(f.size / 1024)} KB and the contract says under 20 KB a page`);
       if (FONT_EXT.has(ext) && f.size > 40 * 1024) notes.push(`${f.rel} is ${Math.round(f.size / 1024)} KB; a subset display face wants to be under 40 KB`);
     }
@@ -2495,13 +2647,17 @@ const usage = `Usage:
                                            in every photo slot <page>-390-photos.png
                                            and <page>-1440-photos.png, for looking at
                                            (needs the browser; the dir is created)
+  node tools/check.mjs --tier <name>       hold the site to a tier: brochure (the default),
+                                           showcase or interactive. Without the flag the
+                                           tier is read from site.json, then the Tier line
+                                           in PROGRESS.md, then it is brochure
   node tools/check.mjs --today YYYY-MM-DD  treat that as today when checking dated notices
                                            (default: this machine's own date; the
                                            CHECK_TODAY environment variable does the
                                            same, and the flag wins)
 `;
 
-const knownFlags = new Set(["--design", "--json", "--no-browser", "--fixes", "--shots", "--today", "--help", "-h"]);
+const knownFlags = new Set(["--design", "--json", "--no-browser", "--fixes", "--shots", "--today", "--tier", "--help", "-h"]);
 
 export const run = async (argv) => {
   const args = argv.slice(2);
@@ -2532,6 +2688,15 @@ export const run = async (argv) => {
     console.error("--today needs a date as YYYY-MM-DD: node tools/check.mjs --today 2026-12-14");
     return 2;
   }
+  const tri = args.indexOf("--tier");
+  if (tri !== -1 && (args[tri + 1] === undefined || args[tri + 1].startsWith("-"))) {
+    console.error("--tier needs a name: node tools/check.mjs --tier showcase (brochure, showcase or interactive)");
+    return 2;
+  }
+  if (tri !== -1 && !tierName(args[tri + 1])) {
+    console.error(`--tier is "${args[tri + 1]}", which is not a tier. Use brochure, showcase or interactive.`);
+    return 2;
+  }
   const todayArg = ti !== -1 ? args[ti + 1] : process.env.CHECK_TODAY;
   let today = localToday();
   if (todayArg !== undefined && todayArg !== "") {
@@ -2544,7 +2709,7 @@ export const run = async (argv) => {
   const di = args.indexOf("--design");
   const mode = di === -1 ? "site" : "design";
   const progress = readProgress();
-  let folder = di !== -1 ? args[di + 1] : args.find((a, n) => !a.startsWith("-") && args[n - 1] !== "--shots" && args[n - 1] !== "--today");
+  let folder = di !== -1 ? args[di + 1] : args.find((a, n) => !a.startsWith("-") && args[n - 1] !== "--shots" && args[n - 1] !== "--today" && args[n - 1] !== "--tier");
   const stop = (id, name, msg) => {
     if (json) console.log(JSON.stringify({ folder: folder ? path.relative(ROOT, path.resolve(folder)).split(path.sep).join("/") : null, mode, ready: false, blockers: 1, warnings: 0, pages: [], checks: [{ group: "Files", id, name, status: BLOCK, detail: msg, findings: [], page: null }] }, null, 2));
     else console.log(`\n${msg}\n\n1 BLOCKER\n  - ${name}: not found`);
@@ -2563,12 +2728,30 @@ export const run = async (argv) => {
   const index = path.join(folder, "index.html");
   if (!exists(index)) return stop("exists", "index.html", `There is no index.html in ${path.relative(ROOT, folder) || folder} yet, so there is nothing to check. Build the site first.`);
 
+  // --tier, then site.json, then PROGRESS.md, then brochure. A design folder is
+  // held to the brochure rules unless --tier says otherwise.
+  let tier = "brochure";
+  if (tri !== -1) tier = tierName(args[tri + 1]);
+  else if (mode === "site") {
+    const fromSite = readSiteTier(folder);
+    const said = fromSite ?? progress.tier;
+    if (said !== null) {
+      tier = tierName(said);
+      if (!tier) {
+        console.error(`The tier "${said}" in ${fromSite !== null ? "site.json" : "PROGRESS.md"} is not a tier. Use brochure, showcase or interactive.`);
+        return 2;
+      }
+    }
+  }
+
   const files = listFiles(folder);
   const pages = findPages(folder, files);
   const home = pages.find((p) => p.isHome);
   const ctx = {
     folder,
     mode,
+    tier,
+    budget: TIER_BUDGETS[tier] ?? null,
     progress,
     today,
     pages,
@@ -2609,6 +2792,7 @@ export const run = async (argv) => {
         {
           folder: path.relative(ROOT, folder).split(path.sep).join("/") || folder,
           mode,
+          tier,
           today,
           design: ctx.designReadme?.name ?? null,
           build: progress.build,

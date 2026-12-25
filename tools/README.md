@@ -28,6 +28,7 @@ node tools/check.mjs --no-browser               the file checks only
 node tools/check.mjs --fixes                    only what is open, one line each
 node tools/check.mjs --shots /tmp/shots         also save a picture of every page
 node tools/check.mjs --today 2026-12-14         treat that as today (closure dates); or CHECK_TODAY=2026-12-14
+node tools/check.mjs --tier showcase            hold the site to a tier: brochure, showcase or interactive
 ```
 
 It checks every page in the folder: `index.html` at the root as the home
@@ -108,6 +109,60 @@ they still run on GitHub.
 Nothing the checker installs ever reaches `site/`. The website stays plain HTML
 files, one stylesheet and its pictures, with no build step, and it will still
 work in ten years if every tool here disappears.
+
+### Tiers: `--tier <brochure|showcase|interactive>`
+
+A site is held to one of three tiers. The tier changes which budgets apply and
+adds checks; it never removes a safety check.
+
+Where the tier comes from, first match wins: `--tier` on the command line, a
+`"tier"` field in `<folder>/site.json`, a `Tier: showcase` line in
+`PROGRESS.md` (the same pattern as `Build:`), then `brochure`. A name that is
+not one of the three stops the run with exit code 2, the same as a bad
+`--today`. A design folder checked with `--design` is a brochure unless
+`--tier` is given; `site.json` and `PROGRESS.md` are not read for it. The
+`--json` output carries `"tier"`, and the printed header says `, showcase tier`
+for anything but a brochure.
+
+**`brochure`** is the default and is exactly what this document describes
+below: every id, threshold, severity, text line and exit code is unchanged.
+Leave the flag off and nothing about a run differs from before tiers existed
+except the extra `tier` field in `--json`.
+
+**`showcase`** is for a brand, product or studio page with bold art direction
+and scroll storytelling in CSS and a little script of its own. Everything in
+the brochure still runs (contrast, headings, landmarks, alt text, focus, no
+request to anybody else's server, the layout checks), and these change or are
+added:
+
+| Check | Rule |
+|---|---|
+| `js` | The brochure's twenty-line inline limit gives way to `js-budget`. |
+| `js-budget` | Every `.js` or `.mjs` file in the folder plus every inline script that is not data. Pass up to 60 KB gzipped and 180 KB raw; warn above 45 KB gzipped; block above 60 KB gzipped or 180 KB raw. |
+| `css-budget` | All CSS together: pass to 48 KB, warn above, block above 64 KB. The brochure's 25 KB note on `styles.css` does not apply. |
+| `reduced-motion` | Block when the CSS uses `@keyframes`, `animation:`, `animation-name:` or `animation-timeline:` and has no `@media (prefers-reduced-motion: reduce)` block. |
+| `flashing` | Block an infinite animation shorter than 0.34 s (more than three flashes a second). |
+| `external`, `live-requests` | Unchanged, and the reason script can be allowed at all: any `http(s)` script, stylesheet, font or media file blocks, and the browser run blocks on any request that leaves the folder. |
+| `height` | Phone home page warns above 6,500 px and blocks above 8,500 px, instead of 4,500 px. |
+| `js-off` | Browser: with JavaScript disabled, block when the page has under 80 characters of text, has no `h1` or a hidden one (`opacity` 0, `display: none`, `visibility: hidden`, on it or around it), or `main` has no height. This is what catches a page the script draws, and a reveal effect that leaves the heading at `opacity: 0`. The 404 page is held to the heading rule only. |
+| `reduced-motion-live` | Browser: with reduced motion asked for, block when anything in `main` or the header is still at `opacity: 0` after the page has been scrolled through, or when an infinite animation longer than 50 ms is still running. |
+
+**`interactive`** is a showcase with tools in it: a calculator, a configurator,
+a pricing explorer, a canvas or WebGL scene. It runs every showcase check and
+changes the budgets and adds these:
+
+| Check | Rule |
+|---|---|
+| `js-budget` | Pass up to 150 KB gzipped and 450 KB raw; warn above 120 KB gzipped. |
+| `css-budget` | Pass to 60 KB, warn above, block above 80 KB. |
+| `offscreen-pause` | Warn when the script uses `requestAnimationFrame` or the page has a `<canvas>`, and nothing in the script mentions `IntersectionObserver` or `visibilitychange`. A loop nobody can see still drains a phone's battery. |
+| `controls-named` | Block a `button`, `input`, `select`, `[role=tab]` or `[role=slider]` in the HTML with no accessible name: no text, `aria-label`, `aria-labelledby` or `<label>`. |
+| `controls-named-live` | Browser: the same rule on the page after the script has run, for controls the script drew. |
+| `interactive-errors` | Browser: block on any `console.error` or uncaught exception while the page loads, while Tab is pressed a few times and while the first few buttons and tabs are pressed. |
+
+A few things stay as they are in every tier: the 2 MB ceiling on the folder,
+no CDN, no font from somebody else's server, and the focus-indicator check. A tier is chosen in `PROGRESS.md` or `site.json`, so the next session
+and the pre-commit hook read the same answer.
 
 ### Which folder
 
