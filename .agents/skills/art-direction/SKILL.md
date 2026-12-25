@@ -43,8 +43,28 @@ State the pairing and what each does: "Display: <face>, set large, tight, one we
 
 - **Spacing scale**: pick a base and a ratio (8px, with steps 8, 16, 24, 40, 64, 104). Every gap on the page is one of those. Write the section padding as one value on desktop and one on phone.
 - **Grid**: a column count and a gutter. State what is allowed to break it (usually one thing per section).
-- **Surface**: flat paper, a visible rule, a grain, a hard offset shadow, or nothing. Choose one. Radii are one value or none; a mix of 4, 12, 24 and 999 is the sign nobody chose.
+- **Surface**: on the brochure tier, flat paper, a visible rule, a grain, a hard offset shadow, or nothing; choose one. On the **showcase and interactive tiers**, flat is not a choice: see section 4a. Radii are one value or none; a mix of 4, 12, 24 and 999 is the sign nobody chose.
 - **Imagery**: the owner's own photographs, cropped to one ratio, or type alone. Never a stock photo dressed as their premises (hard rule in `AGENTS.md`).
+
+## 4a. Studio-grade craft (showcase and interactive tiers)
+
+The v1.5 brochure look is the floor these tiers must clear, not the target. A page that is a 1px outline box on a flat fill, repeated, reads as a wireframe, however good the copy. Write each of the following into `content/art-direction.md` as a decision, not an aspiration.
+
+**Forbidden on these tiers:**
+
+- flat 1px wireframe boxes as the main container device (a hairline is an accent on a surface, never the surface)
+- empty solid-colour voids: a large block of one flat fill with nothing in it, standing where a photograph, a lit surface or a figure should be
+- tiny floating placeholder SVGs (a 48px line icon alone in a big box, a lone blob or squiggle); an illustration is either large, composed and the point of the section, or absent
+- raw default browser `<select>`, `<input type="range">`, `<input type="number">`, checkbox and radio controls, visible as the browser draws them (see `visual-review` for what replaces them)
+
+**Required, each with a named value in the spec:**
+
+- **Atmosphere and lighting.** Say where the light comes from. One soft radial ambient glow (a `radial-gradient` of the accent or a warm white at 8 to 18% opacity, offset towards the light source, never centred behind everything) or a warm paper grain (a small local tile at 3 to 6% opacity, or layered CSS gradients; never a file from another server).
+- **Tonal depth.** At least three surface levels (page, raised, overlay), each a slightly different tone of the same hue, not a different colour. Raised surfaces take a 1px specular top hairline (`box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08)` on dark, a lighter-than-surface line on paper), a soft two-layer shadow (a tight one and a wide, low-opacity one), and no full outline.
+- **Art-directed photography.** Local, optimised `.webp` files in `site/images/`, one grade across all of them (same colour temperature, contrast and crop logic), sized for 1440 wide with a smaller variant for phone. They are the owner's, or the design's shipped starter images, never passed off as their premises. Photographs run full-bleed or break the grid; they are not dropped into bordered boxes.
+- **Scrims and vignettes that serve the type.** Where display type sits over a photograph, a directional scrim (a `linear-gradient` from the type side, solid at the text edge and clear at the far edge) plus an edge vignette. Measure the worst case: sample the lightest pixel behind the text in the screenshot and compute the ratio as in section 2. Display type over imagery must reach **7:1**; the checker's 4.5:1 is the blocker, 7:1 is this skill's bar. Never rescue contrast with a flat 50% black sheet over the whole picture.
+
+Add these to the banned list in section 5 for these tiers.
 
 ## 5. The banned list
 
@@ -58,9 +78,10 @@ Write this into the spec so `build` and `visual-review` can hold the page agains
 - emoji as icons; identical drop shadows on everything
 - centred everything; a centred H1 over a centred paragraph over two centred buttons
 - "Welcome to", "Your trusted partner", "We pride ourselves", and invented stats
+- showcase and interactive tiers: 1px wireframe boxes, empty flat-colour voids, tiny floating placeholder SVGs, unstyled native form controls, and a flat black sheet over a photograph (all in section 4a)
 
 ## 6. Write it and get a yes
 
-`content/art-direction.md` holds: thesis and tension; palette with hex, variable name and ratio; type pairing with sizes and measure; spacing scale and grid; surface; image treatment; the banned list. Read it back in four or five plain sentences, not as a table of values, and wait for a yes. Change it only when the owner asks, and say what else moves when it does.
+`content/art-direction.md` holds: thesis and tension; palette with hex, variable name and ratio; type pairing with sizes and measure; spacing scale and grid; surface; image treatment; on showcase and interactive tiers the light source, the three surface tones, the photograph grade and the scrim direction; the banned list. Read it back in four or five plain sentences, not as a table of values, and wait for a yes. Change it only when the owner asks, and say what else moves when it does.
 
 Then hand on: `reference-board` if there is none yet, `concepts` to see the thesis in two or three shapes, `build` when one is chosen.

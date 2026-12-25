@@ -60,16 +60,21 @@ No element, background or image may flash more than three times in any second, a
 A `requestAnimationFrame` loop or a `<canvas>` scene left running in a background tab, or below the fold, drains batteries and holds the page back. Every one needs both:
 
 ```js
-let running = false, frame = 0;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+let running = false, visible = false, frame = 0;
 const tick = (t) => { draw(t); frame = requestAnimationFrame(tick); };
-const start = () => { if (!running) { running = true; frame = requestAnimationFrame(tick); } };
+const start = () => { if (!running && visible && !document.hidden && !reduce.matches) { running = true; frame = requestAnimationFrame(tick); } };
 const stop = () => { running = false; cancelAnimationFrame(frame); };
 
-new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop())).observe(canvas);
-document.addEventListener("visibilitychange", () => (document.hidden ? stop() : visible && start()));
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }).observe(canvas);
+document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
+reduce.addEventListener("change", () => { if (reduce.matches) { stop(); drawStill(); } else start(); });
+if (reduce.matches) drawStill();
 ```
 
-(Keep a `visible` flag from the observer so returning to the tab does not restart an off-screen scene.) Cap the canvas to its displayed size times `Math.min(devicePixelRatio, 2)`, draw a single still frame under reduced motion, and give the canvas an accessible name and a text alternative for anything it conveys.
+(The `visible` flag comes from the observer, so returning to the tab does not restart an off-screen scene.) Cap the canvas to its displayed size times `Math.min(devicePixelRatio, 2)`, draw a single still frame under reduced motion, and give the canvas an accessible name and a text alternative for anything it conveys.
+
+**Reduced-motion parity for canvas and loops.** The reduced-motion path must show the same information and the same finished look as the animated one, not a stripped fallback. Check `matchMedia` before the first `start()`: if reduce is set, draw one composed still frame (the resting pose, not a blank canvas or a half-faded first frame), never call `start()`, and, if the animation carried meaning (a waveform, a level, a position), keep it as a static readout, or step it only on user input. Listen for `change` on the media query: switching to reduce calls `stop()` and redraws the still; switching back may `start()` only if the canvas is currently intersecting and the tab is visible. Interactive controls keep working under reduced motion; only the ambient movement stops.
 
 All script is the site's own file, no library from another server, and a handful of lines unless the tier says otherwise.
 

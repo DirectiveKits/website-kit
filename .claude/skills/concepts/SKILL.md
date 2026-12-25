@@ -23,6 +23,17 @@ Write each as a name and a two-line idea ("Poster: the name is the hero, 14vw, i
 
 Every concept honours the brief and the banned list: the same facts, the same primary action, nothing invented to fill a layout, the owner's photos or the design's own empty photo state. If there is no `art-direction.md`, write a four-line one per concept (palette, display face, spacing, tension) so each has a reason to look the way it does.
 
+### Studio-grade floor (showcase and interactive tiers)
+
+A cheap preview is not licence for a wireframe. On these tiers a concept that looks like outlined boxes on a flat fill is a failed concept, because the owner will pick on what they see and then receive something richer or, worse, the same flat thing. Each concept must show, even in about 120 lines of CSS:
+
+- **No** flat 1px wireframe boxes as containers, empty solid-colour voids, tiny floating placeholder SVGs, or raw default browser `<select>` / `<input>` controls. If a concept has a control, it is the styled version (see `visual-review`).
+- **Atmosphere and light**: one soft radial ambient glow or a warm paper grain, with a stated light direction.
+- **Tonal depth**: page, raised and overlay surfaces in three tones of one hue; raised surfaces take a subtle specular top hairline and a soft two-layer shadow, not an outline.
+- **A real photograph treatment**: a local, optimised `.webp` (the owner's, or the design's shipped starter image) with a directional scrim and edge vignette so display type over it reaches 7:1. If no photograph exists, the hero is a lit type or surface composition, never an empty rectangle with a label.
+
+Check each concept's first screen at 1440 by itself, not only in the side-by-side strip; a concept that only works small is a thumbnail, not a design.
+
 ## 2. Build them cheaply
 
 Each concept is the hero plus the next two sections, in one `content/concepts/<name>/index.html` with its own `styles.css`. Same rules as the real site, so nothing is thrown away: system or self-hosted fonts only, no CDN, no framework, relative links, real copy from the brief. Start from the nearest design in `templates/` and move it, never from an empty file.
@@ -39,7 +50,7 @@ node tools/check.mjs --shots /tmp/concept-shots --design content/concepts/<name>
 
 If the checker will not read a concept folder as a design, take the same two widths from the browser by hand; the point is the side-by-side, not the tool.
 
-Open the images. Before the owner sees them, cull and fix: text that is cut off at 390, a hero that needs scrolling to find the action, contrast under 4.5:1, a concept that is a recolour of another. Without image reading, serve the concepts and ask the owner to open each at a wide and a narrow window and describe what they see.
+Open the images. Before the owner sees them, cull and fix: a concept that fails the studio-grade floor above, text that is cut off at 390, a hero that needs scrolling to find the action, contrast under 4.5:1, a concept that is a recolour of another. Without image reading, serve the concepts and ask the owner to open each at a wide and a narrow window and describe what they see.
 
 ## 4. Get a crisp pick
 

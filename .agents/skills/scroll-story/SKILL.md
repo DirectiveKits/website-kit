@@ -24,6 +24,16 @@ Write the story as five to seven beats in plain words before any CSS: what the v
 - **Progress rail**: a thin rule that fills as the visitor reads, drawn with `scaleX()` from a scroll timeline. It is decoration; the page makes sense without it.
 - **Scrub image**: one photograph changes crop or scale slowly across a chapter. Keep the movement under 8% scale.
 
+### Chapters are photographic and asymmetrical
+
+On the showcase and interactive tiers, chapters are not a repeated boxed grid of equal cards. Build the story from full-bleed and broken-out photographic chapters:
+
+- Alternate the weight of the page: a full-bleed photograph chapter (edge to edge, 70 to 100vh, local `.webp`) with the headline pinned to one side behind a directional scrim; then a narrow text chapter with a monumental figure or line offset to one column and a tall image hanging off the other; then a quiet beat of paper.
+- Offset on purpose: text on columns 1 to 5 and the image bleeding off the right edge, then the mirror. Never the same left-text, right-image block three times running, and never a row of three equal bordered cards.
+- Chapter headings take the display scale from `kinetic-type` (monumental, tight, `-0.03em` to `-0.05em` tracking, line height 0.92 to 1.02), with the chapter number, a date or a measurement beside it as quiet `tabular-nums` telemetry.
+- Each photographic chapter keeps display type at 7:1 against the picture behind it (scrim and vignette, as in `art-direction` section 4a), checked on the lightest part of the crop, in the phone crop as well.
+- On phone the chapters stack in source order, the photograph keeps its crop on the subject and the text sits on paper or on a solid scrim band beneath it.
+
 Avoid: scroll hijacking, snap that fights the trackpad, horizontal scrolling inside a vertical page, fixed full-screen sections that trap the visitor, parallax on the text itself.
 
 ## 3. Write the motion as progressive enhancement

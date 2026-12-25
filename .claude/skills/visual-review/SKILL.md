@@ -19,6 +19,16 @@ node tools/check.mjs --tier interactive --shots /tmp/shots-interactive  # intera
 
 Use the tier the site is actually on. You get `<page>-1440.png`, `<page>-390.png` and the same with a stand-in photograph in every slot. Open every image, every page. For motion, also capture the page with JavaScript disabled and with `prefers-reduced-motion: reduce` emulated, and look at both. In narrated mode, with no image reading, ask the owner to open the page at a wide window and a narrow one and describe the first screen, then lean on the checker's measurements.
 
+### Mandatory: the above-the-fold hero shot
+
+A full-page strip, zoomed out, hides exactly what a visitor sees first. Before anything else, on every page that has a hero, capture **the first screen alone at 1440×900** (viewport only, not full page; no scrolling) and open it at full size:
+
+```
+node tools/check.mjs --tier showcase --shots /tmp/shots-showcase   # use the site's own tier
+```
+
+If the checker's `<page>-1440.png` is a full-page strip, crop or re-take the top 900px from the browser at a 1440×900 viewport. Also take 390×844 for the phone first screen. A review that never looked at the hero at this size has not happened. Without image reading, ask the owner to maximise the window and describe exactly what they see before scrolling.
+
 ## 2. Audit in this order
 
 Work top to bottom, one pass per page, and write each finding as a short line with the page, the width and the fix.
@@ -34,6 +44,21 @@ Work top to bottom, one pass per page, and write each finding as a short line wi
 9. **JavaScript off.** Every heading, paragraph and link is readable and in order; nothing waits at `opacity: 0`.
 10. **Reduced motion.** Nothing moves, nothing is missing, meaning intact.
 11. **The banned list.** Hold the page against it, line by line: generic gradients, glass cards, three equal icon boxes, stock-photo overlays, pills everywhere, centred everything, filler copy.
+
+## 2a. The studio craft bar (showcase and interactive tiers)
+
+Run this after the audit, against the 1440×900 hero shot and then each section. Be ruthless: answer no to any question and it is a finding, ranked with the broken-or-unreadable group.
+
+1. **The design-director test.** Would a design director mistake this for a handcrafted studio site, or for a template with a nice palette? If the honest answer is "template", name the three flattest areas.
+2. **Not a wireframe.** Is any section built from 1px outlined boxes on a flat fill? Any large empty solid-colour void? Any small floating placeholder SVG alone in a big area? Any row of equal bordered cards? Replace with lit surfaces, photography or composed type.
+3. **Atmosphere.** Can you say where the light comes from? Is there ambient glow or grain, and three distinct surface tones with a specular top hairline on raised surfaces, rather than one flat background?
+4. **Photography.** Local optimised `.webp`, one consistent grade, full-bleed or broken out of the grid, subject intact in the 1440 and 390 crops, not in a bordered box. Not presented as the owner's premises unless it is.
+5. **Type over image.** Display type is at least 7:1 against the lightest part of the picture behind it, by measurement from the screenshot, with a directional scrim and vignette doing the work rather than a flat dark sheet.
+6. **Scale and contrast of scale.** Is the hero headline monumental (5.5 to 6.5rem at 1440) and tight, with quiet `tabular-nums` telemetry beside it? Or is it a modest H1 floating in space?
+7. **Instruments, not widgets.** Every interactive control is a bespoke tactile instrument: segmented pills or a segmented radio group instead of a raw `<select>`; a styled stepper with large press targets and a visible pressed state instead of a bare number input; a range with a **filled track** (the portion up to the thumb in the accent, with a custom thumb) and a live value readout instead of the browser's grey slider; toggles that look like switches. Native elements stay underneath for keyboard and screen-reader use, restyled with `appearance: none`; none may show up in the browser's default look. Each has visible `:focus-visible`, a hover and a pressed state.
+8. **Chapters vary.** Down the page, the layout changes weight and alignment (full-bleed, offset, quiet) rather than repeating one block.
+
+Fix at source. A control restyle is done in the stylesheet, not by hiding the native element and losing its keyboard behaviour.
 
 ## 3. Rank, then fix the few
 
@@ -53,4 +78,4 @@ node tools/check.mjs --fixes
 
 ## 5. Tell the owner the truth
 
-Report in four or five lines: what was wrong that you fixed, what you left and why, and anything that needs their decision. Show the 1440 and 390 first screens. Do not praise your own work; describe it. If the page leans on a stand-in photograph, say so, and say what it needs from them. Never write that the page will rank, convert or impress anyone; say what it does and what the checks measured.
+Report in four or five lines: what was wrong that you fixed, what you left and why, and anything that needs their decision. Show the 1440×900 and 390 first screens, and on showcase and interactive sites say which items of the studio craft bar passed and which you left. Do not praise your own work; describe it. If the page leans on a stand-in photograph, say so, and say what it needs from them. Never write that the page will rank, convert or impress anyone; say what it does and what the checks measured.

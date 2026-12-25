@@ -1,21 +1,20 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kestrel M2 measurements and specifications | Kestrel Acoustics</title>
-<meta name="description" content="Full acoustic measurements for the Kestrel M2: frequency response, distortion, group delay, amplifier, cabinet and connections.">
-<meta property="og:title" content="Kestrel M2 measurements and specifications | Kestrel Acoustics">
-<meta property="og:description" content="Every measurement behind the Kestrel M2, taken in the Bristol workshop and published in full.">
+<title>Kestrel K-01 measurements and specifications | Kestrel Acoustics</title>
+<meta name="description" content="Full acoustic measurements for the Kestrel K-01 reference monitor: frequency response, distortion, group delay, amplifier, cabinet and connections.">
+<meta property="og:title" content="Kestrel K-01 measurements and specifications | Kestrel Acoustics">
+<meta property="og:description" content="Every measurement behind the Kestrel K-01, taken in the Bristol workshop and published in full.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kestrel-acoustics.pages.dev/specs/">
 <meta property="og:image" content="https://kestrel-acoustics.pages.dev/images/social-card.png">
 <link rel="canonical" href="https://kestrel-acoustics.pages.dev/specs/">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<meta name="theme-color" content="#111316">
+<meta name="theme-color" content="#0b0c0e">
 <link rel="stylesheet" href="../styles.css">
-<script src="../app.js" defer></script>
 </head>
 <body>
 <a class="jump" href="#main">Skip to the page</a>
@@ -24,54 +23,74 @@
   <div class="hold mast__row">
     <a class="mark" href="../">Kestrel Acoustics</a>
     <nav aria-label="On this site">
-      <a href="../#story">The build</a>
+      <a href="../#engineering">Engineering</a>
+      <a href="../#dispersion">Dispersion</a>
+      <a href="../#audition">Audition</a>
       <a href="./" aria-current="page">Specs</a>
-      <a href="../#listen">Listen</a>
     </nav>
+    <a class="pill" href="../#audition">Book an audition</a>
   </div>
-  <div class="progress" aria-hidden="true"></div>
 </header>
 
 <main id="main">
 
 <section id="title" class="band">
   <div class="hold">
-    <p class="eyebrow"><b>M2</b> / Measurements</p>
-    <h1>Measured, then published.</h1>
+    <p class="eyebrow">K-01 <i>&middot;</i> Measurements</p>
+    <h1>Measured, then <em>published.</em></h1>
     <p class="lead">Taken on a pair of production units in the Bristol workshop, 1 m on axis, in a room treated to a reverberation time of 0.25 seconds. Nothing here is a design target.</p>
-    <figure class="chart schematic">
-      <svg viewBox="0 0 660 230" role="img" aria-labelledby="fr-t fr-d">
-        <title id="fr-t">Frequency response of the Kestrel M2</title>
-        <desc id="fr-d">A flat line at 0 dB from 70 Hz to 16 kHz, rolling off gently below 46 Hz and above 16 kHz. The minus 3 dB points are at 46 Hz and 30 kHz.</desc>
-        <g class="ln-thin">
-          <line x1="60" y1="30" x2="620" y2="30"/><line x1="60" y1="70" x2="620" y2="70"/><line x1="60" y1="110" x2="620" y2="110"/><line x1="60" y1="150" x2="620" y2="150"/><line x1="60" y1="190" x2="620" y2="190"/>
-          <line x1="60" y1="30" x2="60" y2="190"/><line x1="146.7" y1="30" x2="146.7" y2="190"/><line x1="246.7" y1="30" x2="246.7" y2="190"/><line x1="333.3" y1="30" x2="333.3" y2="190"/><line x1="433.3" y1="30" x2="433.3" y2="190"/><line x1="520" y1="30" x2="520" y2="190"/><line x1="620" y1="30" x2="620" y2="190"/>
-        </g>
-        <path class="ln-acc" d="M60.0 166.0 L92.9 146.0 L116.2 128.0 L127.5 122.0 L142.0 116.4 L161.6 112.4 L190.5 110.0 L246.7 109.2 L320.9 110.0 L377.1 109.6 L433.3 108.8 L448.1 109.6 L507.6 110.8 L545.7 108.4 L578.6 109.2 L601.9 112.0 L620.0 114.8"/>
-        <text x="50" y="34" text-anchor="end">+10</text><text x="50" y="114" text-anchor="end">0 dB</text><text x="50" y="194" text-anchor="end">&#8722;10</text>
-        <text x="60" y="210" text-anchor="middle">20 Hz</text><text x="146.7" y="210" text-anchor="middle">50</text><text x="246.7" y="210" text-anchor="middle">200</text><text x="333.3" y="210" text-anchor="middle">1 kHz</text><text x="433.3" y="210" text-anchor="middle">5</text><text x="520" y="210" text-anchor="middle">10</text><text x="620" y="210" text-anchor="middle">20 kHz</text>
-      </svg>
-      <figcaption>On-axis response, 1 m, one-sixth octave smoothing.</figcaption>
-    </figure>
+    <div class="chart-card">
+      <figure class="chart" style="margin:0">
+        <svg viewBox="0 0 640 400" role="img" aria-labelledby="fr-t fr-d">
+          <title id="fr-t">Frequency response of the Kestrel K-01</title>
+          <desc id="fr-d">A flat line close to 0 dB from 34 Hz to 20 kHz, rolling off gently below 34 Hz. The plus or minus 1.2 dB range runs from 34 Hz to 28 kHz.</desc>
+          <defs>
+            <linearGradient id="frg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e59b4c" stop-opacity="0.34"/>
+              <stop offset="1" stop-color="#e59b4c" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <g class="grid">
+            <path d="M56 24H624M56 106H624M56 188H624M56 270H624M56 352H624"/>
+            <path d="M56 24V352M131.3 24V352M188.3 24V352M245.3 24V352M320.7 24V352M377.7 24V352M434.7 24V352M510 24V352M567 24V352M624 24V352"/>
+          </g>
+          <path class="xover" d="M430.5 24V352"/>
+          <path fill="url(#frg)" d="M56 347L74.3 293L89.3 257L99.6 237L113 218L131.3 202L159 192L188.3 189L245.3 187L320.7 188L377.7 187L434.7 189L510 188L567 190L624 204L624 352L56 352Z"/>
+          <path class="fr-line" d="M56 347L74.3 293L89.3 257L99.6 237L113 218L131.3 202L159 192L188.3 189L245.3 187L320.7 188L377.7 187L434.7 189L510 188L567 190L624 204"/>
+          <g class="axis">
+            <text x="48" y="30" text-anchor="end">+10</text>
+            <text x="48" y="194" text-anchor="end">0 dB</text>
+            <text x="48" y="358" text-anchor="end">&minus;10</text>
+            <text x="56" y="382">20 Hz</text>
+            <text x="188.3" y="382" text-anchor="middle">100</text>
+            <text x="377.7" y="382" text-anchor="middle">1 kHz</text>
+            <text x="567" y="382" text-anchor="middle">10k</text>
+            <text x="624" y="382" text-anchor="end">20 kHz</text>
+            <text x="436" y="44" class="xt">1.9 kHz</text>
+          </g>
+        </svg>
+        <figcaption>On-axis response, 1 m, one-sixth octave smoothing. Dashed line: the 1.9 kHz crossover.</figcaption>
+      </figure>
+    </div>
   </div>
 </section>
 
-<section id="measurements">
+<section id="measurements" class="section">
   <div class="hold two">
     <div class="table-wrap">
       <table>
         <caption>Acoustic</caption>
         <tbody>
-          <tr><th scope="row">Frequency response, &plusmn;3 dB</th><td class="r">46 Hz to 30 kHz</td></tr>
-          <tr><th scope="row">Frequency response, &plusmn;1.5 dB</th><td class="r">62 Hz to 18 kHz</td></tr>
-          <tr><th scope="row">Peak SPL, 1 m, pair</th><td class="r">112 dB</td></tr>
-          <tr><th scope="row">Sensitivity</th><td class="r">88 dB for 2.83 V</td></tr>
-          <tr><th scope="row">THD, 90 dB SPL, 100 Hz to 20 kHz</th><td class="r">&lt;0.3%</td></tr>
-          <tr><th scope="row">THD, 100 dB SPL, 100 Hz to 20 kHz</th><td class="r">&lt;0.8%</td></tr>
-          <tr><th scope="row">Group delay, 200 Hz to 20 kHz</th><td class="r">&lt;0.4 ms</td></tr>
-          <tr><th scope="row">Horizontal dispersion</th><td class="r">90 &deg;</td></tr>
-          <tr><th scope="row">Vertical dispersion</th><td class="r">60 &deg;</td></tr>
-          <tr><th scope="row">Crossover</th><td class="r">2.2 kHz, LR4</td></tr>
+          <tr><th scope="row">Frequency response, &plusmn;1.2 dB</th><td>34 Hz to 28 kHz</td></tr>
+          <tr><th scope="row">Frequency response, &plusmn;3 dB</th><td>28 Hz to 32 kHz</td></tr>
+          <tr><th scope="row">Peak SPL, 1 m, pair</th><td>116 dB</td></tr>
+          <tr><th scope="row">Sensitivity</th><td>89 dB for 2.83 V</td></tr>
+          <tr><th scope="row">THD, 95 dB SPL, 100 Hz to 20 kHz</th><td>0.08%</td></tr>
+          <tr><th scope="row">THD, 105 dB SPL, 100 Hz to 20 kHz</th><td>&lt;0.3%</td></tr>
+          <tr><th scope="row">Group delay, 200 Hz to 20 kHz</th><td>&lt;0.3 ms</td></tr>
+          <tr><th scope="row">Horizontal dispersion</th><td>90&deg;</td></tr>
+          <tr><th scope="row">Vertical dispersion</th><td>60&deg;</td></tr>
+          <tr><th scope="row">Crossover</th><td>1.9 kHz, phase-coherent LR4</td></tr>
         </tbody>
       </table>
     </div>
@@ -80,25 +99,27 @@
         <table>
           <caption>Amplifier and connections</caption>
           <tbody>
-            <tr><th scope="row">Low-frequency amplifier</th><td class="r">150 W, class D</td></tr>
-            <tr><th scope="row">High-frequency amplifier</th><td class="r">60 W, class AB</td></tr>
-            <tr><th scope="row">Signal-to-noise ratio</th><td class="r">&gt;108 dB, A-weighted</td></tr>
-            <tr><th scope="row">Input</th><td class="r">Balanced XLR and TRS</td></tr>
-            <tr><th scope="row">Input impedance</th><td class="r">10 kOhm</td></tr>
-            <tr><th scope="row">Room controls</th><td class="r">&plusmn;3 dB shelf at 100 Hz and 8 kHz</td></tr>
+            <tr><th scope="row">Low-frequency amplifier</th><td>300 W, class D</td></tr>
+            <tr><th scope="row">High-frequency amplifier</th><td>100 W, class AB</td></tr>
+            <tr><th scope="row">Signal-to-noise ratio</th><td>&gt;112 dB, A-weighted</td></tr>
+            <tr><th scope="row">Input</th><td>Balanced XLR and TRS</td></tr>
+            <tr><th scope="row">Input impedance</th><td>10 kOhm</td></tr>
+            <tr><th scope="row">Room controls</th><td>&plusmn;3 dB shelf at 100 Hz and 8 kHz</td></tr>
           </tbody>
         </table>
       </div>
-      <div class="table-wrap chart-block">
+      <div class="table-wrap">
         <table>
           <caption>Cabinet</caption>
           <tbody>
-            <tr><th scope="row">Material</th><td class="r">18 mm Baltic birch ply</td></tr>
-            <tr><th scope="row">Dimensions (H &times; W &times; D)</th><td class="r">340 &times; 215 &times; 255 mm</td></tr>
-            <tr><th scope="row">Internal volume</th><td class="r">9.4 L</td></tr>
-            <tr><th scope="row">Port</th><td class="r">48 mm, rear</td></tr>
-            <tr><th scope="row">Weight</th><td class="r">8.2 kg</td></tr>
-            <tr><th scope="row">Drivers</th><td class="r">165 mm woofer, 25 mm dome</td></tr>
+            <tr><th scope="row">Cabinet</th><td>18 mm Baltic birch ply</td></tr>
+            <tr><th scope="row">Waveguide</th><td>6061-T6 billet aluminium</td></tr>
+            <tr><th scope="row">Dimensions (H &times; W &times; D)</th><td>420 &times; 250 &times; 310 mm</td></tr>
+            <tr><th scope="row">Internal volume</th><td>14 L</td></tr>
+            <tr><th scope="row">Port</th><td>56 mm, rear</td></tr>
+            <tr><th scope="row">Weight</th><td>13.6 kg</td></tr>
+            <tr><th scope="row">Drivers</th><td>200 mm woofer, 28 mm dome</td></tr>
+            <tr><th scope="row">Price</th><td>&pound;4,800 per pair</td></tr>
           </tbody>
         </table>
       </div>
@@ -106,22 +127,31 @@
   </div>
 </section>
 
-<section id="listen">
+<section id="audition" class="section">
   <div class="hold">
-    <h2>Check them against your own ears</h2>
-    <p>Numbers describe a speaker. A session tells you whether it suits your room and your mixes. <a href="mailto:hello@kestrelacoustics.co?subject=Listening%20session%20for%20the%20Kestrel%20M2">Email us</a> or ring <a href="tel:+441174960182">+44 117 496 0182</a>.</p>
-    <p><a class="btn btn--ghost" href="../">Back to the M2</a></p>
+    <h2>Check them against <em>your own ears.</em></h2>
+    <p>Numbers describe a speaker. An audition tells you whether it suits your room and your mixes. <a href="mailto:hello@kestrelacoustics.co?subject=Audition%20the%20Kestrel%20K-01">Email us</a> or ring <a href="tel:+441174960182">+44 117 496 0182</a>.</p>
+    <div class="actions"><a class="btn btn--glass" href="../">Back to the K-01</a></div>
   </div>
 </section>
 
 </main>
 
 <footer class="foot">
+  <div class="hold foot__row">
+    <div>
+      <p class="mark">Kestrel Acoustics</p>
+      <p>14 Foundry Quay, Bristol BS1 4TR</p>
+      <p><a href="tel:+441174960182">+44 117 496 0182</a> &middot; <a href="mailto:hello@kestrelacoustics.co">hello@kestrelacoustics.co</a></p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="../">Overview</a>
+      <a href="./">Full specs</a>
+      <a href="../#audition">Audition</a>
+    </nav>
+  </div>
   <div class="hold">
-    <p><strong>Kestrel Acoustics</strong></p>
-    <p>14 Foundry Quay, Bristol BS1 4TR</p>
-    <p><a href="tel:+441174960182">+44 117 496 0182</a> &middot; <a href="mailto:hello@kestrelacoustics.co">hello@kestrelacoustics.co</a></p>
-    <p class="muted">&copy; 2026 Kestrel Acoustics</p>
+    <p class="fine">&copy; 2026 Kestrel Acoustics</p>
   </div>
 </footer>
 
