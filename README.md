@@ -2,20 +2,32 @@
 
 ![The first nine finished designs, then the Tempo preview on a laptop: one headline is changed, the checker says the design is ready, and undo puts the old headline back.](docs/demo.gif)
 
-**Build and keep a small-business website with your AI coding agent, as plain files you own.**
+**Build and keep a website with your AI coding agent, as plain files you own.**
 
-Preview before it goes live. Undo any change. Keep the files, the hosting and the logins in your name, with no lock-in. Hosting on Cloudflare's free plan costs nothing.
+From a crisp local-business brochure, to a standout brand showcase, to an interactive site that runs entirely in the visitor's browser: you get ordinary HTML, CSS and a little self-hosted JavaScript, in a folder on your computer. Preview before it goes live. Undo any change. Keep the files, the hosting and the logins in your name, with no lock-in. Hosting on Cloudflare's free plan costs nothing.
 
 This is a guided kit for Claude Code, the Claude desktop app and Codex. It is free and open source (MIT). Ten distinctive designs are included. A checker runs in a real browser before anything is published. When you want to change the hours next month, you open the same folder and say what changed.
 
+## Three tiers, one checker
+
+`tools/check.mjs` holds your site to the tier you chose. The tier sets how much script and style the site may carry and which extra checks apply. Every tier still gets the basic checks: contrast, layout on a phone, leftover sample content, broken links.
+
+- **Brochure** (the default): fast sites with no JavaScript, for local businesses and services. This is what the ten designs are.
+- **Showcase** (`node tools/check.mjs --tier showcase`): bold art direction, expressive type and scroll stories, with self-hosted motion. Anything that moves needs a reduced-motion path, nothing may flash, and the page has to stay readable with JavaScript off.
+- **Interactive** (`node tools/check.mjs --tier interactive`): calculators, explorers, configurators and canvas scenes that run in the browser, with larger but fixed weight budgets, named controls, and animation that pauses when nobody can see it.
+
+There is no server behind any of them. The site stays static files, with no third-party code loaded when someone visits.
+
 ## What you get that a plain starter does not
 
+- **Twelve workflow skills** that take you from nothing to live and keep the site true afterwards: start, discover, build, review, deploy, update, then pages, domain, getting-found, refresh, help and update-kit.
+- **Seven craft skills** for sites that need to look like someone decided: `art-direction` (a written visual thesis, palette and banned list before any CSS), `reference-board` (what you admire, taken apart into rules), `concepts` (two or three genuinely different options to pick from), `scroll-story`, `kinetic-type`, `motion-preferences` and `visual-review` (an honest critique, two rounds, then stop).
 - **Ten designs**, each with a point of view: trades, cafés, gyms, farms, bands, landscapers, wine bars, barbers, pet care, and allied health and other booked-appointment practices. They look finished before you have a single photograph. See them at [directivekits.com/designs](https://directivekits.com/designs/).
 - **Checks that run in a real browser**, not a guess: contrast against the paint actually behind the text, layout on a phone, leftover sample content, broken links, and a few things an eager assistant will ship happily if nobody looks.
 - **A change loop you can trust months later.** Preview on your laptop, run the checks, then publish. If a change goes wrong, say "undo that." Every version is kept in a GitHub repository that belongs to you.
 - **Accounts in your name.** GitHub and Cloudflare (or another host you choose) are yours. Hosting on Cloudflare's free plan costs nothing. If this project disappeared tomorrow, your site would keep working.
 
-It is not a website builder you log into, and it is not a prompt pack. It is a folder of guidance, designs and tools that stays on your computer.
+It is not a website builder you log into, and it is not a prompt pack. It is a folder of guidance, designs and tools that stays on your computer. The checks catch broken things; they cannot promise how your site will do in search or with visitors.
 
 ## First command
 
@@ -138,7 +150,7 @@ Open the folder in your assistant any time and say what you want changed. It edi
 
 - `AGENTS.md` — the instructions your assistant follows
 - `CLAUDE.md` — one line, pointing at `AGENTS.md`
-- `.agents/skills/` and `.claude/skills/` — one guide per job: start, discover, build, review, deploy, update, then pages, domain, getting-found, refresh, help, and update-kit
+- `.agents/skills/` and `.claude/skills/` — one guide per job: the twelve workflow skills (start, discover, build, review, deploy, update, pages, domain, getting-found, refresh, help, update-kit) and the seven craft skills (art-direction, reference-board, concepts, scroll-story, kinetic-type, motion-preferences, visual-review)
 - `tools/` — the checker, a preview on your own laptop, and a build-tool scaffold that stays off unless you ask
 - `content/` — your business brief and raw photos. Private. Never published.
 - `site/` — your website. Empty until you build it. This is what your host publishes.
