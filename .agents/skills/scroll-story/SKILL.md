@@ -7,7 +7,7 @@ description: "Craft skill: build narrative scroll sections that earn attention w
 
 A scroll story is a page whose sections are chapters: each one makes one point, and the movement between them helps the visitor follow. It is not a ride. The visitor keeps the scrollbar, the content is all there without the effects, and nothing waits for an animation to finish before it can be read.
 
-Read `content/brief.md`, `content/art-direction.md` and the chosen concept first. Set `Tier: showcase` in `PROGRESS.md` (or `"tier": "showcase"` in `site.json`) with the reason under `## Decisions`. Before writing the motion, read `motion-preferences`, which this skill depends on.
+Read `content/brief.md`, `content/art-direction.md` and the chosen concept first. Keep an interactive site on `interactive` when adding a scroll story. For a brochure, agree the move to `showcase` with the owner and record it as AGENTS.md describes. Read `motion-preferences` before writing the motion.
 
 ## 1. Outline the chapters first
 
@@ -68,13 +68,13 @@ The rules that make this safe:
 
 ## 4. Check it
 
-Run the showcase checker, and fix blockers before looking at anything:
+Run the checker with the site's recorded tier and fix any blockers.
 
 ```
-node tools/check.mjs --tier showcase --fixes
+node tools/check.mjs --fixes
 ```
 
-It holds the site to the showcase script and stylesheet budgets, requires a `prefers-reduced-motion: reduce` block wherever CSS animates, blocks anything repeating faster than three times a second, and still runs every brochure check (contrast, overflow at 320px, leftover sample text). Then, by hand or with `--shots`:
+The checker applies the chosen tier's script and stylesheet budgets, requires a `prefers-reduced-motion: reduce` block wherever CSS animates, blocks rapid loops and still tests contrast, overflow and leftover sample text. Verify the following in a browser.
 
 - Turn JavaScript off and reload: every chapter, heading and button is readable.
 - Emulate `prefers-reduced-motion: reduce`: nothing moves, nothing is missing.

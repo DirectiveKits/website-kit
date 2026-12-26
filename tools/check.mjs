@@ -502,16 +502,21 @@ export const readProgress = (root = ROOT) => {
   };
 };
 
-/** A `tier` field in <folder>/site.json, or null when there is no such file or field. */
-const readSiteTier = (folder) => {
+// A missing tier can inherit the owner's choice. A damaged declaration must
+// never quietly remove the extra browser checks from an interactive site.
+const readSiteConfig = (folder) => {
   const p = path.join(folder, "site.json");
-  if (!exists(p)) return null;
+  let config;
   try {
-    const v = JSON.parse(read(p))?.tier;
-    return typeof v === "string" && v.trim() ? v : null;
-  } catch {
-    return null;
+    config = JSON.parse(read(p).replace(/^\uFEFF/, ""));
+  } catch (err) {
+    if (err.code === "ENOENT") return {};
+    throw new Error('Cannot read site.json. Check the file and its JSON syntax, for example {"tier":"interactive"}.');
   }
+  if (!config || typeof config !== "object" || Array.isArray(config)) {
+    throw new Error('site.json must be a JSON object, for example {"tier":"showcase"}.');
+  }
+  return config;
 };
 
 // ---------------------------------------------------------------------------
@@ -1784,11 +1789,14 @@ const siteChecks = (ctx) => {
   }
 
   // -- Content -------------------------------------------------------------
-  const textFiles = files.filter((f) => /\.(html|css|svg|txt|json|webmanifest)$/i.test(f.rel));
+  const textFiles = files.filter((f) => /\.(html|css|svg|txt|json|webmanifest|m?js|xml)$/i.test(f.rel));
   {
     const problems = [];
     const list = mode === "design" ? LEFTOVERS : [...LEFTOVERS, ...SAMPLE_LEFTOVERS];
     for (const f of textFiles) {
+      // Source code uses words like "placeholder" and .test() legitimately.
+      // Scripts still go through the exact sample and private-value scans.
+      if (/\.m?js$/i.test(f.rel)) continue;
       const text = read(f.path);
       for (const { re, what } of list) {
         const lines = text.split(/\r?\n/);
@@ -1803,13 +1811,22 @@ const siteChecks = (ctx) => {
   {
     // The chosen design's "Replace these" table: every sample detail, gone.
     if (mode === "design") add("Content", "replace-these", "Sample details replaced", SKIP, "this is the design itself, so the sample details belong here");
+    else if (Object.hasOwn(ctx.siteConfig, "template") && (!designReadme || !replaceThese(designReadme.text).length)) {
+      add("Content", "replace-these", "Sample details replaced", BLOCK, "The template in site.json needs a design folder name with a Replace these table. Check the original design name and restore its README.");
+    }
     else if (!designReadme) add("Content", "replace-these", "Sample details replaced", WARN, "no design named on the Template: line under ## Decisions in content/brief.md, so the sample details cannot be checked");
     else {
       const samples = replaceThese(designReadme.text);
       // What the page says, not what the editor shows: comments are left out
       // here and only here. Everything else (copy, attributes, JSON-LD, the
       // manifest, the text files) is still searched.
-      const hay = textFiles.map((f) => ({ rel: f.rel, ...haystack(withoutComments(f.rel, read(f.path))) }));
+      // The machine-readable source name (e.g. marlow-roasters) can itself
+      // contain the sample brand. Still check all other site.json values.
+      const { template, ...otherConfig } = ctx.siteConfig;
+      const hay = textFiles.map((f) => ({
+        rel: f.rel,
+        ...haystack(f.rel === "site.json" ? JSON.stringify(otherConfig) : withoutComments(f.rel, read(f.path))),
+      }));
       const ours = path.join(ROOT, "content", "these-are-ours.local.md");
       const confirmed = exists(ours) ? theseAreOursValues(read(ours)).map(sameWords) : [];
       const hits = [];
@@ -2613,18 +2630,27 @@ export const sameWords = (v) => decode(v).toLowerCase().replace(/[\s()\-.,;:]/g,
 // Which design this site was built from
 // ---------------------------------------------------------------------------
 
-const findDesignReadme = (mode, folder) => {
+const findDesignReadme = (mode, folder, config) => {
   if (mode === "design") {
     const p = path.join(folder, "README.md");
     return exists(p) ? { name: path.basename(folder), text: read(p), path: p } : null;
   }
-  const brief = path.join(ROOT, "content", "brief.md");
-  if (!exists(brief)) return null;
-  const m = /^\s*(?:[-*]\s*)?\**Template:?\**[:\s]+\**([A-Za-z0-9][A-Za-z0-9 _-]*)/im.exec(read(brief));
-  if (!m) return null;
-  const name = m[1].trim().toLowerCase().replace(/\s+/g, "-");
-  const p = path.join(ROOT, "templates", name, "README.md");
-  return exists(p) ? { name, text: read(p), path: p } : null;
+  let name = config.template;
+  if (!Object.hasOwn(config, "template")) {
+    const brief = path.join(ROOT, "content", "brief.md");
+    if (!exists(brief)) return null;
+    const m = /^\s*(?:[-*]\s*)?\**Template:?\**[:\s]+\**([A-Za-z0-9][A-Za-z0-9 _-]*)/im.exec(read(brief));
+    if (!m) return null;
+    name = m[1].trim().toLowerCase().replace(/\s+/g, "-");
+  }
+  // Studio writes a slug, never a path. Only read a regular file within
+  // the selected design directory, including on systems with junctions.
+  if (typeof name !== "string" || !/^[a-z0-9][a-z0-9_-]*$/.test(name)) return null;
+  for (const dir of ["templates", "showcases"]) {
+    const p = path.join(ROOT, dir, name, "README.md");
+    if (exists(p) && fs.statSync(p).isFile() && fs.realpathSync(p) === path.join(fs.realpathSync(ROOT), dir, name, "README.md")) return { name, text: read(p), path: p };
+  }
+  return null;
 };
 
 // ---------------------------------------------------------------------------
@@ -2643,7 +2669,9 @@ const usage = `Usage:
                                            (with --json, the same list is the "fixes"
                                            array in every JSON run)
   node tools/check.mjs --shots <dir>       also save each page as <page>-390.png and
-                                           <page>-1440.png, and with a stand-in photo
+                                           <page>-1440.png, the first screen at each
+                                           width as <page>-<width>-first.png, and
+                                           with a stand-in photo
                                            in every photo slot <page>-390-photos.png
                                            and <page>-1440-photos.png, for looking at
                                            (needs the browser; the dir is created)
@@ -2710,8 +2738,8 @@ export const run = async (argv) => {
   const mode = di === -1 ? "site" : "design";
   const progress = readProgress();
   let folder = di !== -1 ? args[di + 1] : args.find((a, n) => !a.startsWith("-") && args[n - 1] !== "--shots" && args[n - 1] !== "--today" && args[n - 1] !== "--tier");
-  const stop = (id, name, msg) => {
-    if (json) console.log(JSON.stringify({ folder: folder ? path.relative(ROOT, path.resolve(folder)).split(path.sep).join("/") : null, mode, ready: false, blockers: 1, warnings: 0, pages: [], checks: [{ group: "Files", id, name, status: BLOCK, detail: msg, findings: [], page: null }] }, null, 2));
+  const stop = (id, name, msg, pages = []) => {
+    if (json) console.log(JSON.stringify({ folder: folder ? path.relative(ROOT, path.resolve(folder)).split(path.sep).join("/") : null, mode, ready: false, browserChecked: false, blockers: 1, warnings: 0, pages, checks: [{ group: "Files", id, name, status: BLOCK, detail: msg, findings: [], page: null }] }, null, 2));
     else console.log(`\n${msg}\n\n1 BLOCKER\n  - ${name}: not found`);
     return 1;
   };
@@ -2730,17 +2758,23 @@ export const run = async (argv) => {
 
   // --tier, then site.json, then PROGRESS.md, then brochure. A design folder is
   // held to the brochure rules unless --tier says otherwise.
-  let tier = "brochure";
-  if (tri !== -1) tier = tierName(args[tri + 1]);
-  else if (mode === "site") {
-    const fromSite = readSiteTier(folder);
-    const said = fromSite ?? progress.tier;
-    if (said !== null) {
-      tier = tierName(said);
-      if (!tier) {
-        console.error(`The tier "${said}" in ${fromSite !== null ? "site.json" : "PROGRESS.md"} is not a tier. Use brochure, showcase or interactive.`);
-        return 2;
+  let tier = tri !== -1 ? tierName(args[tri + 1]) : "brochure";
+  let siteConfig = {};
+  if (mode === "site") {
+    try {
+      siteConfig = readSiteConfig(folder);
+      if (tri === -1) {
+        const fromSite = Object.hasOwn(siteConfig, "tier");
+        const said = fromSite ? siteConfig.tier : progress.tier ?? "brochure";
+        tier = typeof said === "string" && tierName(said);
+        if (!tier) throw new Error(`Set the tier in ${fromSite ? "site.json" : "PROGRESS.md"} to brochure, showcase or interactive.`);
       }
+    } catch (err) {
+      // The hook allows early commits before there are pages. We already
+      // found index.html, so report the blocker against that existing site.
+      console.error(err.message);
+      if (json) stop("tier", "Website tier", err.message, [{ site: "/", file: "index.html" }]);
+      return 2;
     }
   }
 
@@ -2751,6 +2785,7 @@ export const run = async (argv) => {
     folder,
     mode,
     tier,
+    siteConfig,
     budget: TIER_BUDGETS[tier] ?? null,
     progress,
     today,
@@ -2760,7 +2795,7 @@ export const run = async (argv) => {
     html: home.html,
     tokens: home.tokens,
     files,
-    designReadme: findDesignReadme(mode, folder),
+    designReadme: findDesignReadme(mode, folder, siteConfig),
     fonts: fontCoverage(files, folder),
     shots: shotsDir && !noBrowser ? path.resolve(shotsDir) : null,
     shotFiles: [],

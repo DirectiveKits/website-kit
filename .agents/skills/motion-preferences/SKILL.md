@@ -81,8 +81,7 @@ All script is the site's own file, no library from another server, and a handful
 ## 6. Verify
 
 ```
-node tools/check.mjs --tier showcase --fixes      # CSS motion sites
-node tools/check.mjs --tier interactive --fixes   # canvas, loops, controls
+node tools/check.mjs --fixes
 ```
 
-The checker blocks animation with no reduced-motion block, blocks rapid loops, holds script and CSS to the tier budgets, and on the interactive tier warns when a canvas or animation loop has no `IntersectionObserver` or `visibilitychange` handling. Then by hand: emulate reduced motion and reload; switch tabs and confirm the loop stops; throttle the CPU four times and scroll. Anything that drops frames loses its animation; it does not get more code.
+For showcase and interactive sites the checker looks for a reduced-motion rule, blocks rapid loops and applies the tier budgets. For interactive sites it warns when a canvas or animation loop has no `IntersectionObserver` or `visibilitychange` handling. For every tier, emulate reduced motion and reload. Switch tabs to confirm loops stop. Throttle the CPU four times and scroll. Simplify or remove any animation that drops frames.

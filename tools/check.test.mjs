@@ -299,6 +299,29 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
   say("hours confirmed, a sample phone still there", c, "block");
   ok(hit(c, "0400 000 001") && !hit(c, "7am to 7pm"), `sample details: the wrong values were named (${(c?.findings ?? []).join(" | ")})`);
   fs.rmSync(ours);
+
+  // The owner's project can start from a showcase as well as a brochure.
+  fresh();
+  fs.mkdirSync(path.join(kit, "showcases", "example-studio"), { recursive: true });
+  fs.writeFileSync(path.join(kit, "showcases", "example-studio", "README.md"), "## Replace these\n\n| Sample | Change |\n|---|---|\n| Raven Audio | Business name |\n| Example Studio | Studio name |\n");
+  fs.writeFileSync(path.join(kit, "content", "brief.md"), "## Decisions\n\nTemplate: example-studio\n");
+  put("index.html", (h) => h.replace("</footer>", "<p>Raven Audio</p></footer>"));
+  say("the showcase's sample business", runIn(), "block");
+  put("index.html", (h) => h.replace("Raven Audio", "Custom Studio"));
+  say("the owner's business instead of the showcase's", runIn(), "pass");
+  fs.rmSync(path.join(kit, "content", "brief.md"));
+  const config = path.join(site, "site.json");
+  fs.writeFileSync(config, '{"tier":"interactive","template":"example-studio"}');
+  say("the Studio source name alone, before a brief", runIn(), "pass");
+  fs.writeFileSync(path.join(site, "app.js"), 'const downloadLabel = "Raven Audio";\n');
+  say("a sample in an imported calculator's script, before a brief", runIn(), "block");
+  fs.writeFileSync(path.join(site, "app.js"), 'const downloadLabel = "My shop";\n');
+  fs.writeFileSync(config, '{"template":"example-studio","brand":"Raven Audio"}');
+  say("a sample in an ordinary JSON field", runIn(), "block");
+  for (const template of ["../templates/bold-trade", "../content", "unknown-folder", ["example-studio"]]) {
+    fs.writeFileSync(config, JSON.stringify({ template }));
+    say("a missing or invalid Studio design", runIn(), "block");
+  }
   fs.rmSync(kit, { recursive: true, force: true });
 }
 
@@ -433,7 +456,9 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
   ok(fx.filter((f) => f.severity === "blocker").length >= b.blockers, `fixes: ${fx.length} entries for ${b.blockers} blockers`);
   ok(fx.every((f) => f.check && f.fix && "page" in f && "selector" in f), "fixes: an entry lacks check, page, selector or fix");
   ok(fx.some((f) => f.check === "href" && f.page === "/" && f.line === 30 && /about\//.test(f.fix)), "fixes: the page link without its slash lost its line or its fix");
-  ok(fx.some((f) => f.selector === "section#services div.hold p"), "fixes: a selector named in a finding was not lifted out");
+  // The home page's line lengths vary by installed font. The deliberately
+  // unstyled menu has a long paragraph on every platform with a browser.
+  if (b.browserChecked) ok(fx.some((f) => f.page === "/menu/" && f.check === "measure" && f.selector === "section#breakfast div.hold p"), "fixes: the unstyled menu paragraph lost its selector");
   const selectorFinding = fixList({ items: [{ status: "warn", id: "measure", page: "/", findings: ["1440px: section#services div.hold p is too narrow"] }] }, [{ site: "/" }]);
   ok(selectorFinding[0]?.selector === "section#services div.hold p", "fixes: a selector named in a finding was not lifted out");
   ok(!fx.some((f) => f.selector && !/[#.]/.test(f.selector)), "fixes: a selector with no id or class was reported");
@@ -587,6 +612,10 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
     const files = fs.existsSync(dir) ? fs.readdirSync(dir).sort() : [];
     for (const want of ["home-390.png", "home-1440.png", "about-390.png", "about-1440.png", "menu-390.png", "menu-1440.png", "404-390.png", "404-1440.png"]) ok(files.includes(want), `shots: ${want} was not written (${files.join(", ")})`);
     for (const f of files) ok(pngWidth(path.join(dir, f)) === Number(/-(390|1440)/.exec(f)[1]), `shots: ${f} is not a PNG of the width its name says`);
+    for (const [width, height] of [[390, 844], [1440, 900]]) {
+      const file = path.join(dir, `home-${width}-first.png`);
+      ok(fs.existsSync(file) && fs.readFileSync(file).readUInt32BE(20) === height, `shots: expected the first screen at ${width} by ${height}`);
+    }
     ok(s.out.shots.length === files.length, `shots: JSON lists ${s.out.shots.length} files, ${files.length} on disk`);
     const none = run(path.join(HERE, "fixtures", "good-site"));
     ok(Array.isArray(none.out.shots) && none.out.shots.length === 0, "shots: a run without --shots reported pictures");
@@ -891,6 +920,12 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
     ok(badRun.status === 2 && /site\.json/.test(badRun.stderr), `tier: a site.json tier that is not a tier should exit 2, got ${badRun.status}`);
     const flagOverBad = check(bad, "--no-browser", "--json", "--tier", "brochure");
     ok(flagOverBad.status !== 2, "tier: --tier should win even over an unreadable site.json tier");
+    for (const config of ['{"tier":', '[]', 'null', '{"tier":42}', '{"tier":null}', '{"tier":""}', '{"tier":["interactive"]}']) {
+      const r = run(tierSite({ "site.json": config }), ["--no-browser"]);
+      ok(r.code === 2 && !r.out.ready && !r.out.browserChecked && r.out.pages.length && status(r.out, "tier") === "block", `tier: broken site.json (${config}) must produce a readable blocker for the hook`);
+    }
+    const bom = run(tierSite({ "site.json": '\uFEFF{"tier":"interactive"}' }), ["--no-browser"]);
+    ok(bom.out.tier === "interactive" && find(bom.out, "controls-named"), "tier: a BOM must not drop the interactive controls checks");
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "kit-progress-"));
     made.push(root);
     ok(readProgress(root).tier === null, "tier: with no Tier line the progress tier should be null");
@@ -898,6 +933,32 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
     ok(readProgress(root).tier === "showcase", "tier: a Tier line in PROGRESS.md should be read");
     fs.writeFileSync(path.join(root, "PROGRESS.md"), "# Progress\n\nTier: _not yet_\n");
     ok(readProgress(root).tier === null, "tier: a Tier line that is _not yet_ should be read as none");
+
+    // Follow the two real entry points, with no --tier flag and no folder.
+    const kitTools = path.join(root, "tools");
+    fs.mkdirSync(kitTools);
+    for (const name of ["check.mjs", "strip-exif.mjs", "hook-gate.mjs"]) fs.copyFileSync(path.join(HERE, name), path.join(kitTools, name));
+    const inKit = (tool, args, input) => spawnSync(process.execPath, [path.join(kitTools, tool), ...args], { cwd: root, input, encoding: "utf8" });
+    const runDefault = () => JSON.parse(inKit("check.mjs", ["--json", "--no-browser"]).stdout);
+    const push = () => inKit("hook-gate.mjs", [], JSON.stringify({ tool_name: "Bash", tool_input: { command: "git push" } }));
+    for (const [build, out] of [["static", "site"], ["astro", "dist"]]) {
+      const folder = path.join(root, out);
+      fs.cpSync(goodDir, folder, { recursive: true });
+      const config = path.join(folder, "site.json");
+      fs.writeFileSync(path.join(root, "PROGRESS.md"), `Build: ${build}\nTier: interactive\n`);
+      fs.writeFileSync(config, '{"name":"My site"}');
+      ok(runDefault().tier === "interactive", `tier: ${build} reads the owner's choice when there is no site.json tier`);
+      fs.writeFileSync(config, '{"tier":"showcase"}');
+      const report = runDefault();
+      ok(report.tier === "showcase" && report.folder === out && find(report, "js-budget"), `tier: ${build} uses the declaration in its output folder`);
+      fs.writeFileSync(config, '{"tier":');
+      const broken = push();
+      ok(broken.status === 2 && /site\.json/.test(broken.stderr), `tier: ${build} with a damaged declaration must stop a push`);
+      fs.writeFileSync(config, '{}');
+      fs.writeFileSync(path.join(root, "PROGRESS.md"), `Build: ${build}\nTier: unknown\n`);
+      const invalid = push();
+      ok(invalid.status === 2 && /PROGRESS\.md/.test(invalid.stderr), `tier: ${build} with an unknown tier must stop a push`);
+    }
   }
 
   // The flashing rule reads shorthand and longhand, and leaves slow loops and finite ones alone.
@@ -1056,6 +1117,11 @@ document.addEventListener("visibilitychange", () => { on = !document.hidden; });
     mustBlock(run(throws, ["--tier", "interactive"]), "interactive-errors", "a click handler that throws");
     const logs = interactive({ "js/app.js": CALC_JS + 'console.error("calculator failed to start");\n' });
     mustBlock(run(logs, ["--tier", "interactive"]), "interactive-errors", "a console.error on load");
+    const network = interactive({ "site.json": '{"tier":"interactive"}', "js/app.js": CALC_JS + 'document.getElementById("go").addEventListener("click", () => { fetch("https://outside.invalid/data?private=owner").catch(() => {}); });\n' });
+    const offline = run(network);
+    mustBlock(offline, "live-requests", "a calculator which tries to send a request only when clicked");
+    const requests = find(offline.out, "live-requests", "/")?.findings?.join(" ") ?? "";
+    ok(requests.includes("outside.invalid") && !requests.includes("private=owner"), "a blocked request should name the destination without its query string");
 
     const over = run(interactive({ "js/app.js": CALC_JS + heavy(500000) }), ["--tier", "interactive", "--no-browser"]);
     expect(over.out, "js-budget", null, "block", "over the interactive raw budget");

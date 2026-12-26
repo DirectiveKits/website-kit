@@ -87,6 +87,32 @@ export const serveFolder = (folder) => async (route) => {
   const ext = path.extname(abs).toLowerCase();
   return route.fulfill({ status: 200, contentType: MIME[ext] || "application/octet-stream", body: fs.readFileSync(abs) });
 };
+
+// Use the same boundary for every pass, including clicks, popup windows and
+// screenshots. Observing a request after it leaves is too late. Only report
+// the destination origin, as a query string could contain private values.
+const localPage = async (browser, folder, opts, external = []) => {
+  const p = await browser.newPage({ ...opts, serviceWorkers: "block" });
+  const context = p.context();
+  const serve = serveFolder(folder);
+  const record = (url) => external.push(`${opts.viewport?.width ?? DESK}px: blocked a request to ${new URL(url).origin} outside the site`);
+  await context.route(/^https?:/i, (route) => {
+    const url = route.request().url();
+    if (url.startsWith(`${ORIGIN}/`)) return serve(route);
+    record(url);
+    return route.abort("blockedbyclient");
+  });
+  await context.routeWebSocket(/.*/, (socket) => {
+    record(socket.url());
+    return socket.close();
+  });
+  context.on("response", (r) => {
+    const u = r.url();
+    if (u.startsWith(`${ORIGIN}/`) && r.status() === 404) external.push(`${opts.viewport?.width ?? DESK}px: the page asked for ${new URL(u).pathname}, which is not in the folder`);
+  });
+  return p;
+};
+
 const PHONE = 390;
 const DESK = 1440;
 const MAX_PHONE_HEIGHT = 4500;
@@ -1282,19 +1308,20 @@ export const shotSlug = (site) => site.replace(/\.html$/i, "").replace(/^\/+|\/+
 
 const savePageShots = async (browser, page, ctx) => {
   const slug = shotSlug(page.site);
-  const serve = serveFolder(ctx.folder);
   for (const photos of [false, true]) {
     for (const width of [PHONE, DESK]) {
-      const p = await browser.newPage({ viewport: { width, height: width === DESK ? 900 : 844 }, deviceScaleFactor: 1 });
+      const p = await localPage(browser, ctx.folder, { viewport: { width, height: width === DESK ? 900 : 844 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
       try {
-        await p.route((u) => u.href.startsWith(`${ORIGIN}/`), serve);
         await p.goto(`${ORIGIN}${page.site}`, { waitUntil: "load" });
-        await p.emulateMedia({ reducedMotion: "reduce" });
         await settle(p);
         if (photos) {
           const slots = await p.evaluate(FILL_PHOTOS, PHOTO_URI);
           if (!slots.length) break;
           await settle(p);
+        } else {
+          const first = path.join(ctx.shots, `${slug}-${width}-first.png`);
+          fs.writeFileSync(first, await p.screenshot({ fullPage: false, type: "png" }));
+          ctx.shotFiles.push(first);
         }
         const file = path.join(ctx.shots, `${slug}-${width}${photos ? "-photos" : ""}.png`);
         fs.writeFileSync(file, await p.screenshot({ fullPage: true, type: "png" }));
@@ -1546,17 +1573,12 @@ const renderPage = async (browser, page, ctx) => {
   const soft = (status) => (full ? status : status === BLOCK ? WARN : status);
 
   const url = `${ORIGIN}${page.site}`;
-  const serve = serveFolder(ctx.folder);
+  const external = [];
   /** A page that sees the folder as a website, at the made-up origin. */
-  const newPage = async (opts) => {
-    const p = await browser.newPage(opts);
-    await p.route((u) => u.href.startsWith(`${ORIGIN}/`), serve);
-    return p;
-  };
+  const newPage = (opts) => localPage(browser, ctx.folder, opts, external);
   const probes = {};
   const plates = {};
   const pinnedPlates = {};
-  const external = [];
   let sticky = [];
   let photoStyles = [];
   let filledProbe = null;
@@ -1586,14 +1608,6 @@ const renderPage = async (browser, page, ctx) => {
 
   const openAt = async (width) => {
     const page = await newPage({ viewport: { width, height: width === DESK ? 900 : 844 }, deviceScaleFactor: 1 });
-    page.on("request", (r) => {
-      const u = r.url();
-      if (/^https?:/i.test(u) && !u.startsWith(`${ORIGIN}/`)) external.push(`${width}px: the page asked the internet for ${u.slice(0, 90)}`);
-    });
-    page.on("response", (r) => {
-      const u = r.url();
-      if (u.startsWith(`${ORIGIN}/`) && r.status() === 404 && u !== url) external.push(`${width}px: the page asked for ${u.slice(ORIGIN.length)}, which is not in the folder`);
-    });
     page.on("pageerror", (e) => external.push(`${width}px: a script on the page threw "${String(e).slice(0, 80)}"`));
     await page.goto(url, { waitUntil: "load" });
     await page.emulateMedia({ reducedMotion: "reduce" });

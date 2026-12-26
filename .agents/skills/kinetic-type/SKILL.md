@@ -64,7 +64,7 @@ The finished state is the default state. Gate every effect on `@media (prefers-r
 ## 5. Check
 
 ```
-node tools/check.mjs --tier showcase --fixes
+node tools/check.mjs --fixes
 ```
 
 Then capture the hero alone at 1440×900 and check the headline occupies a commanding share of the first screen (roughly a third of its height on a type-led page), that the telemetry line sits clearly smaller, and that nothing wraps into a one-word last line. Then at 1440 and 390, read the page aloud: does the hierarchy still work with the animation removed and the images missing? If the hero depends on a photograph arriving to make sense, the type has not done its job. Fix the top two flaws, run once more, and stop.

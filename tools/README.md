@@ -86,6 +86,7 @@ also saves what a visitor would see, for whoever is judging the look, into
 | File | What it is |
 |---|---|
 | `<page>-390.png`, `<page>-1440.png` | the whole page, as it is |
+| `<page>-390-first.png`, `<page>-1440-first.png` | the first screen alone, at 390 × 844 and 1440 × 900, with reduced motion |
 | `<page>-390-photos.png`, `<page>-1440-photos.png` | the same, with the checker's stand-in photograph in every photo slot; written only for a page that has photo slots |
 
 `<page>` is `home`, `404`, or the page's folder with slashes turned into
@@ -115,11 +116,14 @@ work in ten years if every tool here disappears.
 A site is held to one of three tiers. The tier changes which budgets apply and
 adds checks; it never removes a safety check.
 
-Where the tier comes from, first match wins: `--tier` on the command line, a
-`"tier"` field in `<folder>/site.json`, a `Tier: showcase` line in
-`PROGRESS.md` (the same pattern as `Build:`), then `brochure`. A name that is
-not one of the three stops the run with exit code 2, the same as a bad
-`--today`. A design folder checked with `--design` is a brochure unless
+Record the agreed choice on a line of its own in `PROGRESS.md`, for example
+`Tier: interactive`. The checker takes an explicit `--tier` first, then
+`"tier"` from the checked folder's `site.json`, then the progress line, then
+`brochure`. A file such as `{"tier":"interactive"}` travels with a standalone
+example. Keep it in sync if you copy one. For Astro use `public/site.json`
+so it lands in `dist/`. Broken JSON or a blank, non-text or unknown tier
+stops the run with exit code 2. The hook reads the same blocker.
+A design folder checked with `--design` is a brochure unless
 `--tier` is given; `site.json` and `PROGRESS.md` are not read for it. The
 `--json` output carries `"tier"`, and the printed header says `, showcase tier`
 for anything but a brochure.
@@ -161,8 +165,10 @@ changes the budgets and adds these:
 | `interactive-errors` | Browser: block on any `console.error` or uncaught exception while the page loads, while Tab is pressed a few times and while the first few buttons and tabs are pressed. |
 
 A few things stay as they are in every tier: the 2 MB ceiling on the folder,
-no CDN, no font from somebody else's server, and the focus-indicator check. A tier is chosen in `PROGRESS.md` or `site.json`, so the next session
-and the pre-commit hook read the same answer.
+no CDN, no font from somebody else's server, and the focus-indicator check.
+The browser intercepts outside HTTP and WebSocket requests during measurement
+and simulated interactions. The report names the destination when a button
+tries to contact another service. Test real links separately in the preview.
 
 ### Which folder
 
@@ -178,10 +184,14 @@ every page's canonical has to match once it is written.
 
 ### Two ways to run it
 
-**On a site**, the normal way: `node tools/check.mjs`. It reads which design the
-site was built from, off the `Template:` line under `## Decisions` in
-`content/brief.md`, so it can check that every sample name, number and address
-from that design has been replaced.
+**On a site**, run `node tools/check.mjs`. A Website Studio import records its
+starting design in `site.json`, for example
+`{"tier":"interactive","template":"marlow-roasters"}`. Otherwise the checker
+uses the `Template:` line under `## Decisions` in `content/brief.md`. It looks up
+that folder in `templates/` or `showcases/` and checks the sample details listed
+in its README. An imported design with an unreadable sample list stops the check.
+Only the source name in `site.json` is excluded from sample matching. Other
+fields, local scripts (including download text) and the sitemap are checked.
 
 **On a design**, with `--design`: the same checks, held to the library's bar
 rather than the owner's. Six checks are stricter here, because a design is

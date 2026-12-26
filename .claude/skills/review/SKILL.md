@@ -9,7 +9,7 @@ Checks first, taste second. Section 1 is a program and the gate: nothing goes li
 
 ## 1. The checker
 
-Run it before anything else, and fix every blocker before you look at the page:
+Run `node tools/check.mjs --json` after any required build. Verify the reported `tier` matches the agreed choice in `PROGRESS.md`. If they differ, check `site.json` in the actual output folder and correct the source. Keep the final run free of `--tier` overrides so the commit hook will run the same checks. Use the following for the repair list.
 
 ```
 node tools/check.mjs --fixes
@@ -48,6 +48,7 @@ Browser mode:
 - Check the browser console shows no errors.
 - Confirm the primary action is a link or button with readable text at every width.
 - Check the page is not wider than the viewport at phone width (`document.documentElement.scrollWidth > window.innerWidth` must be false). Put the window back to desktop width when done.
+- For showcase and interactive sites, check the first screens and the rest of the page against the approved concept using `visual-review`. Confirm the contact path with scripts disabled and content visibility with reduced motion. For visitor tools, try the brief's worked examples and boundary cases with keyboard and phone controls. Compare actual results to expected results and record both in `content/traceable.md`. A clean console alone cannot verify a calculation.
 
 Narrated mode: skip the look pass (no images), and there is no phone before deploy. Ask the owner to make the browser window as narrow as it goes and read back the first screen: heading, button text, anything cut off. Then ask them to click the main button, and the phone number if there is one, and say what happens. Section 1 covers the rest.
 
@@ -96,7 +97,7 @@ The list under "The design bar" in `templates/README.md`, answered yes or no abo
 4. **Structure means something.** No rule, number, border or label left where the information it encoded has been deleted.
 5. **Rhythm.** Section padding from the spacing scale, and no two adjacent sections sharing a background by accident after a deletion.
 6. **Contact within reach.** The primary action is visible in the first screen at 375px and again at the end.
-7. **States.** Hover and focus designed, not browser defaults; `prefers-reduced-motion` respected; at most one motion moment.
+7. **States.** Hover and keyboard focus are visible. Respect `prefers-reduced-motion`. Limit brochures to one motion moment. For richer sites follow `motion-preferences` and the approved concept.
 8. **A second page carries the memorable thing at a smaller scale.** Its title band is recognisably this design's, and the current page is marked in the nav in the design's own way, keyed on `aria-current="page"` rather than a browser default.
 9. **The 404 is designed.** It opens on the title band in the business's own voice, gives the primary action and the way home, and would not embarrass them if a customer landed on it.
 

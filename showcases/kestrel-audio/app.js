@@ -194,11 +194,11 @@
 
     var READ = {
       "0": { flat: "±1.2 dB", phase: "4°", di: "6.2 dB", sweet: "1.4 m",
-        text: "On axis the response holds within 1.2 dB from 34 Hz to 28 kHz." },
+        text: "On axis the model stays within 1.2 dB from 45 Hz to 20 kHz." },
       "30": { flat: "±2.0 dB", phase: "9°", di: "6.4 dB", sweet: "2.2 m",
-        text: "Thirty degrees off axis the top octave eases down by about three decibels and the balance stays intact." },
+        text: "At 30° the curve falls to −2.5 dB at 10 kHz. The dotted line shows the on-axis response." },
       "60": { flat: "±4.3 dB", phase: "22°", di: "6.9 dB", sweet: "3.1 m",
-        text: "Sixty degrees off axis the top end falls gently while the room adds its own low-frequency lift and dip." }
+        text: "At 60° the top end falls to −11 dB at 20 kHz. The dotted line shows the on-axis response." }
     };
 
     var fmtHz = function (f) { return String(Math.round(f)).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + " Hz"; };
@@ -226,12 +226,13 @@
         hud.freq.textContent = fmtHz(df);
         hud.resp.textContent = fmtDb(db);
       }
-      hud.disp.textContent = AXLAB[axis];
       return db;
     };
 
     var announce = function () {
-      var db = dbAtY(yAt(segs, X(tf)));
+      // Announce the selected response, even during the visual transition.
+      var db = dbAtY(yAt(spline(CURVES[axis]), X(tf)));
+      hud.disp.textContent = AXLAB[axis];
       plot.setAttribute("aria-valuenow", String(Math.round(tf)));
       plot.setAttribute("aria-valuetext", fmtHz(tf) + ", " + fmtDb(db) + ", " + AXLAB[axis]);
     };
@@ -262,13 +263,17 @@
       var from = cur.slice(), to = CURVES[k], t0 = 0, id = ++job, n = F.length;
       axis = k;
       if (window.history && history.replaceState) {
-        try { history.replaceState(null, "", location.pathname + "?axis=" + k + location.hash); } catch (x) { /* ignore */ }
+        try {
+          var url = new URL(location.href);
+          url.searchParams.set("axis", k);
+          history.replaceState(history.state, "", url);
+        } catch (x) { /* the chart also works without history access */ }
       }
       Array.prototype.forEach.call(pills, function (b) {
         b.setAttribute("aria-pressed", b.getAttribute("data-axis") === k ? "true" : "false");
       });
       ghost.classList.toggle("on", k !== "0");
-      show(k); announce();
+      show(k); announce(); audFreq(tf);
       if (calm.matches) { cur = to.slice(); paint(); readout(); return; }
       var step = function (t) {
         if (id !== job) return;
@@ -276,7 +281,8 @@
         var u = Math.min((t - t0) / 650, 1), e = 1 - Math.pow(1 - u, 3), i;
         for (i = 0; i < n; i++) cur[i] = from[i] + (to[i] - from[i]) * e;
         paint(); readout();
-        if (u < 1) requestAnimationFrame(step);
+        if (u < 1 && !calm.matches) requestAnimationFrame(step);
+        else if (u < 1) { cur = to.slice(); paint(); readout(); }
       };
       requestAnimationFrame(step);
     };
@@ -310,17 +316,21 @@
       else if (k === "PageDown") setF(tf / 2);
       else if (k === "Home") setF(20);
       else if (k === "End") setF(20000);
-      else if (k === " " || k === "Enter") { if (tone && !tone.hidden) toggleTone(); }
+      else if (k === "Escape") audStop();
       else return;
       e.preventDefault();
     });
 
     /* Opt-in reference tone: one sine through one gain stage, off until asked for. */
-    var ac = null, osc = null, gn = null, on = false;
+    var ac = null, osc = null, gn = null, on = false, stopTimer;
+    var level = function (f) {
+      var db = dbAtY(yAt(spline(CURVES[axis]), X(f)));
+      return 0.025 * Math.pow(10, db / 20);
+    };
     var setLabel = function () {
       if (!tone) return;
       tone.classList.toggle("is-on", on);
-      tone.textContent = on ? "Stop" : "Audition " + fmtK(tf);
+      tone.textContent = on ? "Stop tone" : "Play " + fmtK(tf);
     };
     var audFreq = function (f) {
       if (!on) return;
@@ -328,6 +338,7 @@
       p.cancelScheduledValues(t);
       p.setValueAtTime(p.value, t);
       p.exponentialRampToValueAtTime(f, t + 0.05);
+      gn.gain.setTargetAtTime(level(f), t, 0.02);
     };
     var audStart = function () {
       var AC = window.AudioContext || window.webkitAudioContext, t;
@@ -337,12 +348,15 @@
       t = ac.currentTime;
       osc = ac.createOscillator(); gn = ac.createGain();
       osc.type = "sine"; osc.frequency.setValueAtTime(tf, t);
-      gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(0.08, t + 0.06);
+      gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(level(tf), t + 0.06);
       osc.connect(gn); gn.connect(ac.destination); osc.start(t);
+      osc.stop(t + 5.1);
+      stopTimer = setTimeout(audStop, 5000);
       on = true; setLabel();
     };
     var audStop = function () {
       if (!on) return;
+      clearTimeout(stopTimer);
       var t = ac.currentTime, o = osc, g = gn;
       g.gain.cancelScheduledValues(t);
       g.gain.setValueAtTime(g.gain.value, t);
@@ -355,6 +369,7 @@
     if (tone) {
       if (window.AudioContext || window.webkitAudioContext) {
         tone.hidden = false;
+        doc.getElementById("tone-note").hidden = false;
         tone.addEventListener("click", toggleTone);
         doc.addEventListener("visibilitychange", function () { if (doc.hidden) audStop(); });
         window.addEventListener("pagehide", audStop);

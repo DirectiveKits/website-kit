@@ -37,6 +37,13 @@ jobs:
           npx --yes playwright install --with-deps chromium
       - name: The checker keeps its promises
         run: node tools/check.test.mjs
+      - name: Studio imports and working examples
+        if: github.repository == 'DirectiveKits/website-kit'
+        run: |
+          node --test tests/studio.test.mjs
+          node tests/showcases.e2e.mjs
+          node tools/check.mjs showcases/kestrel-audio
+          node tools/check.mjs showcases/marlow-roasters
       # Designs are independent, so they run side by side, as many as the
       # runner has cores up to three, each into its own log. The logs are
       # printed afterwards, one group per design in a stable order, and the

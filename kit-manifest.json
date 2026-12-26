@@ -21,6 +21,8 @@
     ".gitignore",
     ".agents/skills",
     ".claude/skills",
+    ".claude-plugin/plugin.json",
+    ".claude-plugin/marketplace.json",
     ".claude/launch.json",
     ".claude/settings.json",
     ".github/workflows",
@@ -37,6 +39,8 @@
     "templates/ink",
     "templates/whistle",
     "templates/daybook",
+    "showcases/kestrel-audio",
+    "showcases/marlow-roasters",
     "tools",
     "tools/generator"
   ],

@@ -36,7 +36,7 @@ Check each concept's first screen at 1440 by itself, not only in the side-by-sid
 
 ## 2. Build them cheaply
 
-Each concept is the hero plus the next two sections, in one `content/concepts/<name>/index.html` with its own `styles.css`. Same rules as the real site, so nothing is thrown away: system or self-hosted fonts only, no CDN, no framework, relative links, real copy from the brief. Start from the nearest design in `templates/` and move it, never from an empty file.
+Each concept is the hero plus the next two sections, in one `content/concepts/<name>/index.html` with its own `styles.css`. Use system or self-hosted fonts, relative links and real copy from the brief. Start from the closest design in `templates/` or `showcases/`. For an interactive concept include a working example of the main visitor action.
 
 Spend about a tenth of the effort of a full build. If a concept needs more than about 120 lines of CSS to be legible, it is too fancy for a preview.
 
@@ -45,7 +45,7 @@ Spend about a tenth of the effort of a full build. If a concept needs more than 
 Serve `content/concepts/` on its own port (never the project root; it would serve `.env`). With a browser, capture each concept at 1440 and 390 pixels, full first screen plus the two sections, and lay them out beside one another:
 
 ```
-node tools/check.mjs --shots /tmp/concept-shots --design content/concepts/<name>
+node tools/check.mjs --shots /tmp/concept-shots/<name> --design content/concepts/<name> --tier <agreed-tier>
 ```
 
 If the checker will not read a concept folder as a design, take the same two widths from the browser by hand; the point is the side-by-side, not the tool.

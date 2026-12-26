@@ -5,13 +5,39 @@ A flagship **showcase-tier** site for a fictional product, the Kestrel K-01 refe
 - **Art direction:** obsidian and tungsten. Ground `#0b0c0e`, raised `#121418` / `#171a20`, ink `#f2efe9`, one amber `#e59b4c` (text `#f3b875`), hairlines at 8% white, a faint SVG film grain.
 - **Type:** Saira (display) and Atkinson Hyperlegible (body), SIL OFL subsets self-hosted, licences alongside. Nothing is fetched from another server.
 - **Pages:** `/` (cinema hero with a canvas wave field, waveguide chapter, dispersion explorer, audition band), `/specs/` (every measurement and a response curve), `404.html`.
-- **No backend:** booking is a plain `mailto:` and `tel:` link.
+- **No backend.** The example demonstrates a product without routing enquiries, calls or bookings to another business.
 
-## Behaviour
+## Replace these
 
-- **Wave field:** a canvas of standing-wave ribbons in the hero that leans toward the pointer and shifts with scroll. It stops when the hero is off screen, when the tab is hidden, and for `prefers-reduced-motion: reduce` (one still frame is drawn instead).
-- **Dispersion explorer:** three listening axes (0, 30, 60 degrees) tween a modelled response curve and four readouts. With JavaScript off, the on-axis curve and readouts are in the HTML and the switch is hidden with a note.
-- **CSS motion** is gated by `prefers-reduced-motion: no-preference`, transform only, and nothing starts invisible.
+| Sample | Where |
+|---|---|
+| Kestrel Acoustics | Wordmark, metadata, footer and favicon |
+| kestrel-acoustics.pages.dev | Canonical links, sharing, robots and sitemap |
+| K-01 | Product model, alt text and specifications |
+| Hear the room disappear. | Hero and sharing copy |
+| 14 Foundry Quay | Studio details and every footer |
+| Private suite, Clerkenwell | Second listening room |
+| 116 dB | Hero and peak output in the specifications |
+| £4,800 | Price per pair on both pages |
+| 30-day room trial | Trial offer |
+
+Use verified data for every claim and curve, replace the illustrative images, and supply the business's own contact details. Copy the working pages to `site/` and leave this example intact. The root-relative 404 is for a standalone host.
+
+## Optional sections
+
+Keep `hero`, `engineering`, `dispersion` and `audition` together. Each has a direct link in the navigation or the product story. If a product has no listening rooms, replace `audition` with its real next step and update those links.
+
+## Motion
+
+- The heading rises once, content moves into view as you scroll, and buttons change colour on hover. All three effects require a preference for normal motion.
+- **Wave field.** A canvas draws pressure fronts from the speaker. It pauses off screen and in hidden tabs. Reduced motion draws a still frame, disables parallax, removes transitions and skips scroll reveals.
+- **Dispersion explorer.** Try `?axis=60#dispersion`. Select a listening position, then drag the chart or use the arrow keys to scrub the frequency. Shift takes larger steps. Home and End move to the ends of the range. The dotted line compares each modelled response with the on-axis curve. With JavaScript off the initial curve and figures remain visible.
+- **Tone.** The play button generates a quiet five-second sine wave locally. It follows the selected frequency and modelled gain and stops when the panel leaves the screen. Start at low volume. The result depends on the visitor's speakers.
+
+## Social card
+
+- Ground: bg
+- Device: bar
 
 ## Check it
 
@@ -22,6 +48,5 @@ node tools/check.mjs --tier showcase --shots /tmp/kestrel showcases/kestrel-audi
 
 ## Notes
 
-- Contact addresses are placeholders on `kestrelacoustics.co`; replace them before publishing.
-- `og:url`, canonical and the sitemap use a placeholder `pages.dev` host; set the real address on deploy.
-- `images/social-card.png` and `apple-touch-icon.png` are the kit's earlier stand-ins and still show the old palette; redraw with `node tools/social-card.mjs` when the browser tooling is available.
+- Run `node tests/showcases.e2e.mjs` to exercise both examples in a browser.
+- Set the real host before deploying and regenerate the share card and icon with `node tools/social-card.mjs` in the owner's project.

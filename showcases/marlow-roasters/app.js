@@ -8,15 +8,34 @@
   var round1 = function (n) { return Math.round(n * 10) / 10; };
   var money = function (n) { return "$" + n.toLocaleString("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   var clock = function (s) { return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); };
-  var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var calm = motion.matches;
   var query = new URLSearchParams(location.search);
+  var integer = function (key, lo, hi, fallback) {
+    var n = Number(query.get(key));
+    return Number.isInteger(n) && n >= lo && n <= hi ? n : fallback;
+  };
+  // Keep the visitor's working copy local. Read the visible figures so an
+  // exported recipe or estimate can never disagree with the calculator.
+  var save = function (name, lines) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/plain;charset=utf-8" }));
+    a.download = "marlow-" + name + ".txt";
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 30000);
+  };
+  var figures = function (selector) {
+    return all(selector + " > div").map(function (row) {
+      return row.querySelector("dt").textContent + "   " + row.querySelector("dd").textContent;
+    });
+  };
 
   // Keep one query value in the address bar: default values leave the address clean.
   var sync = function (key, value, fallback) {
     try {
       var u = new URL(location.href);
       if (value === fallback) u.searchParams.delete(key); else u.searchParams.set(key, value);
-      history.replaceState(null, "", u.pathname + u.search + u.hash);
+      history.replaceState(history.state, "", u.pathname + u.search + u.hash);
     } catch (e) { /* the page works without an address update */ }
   };
   var put = function (el, html) { if (el.innerHTML !== html) el.innerHTML = html; };
@@ -69,13 +88,12 @@
         st: [["Bloom", 0, 0.1], ["Brew", 0.1, 0.7], ["Pulse", 0.6, 1], ["Drawdown", 0.8, 1]] }
     };
     var roasts = { light: { name: "light roast", dt: 0, dc: 0 }, medium: { name: "medium roast", dt: -2, dc: 2 } };
-    var s = { m: "pourover", r: "light", n: 2 };
+    var s = { m: "pourover", r: "light", n: integer("cups", 1, 8, 2) };
     var T = { t: 0, run: false, started: false, done: false, last: 0, timer: 0, shown: -1 };
     var total = 180, fill = 0.4, water = 500;
     var bars = all("li", $("bar")), stages = all("li", $("stages"));
     var up = $("cups-up"), dn = $("cups-dn"), go = $("t-go"), clk = $("clock"), vcap = $("vcap");
     var groups = all(".vm", vessel);
-    var plunger = vessel.querySelector(".plunger");
     var label = function () { return "Start " + clock(total) + " timer"; };
 
     // The state of the vessel at time t (seconds): water poured so far, how far the final stage has run, which stage is on.
@@ -115,7 +133,8 @@
         li.classList.toggle("on", on);
         stages[i].classList.toggle("on", on);
       });
-      vcap.textContent = T.done ? "Done" : T.started ? m.st[live.i][0] : "Ready";
+      var status = T.done ? "Done" : T.started ? (T.run ? "" : "Paused · ") + m.st[live.i][0] : "Ready";
+      if (vcap.textContent !== status) vcap.textContent = status;
     };
 
     var stop = function () {
@@ -123,7 +142,8 @@
       if (calm) clearTimeout(T.timer); else cancelAnimationFrame(T.timer);
     };
     var tick = function (now) {
-      T.t = Math.min(total, T.t + (now - T.last) / 1000);
+      if (!T.run) return;
+      T.t = Math.min(total, T.t + Math.max(0, now - T.last) / 1000);
       T.last = now;
       if (T.t >= total) { stop(); T.done = true; go.textContent = label(); paint(); return; }
       paint();
@@ -141,6 +161,12 @@
       paint(); next();
     };
     var pause = function () { stop(); go.textContent = "Resume"; paint(); };
+    motion.addEventListener("change", function () {
+      var running = T.run;
+      if (running) stop();
+      calm = motion.matches;
+      if (running) begin();
+    });
     var reset = function () {
       stop();
       T.t = 0; T.started = false; T.done = false; T.shown = -1;
@@ -159,6 +185,7 @@
 
     var brew = function () {
       var m = methods[s.m], r = roasts[s.r], n = s.n;
+      var shots = s.m === "espresso";
       var dose = round1(m.dose * n);
       water = Math.round(m.water * n);
       total = Math.min(m.max, m.base + m.per * (n - 1));
@@ -169,7 +196,10 @@
       dn.disabled = n <= 1;
       $("r-cap").textContent = m.name + ", " + r.name + ", " + n + (n === 1 ? " cup" : " cups");
       put($("r-dose"), dose + " <small>g</small>");
-      put($("r-water"), water + " <small>ml</small>");
+      $("r-fluid").textContent = shots ? "Total yield" : "Water";
+      $("r-duration").textContent = shots ? "Time per shot" : "Total time";
+      put($("r-water"), water + (shots ? " <small>g</small>" : " <small>ml</small>"));
+      put($("r-schedule"), shots ? "Shot schedule <span>yield per 18 g dose</span>" : "Pour schedule <span>running total of water</span>");
       put($("r-ratio"), "1 : " + round1(m.water / m.dose).toFixed(1));
       put($("r-grind"), (m.clicks + r.dc) + " <small>clicks</small>");
       put($("r-temp"), (m.temp + r.dt) + " <small>°C</small>");
@@ -177,19 +207,31 @@
       m.st.forEach(function (x, i) {
         var end = i < 3 ? m.st[i + 1][1] : 1;
         bars[i].style.setProperty("--f", (end - x[1]).toFixed(4));
-        stages[i].innerHTML = "<span class=\"mono t\">" + clock(Math.round(total * x[1])) + "</span><b>" + x[0] + "</b><span class=\"mono\">" + Math.round(water * x[2]) + " ml</span>";
+        var target = Math.round((shots ? m.water : water) * x[2]) + (shots ? " g" : " ml");
+        stages[i].innerHTML = "<span class=\"mono t\">" + clock(Math.round(total * x[1])) + "</span><b>" + x[0] + "</b><span class=\"mono\">" + target + "</span>";
       });
-      groups.forEach(function (g) { g.hidden = g.getAttribute("data-m") !== s.m; });
+      // SVG groups do not reflect .hidden to an attribute like HTML does.
+      groups.forEach(function (g) { g.toggleAttribute("hidden", g.getAttribute("data-m") !== s.m); });
       vessel.setAttribute("aria-label", m.label);
       reset();
     };
 
-    var setMethod = group($("method-seg"), function (v) { s.m = v; brew(); sync("method", v, "pourover"); });
-    group($("roast-seg"), function (v) { s.r = v; brew(); });
-    up.addEventListener("click", function () { s.n = clamp(s.n + 1, 1, 8); brew(); });
-    dn.addEventListener("click", function () { s.n = clamp(s.n - 1, 1, 8); brew(); });
+    var setMethod = group($("method-seg"), function (v) { if (s.m !== v) { s.m = v; brew(); sync("method", v, "pourover"); } });
+    var setRoast = group($("roast-seg"), function (v) { if (s.r !== v) { s.r = v; brew(); sync("roast", v, "light"); } });
+    var cups = function (n) { s.n = clamp(n, 1, 8); brew(); sync("cups", s.n, 2); };
+    up.addEventListener("click", function () { cups(s.n + 1); });
+    dn.addEventListener("click", function () { cups(s.n - 1); });
     var wantMethod = query.get("method");
     if (wantMethod && methods[wantMethod] && setMethod(wantMethod)) s.m = wantMethod;
+    if (setRoast(query.get("roast"))) s.r = query.get("roast");
+    $("save-recipe").addEventListener("click", function () {
+      var schedule = stages.map(function (stage) {
+        return all("span, b", stage).map(function (part) { return part.textContent; }).join("   ");
+      });
+      save(s.m, [document.querySelector(".mast .mark").textContent, $("r-cap").textContent, ""].concat(
+        figures(".read"), "", $("r-schedule").textContent, schedule, "", "Website Kit demonstration recipe"
+      ));
+    });
     brew();
   }
 
@@ -213,8 +255,15 @@
         : v < 50 ? "Roasted Tuesday and Friday, dispatched the next morning."
         : "Roasted Tuesday, Thursday and Friday, dispatched the next morning.";
     };
-    kg.addEventListener("input", est);
-    group($("fmt-seg"), function (v) { adj = Number(v); est(); });
+    kg.value = integer("kg", 5, 80, 20);
+    kg.addEventListener("input", function () { est(); sync("kg", kg.value, "20"); });
+    var setFormat = group($("fmt-seg"), function (v) { adj = Number(v); est(); sync("format", v, "0"); });
+    if (setFormat(query.get("format"))) adj = Number(query.get("format"));
+    $("save-quote").addEventListener("click", function () {
+      save("estimate", [document.querySelector(".mast .mark").textContent, kg.value + " kg a week · Melbourne · AUD", ""].concat(
+        figures(".est"), "", "Fictional estimate for a Website Kit demonstration. No order was placed."
+      ));
+    });
     est();
   }
 })();

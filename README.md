@@ -1,12 +1,14 @@
 # Directive Website Kit
 
-![The first nine finished designs, then the Tempo preview on a laptop: one headline is changed, the checker says the design is ready, and undo puts the old headline back.](docs/demo.gif)
-
 **Build and keep a website with your AI coding agent, as plain files you own.**
 
-From a crisp local-business brochure, to a standout brand showcase, to an interactive site that runs entirely in the visitor's browser: you get ordinary HTML, CSS and a little self-hosted JavaScript, in a folder on your computer. Preview before it goes live. Undo any change. Keep the files, the hosting and the logins in your name, with no lock-in. Hosting on Cloudflare's free plan costs nothing.
+Start with a business page, a product story or a tool your visitors can use. Try the [Kestrel speaker response chart](showcases/kestrel-audio/) or the [Marlow coffee calculator](showcases/marlow-roasters/). Both run locally. Open the example's `index.html` in a browser.
 
 This is a guided kit for Claude Code, the Claude desktop app and Codex. It is free and open source (MIT). Ten distinctive designs are included. A checker runs in a real browser before anything is published. When you want to change the hours next month, you open the same folder and say what changed.
+
+**Already have a Website Studio ZIP?** [Bring your draft into this kit](docs/studio.md). Your words and colours carry over. The checker looks for fictional details on every page before you publish.
+
+![An edit to a headline in the Tempo design, its browser check and the previous version restored.](docs/demo.gif)
 
 ## Three tiers, one checker
 

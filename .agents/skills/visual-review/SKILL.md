@@ -7,27 +7,19 @@ description: "Craft skill: an honest, ruthless visual critique before the owner 
 
 You built the page, so you cannot see it. This skill reads it as a stranger would, finds the flaws that matter, fixes them, and stops. It sits between `build` and `review`: it is taste, where `review` is the gate. It never replaces the checker, and the checker never replaces it.
 
-Read `content/art-direction.md` (the banned list especially) and the design's own README first.
+Read the design's README and any approved `content/art-direction.md` first.
 
 ## 1. Capture
 
 ```
 node tools/check.mjs --shots /tmp/shots
-node tools/check.mjs --tier showcase --shots /tmp/shots-showcase    # showcase sites
-node tools/check.mjs --tier interactive --shots /tmp/shots-interactive  # interactive sites
 ```
 
-Use the tier the site is actually on. You get `<page>-1440.png`, `<page>-390.png` and the same with a stand-in photograph in every slot. Open every image, every page. For motion, also capture the page with JavaScript disabled and with `prefers-reduced-motion: reduce` emulated, and look at both. In narrated mode, with no image reading, ask the owner to open the page at a wide window and a narrow one and describe the first screen, then lean on the checker's measurements.
+Use a private temporary folder and the site's recorded tier. The checker saves full pages, first screens and any photo-slot previews with reduced motion. For movement also look at the page with motion enabled and separately with JavaScript disabled.
 
 ### Mandatory: the above-the-fold hero shot
 
-A full-page strip, zoomed out, hides exactly what a visitor sees first. Before anything else, on every page that has a hero, capture **the first screen alone at 1440×900** (viewport only, not full page; no scrolling) and open it at full size:
-
-```
-node tools/check.mjs --tier showcase --shots /tmp/shots-showcase   # use the site's own tier
-```
-
-If the checker's `<page>-1440.png` is a full-page strip, crop or re-take the top 900px from the browser at a 1440×900 viewport. Also take 390×844 for the phone first screen. A review that never looked at the hero at this size has not happened. Without image reading, ask the owner to maximise the window and describe exactly what they see before scrolling.
+Open `<page>-1440-first.png` at 1440×900 and `<page>-390-first.png` at 390×844 first. Then open `<page>-1440.png`, `<page>-390.png` and any `-photos.png` versions to judge the whole composition. Without image reading, ask the owner to describe the first screen before scrolling at both a wide and a narrow window.
 
 ## 2. Audit in this order
 
@@ -88,7 +80,7 @@ When the pass is done, run:
 node tools/check.mjs --fixes
 ```
 
-(with `--tier` when the site is not brochure) and fix every blocker. Then hand to `review`.
+Fix every blocker and verify the checker used the agreed tier. Then hand to `review`.
 
 ## 5. Tell the owner the truth
 

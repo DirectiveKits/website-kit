@@ -35,13 +35,15 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FIXTURES = path.join(REPO, "tests", "fixtures", "new-owner");
 const NODE = process.execPath;
+// Git for Windows understands /dev/null but rejects Node's \\.\nul path.
+const EMPTY_CONFIG = process.platform === "win32" ? "/dev/null" : os.devNull;
 
 // A synthetic identity that only ever lives in the throwaway folders.
 const IDENTITY = { name: "Kit E2E", email: "e2e@kit-test.localdomain" };
 const GIT_ENV = {
   ...process.env,
-  GIT_CONFIG_GLOBAL: os.devNull,
-  GIT_CONFIG_SYSTEM: os.devNull,
+  GIT_CONFIG_GLOBAL: EMPTY_CONFIG,
+  GIT_CONFIG_SYSTEM: EMPTY_CONFIG,
   GIT_TERMINAL_PROMPT: "0",
   GIT_AUTHOR_NAME: IDENTITY.name,
   GIT_AUTHOR_EMAIL: IDENTITY.email,
@@ -206,7 +208,13 @@ const copyKit = (dest, files) => {
   // copy's own .gitignore line (node_modules/) is what keeps it out of git.
   const nm = path.join(dest, "node_modules");
   fs.mkdirSync(nm);
-  for (const e of fs.readdirSync(path.join(REPO, "node_modules"))) fs.symlinkSync(path.join(REPO, "node_modules", e), path.join(nm, e));
+  for (const e of fs.readdirSync(path.join(REPO, "node_modules"))) {
+    const source = path.join(REPO, "node_modules", e);
+    const target = path.join(nm, e);
+    if (process.platform !== "win32") fs.symlinkSync(source, target);
+    else if (fs.statSync(source).isDirectory()) fs.symlinkSync(source, target, "junction");
+    else fs.copyFileSync(source, target);
+  }
 };
 
 // ---------------------------------------------------------------------------
@@ -587,7 +595,11 @@ const runFixture = async (fx, opts, shared) => {
 
     await step("6 html-validate", (t) => {
       if (opts.skipValidate) return t.skip("skipped on request (offline run)");
-      const r = run("npx", ["--yes", "html-validate@11", "site/**/*.html"], { cwd: owner, env: process.env, timeout: 300000 });
+      // Execute the CLI directly on Windows, where npx.cmd needs a shell.
+      const npx = process.platform === "win32"
+        ? [NODE, path.join(process.env.npm_execpath ? path.dirname(process.env.npm_execpath) : path.join(path.dirname(NODE), "node_modules/npm/bin"), "npx-cli.js")]
+        : ["npx"];
+      const r = run(npx[0], [...npx.slice(1), "--yes", "html-validate@11", "site/**/*.html"], { cwd: owner, env: process.env, timeout: 300000 });
       t.ok(r.code === 0, `html-validate exited ${r.code}:\n${tail(r.out, 30, 3000)}`);
     });
 
