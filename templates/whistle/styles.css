@@ -448,7 +448,7 @@ a { color: inherit; }
 
 .fee__note { margin: 0; color: var(--muted); max-width: 58ch; }
 
-.fees__after { max-width: 56ch; }
+.fees__after { max-width: 52ch; }
 
 /* ---------- the four steps ---------- */
 /* The only sequence on the page, so the only numerals. They sit astride a
@@ -748,7 +748,7 @@ a { color: inherit; }
   .shot--wide { max-width: 45rem; }
   #how .steps { max-width: 40rem; }
   #how .shot--wide { max-width: none; }
-  #how .hollow__note { max-width: 33rem; }
+  #how .hollow__note { max-width: 30rem; }
 
   .shot--wide img { border-radius: var(--r-stadium); }
 
