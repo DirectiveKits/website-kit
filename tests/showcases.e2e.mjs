@@ -11,7 +11,7 @@ const serve = serveFolder(fileURLToPath(new URL("../", import.meta.url)));
 const browser = await chromium.launch();
 const errors = [];
 const open = async (name, search, options = {}) => {
-  const base = ORIGIN + "/showcases/" + name + "/";
+  const base = ORIGIN + (name === "bold-trade" ? "/templates/" : "/showcases/") + name + "/";
   const page = await browser.newPage({
     viewport: { width: 1280, height: 800 }, reducedMotion: "reduce",
     serviceWorkers: "block", ...options,
@@ -140,6 +140,14 @@ async function marlow() {
 }
 
 try {
+  const brochure = await open("bold-trade", "");
+  for (const width of [320, 390, 768, 991, 992, 1024, 1100, 1280, 1440]) {
+    await brochure.setViewportSize({ width, height: 844 });
+    await brochure.evaluate(async () => { await document.fonts.ready; });
+    const scroll = await brochure.evaluate(() => document.documentElement.scrollWidth);
+    assert.ok(scroll <= width, `Bold Trade at ${width}px needs ${scroll}px`);
+  }
+  await brochure.close();
   await kestrel();
   await marlow();
   for (const name of ["marlow-roasters", "kestrel-audio"]) {
