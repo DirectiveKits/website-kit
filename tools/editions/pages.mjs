@@ -33,7 +33,8 @@ function page(input, kind, demo, error) {
   const d = Object.fromEntries(Object.keys(limits).map(k=>[k,escape(input[k])]));
   const root = error ? '/' : '';
   const contact = demo ? root+'#example' : (d.contact.includes('@')?'mailto:'+d.contact:'tel:'+d.contact.replace(/[ ()-]/g,''));
-  const title = (error ? 'Page not found' : d.practice)+' · '+d.brand;
+  const title = error ? 'Page not found · '+d.brand :
+    input.practice.length + input.brand.length + 3 <= 60 ? d.practice+' · '+d.brand : d.brand;
   const description = error ? 'This page could not be found. Return to '+d.brand+' or get in touch.' : d.intro;
   const plate = `<img class="plate" src="plate.svg" width="800" height="800" alt="" fetchpriority="high">`;
   const details = `<div class="copy"><p>${d.intro}</p><a class="action" href="${contact}">${d.action}<span aria-hidden="true">↗</span></a></div>`;
@@ -53,7 +54,7 @@ function page(input, kind, demo, error) {
   const story = `<section id="about"><div class="wrap">
   <h2>${d.storyTitle}</h2><p>${d.story}</p>
 </div></section>`;
-  return `<!doctype html>
+  return `<!DOCTYPE html>
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
