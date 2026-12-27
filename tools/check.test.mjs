@@ -13,7 +13,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { locationIn, stripped } from "./strip-exif.mjs";
-import { fixList, neverPublishValues, sameWords, theseAreOursValues, withoutCssComments, withoutHtmlComments } from "./check.mjs";
+import { fixList, fastLoops, neverPublishValues, readProgress, sameWords, theseAreOursValues, withoutCssComments, withoutHtmlComments } from "./check.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -299,6 +299,29 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
   say("hours confirmed, a sample phone still there", c, "block");
   ok(hit(c, "0400 000 001") && !hit(c, "7am to 7pm"), `sample details: the wrong values were named (${(c?.findings ?? []).join(" | ")})`);
   fs.rmSync(ours);
+
+  // The owner's project can start from a showcase as well as a brochure.
+  fresh();
+  fs.mkdirSync(path.join(kit, "showcases", "example-studio"), { recursive: true });
+  fs.writeFileSync(path.join(kit, "showcases", "example-studio", "README.md"), "## Replace these\n\n| Sample | Change |\n|---|---|\n| Raven Audio | Business name |\n| Example Studio | Studio name |\n");
+  fs.writeFileSync(path.join(kit, "content", "brief.md"), "## Decisions\n\nTemplate: example-studio\n");
+  put("index.html", (h) => h.replace("</footer>", "<p>Raven Audio</p></footer>"));
+  say("the showcase's sample business", runIn(), "block");
+  put("index.html", (h) => h.replace("Raven Audio", "Custom Studio"));
+  say("the owner's business instead of the showcase's", runIn(), "pass");
+  fs.rmSync(path.join(kit, "content", "brief.md"));
+  const config = path.join(site, "site.json");
+  fs.writeFileSync(config, '{"tier":"interactive","template":"example-studio"}');
+  say("the Studio source name alone, before a brief", runIn(), "pass");
+  fs.writeFileSync(path.join(site, "app.js"), 'const downloadLabel = "Raven Audio";\n');
+  say("a sample in an imported calculator's script, before a brief", runIn(), "block");
+  fs.writeFileSync(path.join(site, "app.js"), 'const downloadLabel = "My shop";\n');
+  fs.writeFileSync(config, '{"template":"example-studio","brand":"Raven Audio"}');
+  say("a sample in an ordinary JSON field", runIn(), "block");
+  for (const template of ["../templates/bold-trade", "../content", "unknown-folder", ["example-studio"]]) {
+    fs.writeFileSync(config, JSON.stringify({ template }));
+    say("a missing or invalid Studio design", runIn(), "block");
+  }
   fs.rmSync(kit, { recursive: true, force: true });
 }
 
@@ -433,7 +456,9 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
   ok(fx.filter((f) => f.severity === "blocker").length >= b.blockers, `fixes: ${fx.length} entries for ${b.blockers} blockers`);
   ok(fx.every((f) => f.check && f.fix && "page" in f && "selector" in f), "fixes: an entry lacks check, page, selector or fix");
   ok(fx.some((f) => f.check === "href" && f.page === "/" && f.line === 30 && /about\//.test(f.fix)), "fixes: the page link without its slash lost its line or its fix");
-  ok(fx.some((f) => f.selector === "section#services div.hold p"), "fixes: a selector named in a finding was not lifted out");
+  // The home page's line lengths vary by installed font. The deliberately
+  // unstyled menu has a long paragraph on every platform with a browser.
+  if (b.browserChecked) ok(fx.some((f) => f.page === "/menu/" && f.check === "measure" && f.selector === "section#breakfast div.hold p"), "fixes: the unstyled menu paragraph lost its selector");
   const selectorFinding = fixList({ items: [{ status: "warn", id: "measure", page: "/", findings: ["1440px: section#services div.hold p is too narrow"] }] }, [{ site: "/" }]);
   ok(selectorFinding[0]?.selector === "section#services div.hold p", "fixes: a selector named in a finding was not lifted out");
   ok(!fx.some((f) => f.selector && !/[#.]/.test(f.selector)), "fixes: a selector with no id or class was reported");
@@ -587,6 +612,10 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
     const files = fs.existsSync(dir) ? fs.readdirSync(dir).sort() : [];
     for (const want of ["home-390.png", "home-1440.png", "about-390.png", "about-1440.png", "menu-390.png", "menu-1440.png", "404-390.png", "404-1440.png"]) ok(files.includes(want), `shots: ${want} was not written (${files.join(", ")})`);
     for (const f of files) ok(pngWidth(path.join(dir, f)) === Number(/-(390|1440)/.exec(f)[1]), `shots: ${f} is not a PNG of the width its name says`);
+    for (const [width, height] of [[390, 844], [1440, 900]]) {
+      const file = path.join(dir, `home-${width}-first.png`);
+      ok(fs.existsSync(file) && fs.readFileSync(file).readUInt32BE(20) === height, `shots: expected the first screen at ${width} by ${height}`);
+    }
     ok(s.out.shots.length === files.length, `shots: JSON lists ${s.out.shots.length} files, ${files.length} on disk`);
     const none = run(path.join(HERE, "fixtures", "good-site"));
     ok(Array.isArray(none.out.shots) && none.out.shots.length === 0, "shots: a run without --shots reported pictures");
@@ -823,6 +852,286 @@ for (const page of ["/", "/about/", "/menu/", "/404.html"]) expect(t, "href", pa
     const missing = check(...args);
     ok(missing.status === 2 && missing.stderr.includes("--today needs a date") && !missing.stderr.includes("Unknown flag"), `${args.slice(3).join(" ")} should ask for a date and exit 2`);
   }
+}
+
+// -- Tiers -----------------------------------------------------------------
+{
+  const check = (...args) => spawnSync(process.execPath, [path.join(HERE, "check.mjs"), ...args], { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const goodDir = path.join(HERE, "fixtures", "good-site");
+  const made = [];
+
+  /** A copy of good-site with the files in `edit` changed: a function of the old text, or a new text. */
+  const tierSite = (edit = {}) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kit-tier-"));
+    made.push(dir);
+    fs.cpSync(goodDir, dir, { recursive: true });
+    for (const [rel, how] of Object.entries(edit)) {
+      const file = path.join(dir, rel);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, typeof how === "function" ? how(fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "") : how);
+    }
+    return dir;
+  };
+  const withScript = (src) => (html) => html.replace("</body>", `${src}\n</body>`);
+  /** Text that gzip cannot shrink much: about one gzipped byte for every two characters. */
+  const heavy = (chars) => {
+    let x = 12345;
+    let out = "";
+    while (out.length < chars) {
+      x = (Math.imul(x, 1103515245) + 12345) >>> 0;
+      out += (x >>> 8).toString(16).padStart(6, "0");
+    }
+    return `const d="${out.slice(0, chars)}";\n`;
+  };
+  const MOTION = `
+@keyframes drift { from { transform: translateY(0); } to { transform: translateY(0.4rem); } }
+.btn { animation: drift 3s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .btn { animation: none; } }
+`;
+  const APP = `document.documentElement.classList.add("has-js");\ndocument.querySelector(".btn")?.addEventListener("click", () => {});\n`;
+  const showcase = (extra = {}) => tierSite({ "index.html": withScript('<script src="js/app.js" defer></script>'), "js/app.js": APP, "styles.css": (c) => c + MOTION, ...extra });
+  const blockerIds = (r) => r.out.checks.filter((c) => c.status === "block").map((c) => `${c.page ?? "site"} ${c.id}`);
+  const mustBlock = (r, id, label) => ok(r.out.checks.some((c) => c.id === id && c.status === "block"), `${label}: expected ${id} to block, blockers were ${blockerIds(r).join("; ") || "none"}`);
+
+  // The default is the brochure, and says so in the JSON without changing a line of the text.
+  ok(g.tier === "brochure" && b.tier === "brochure", `tier: good-site and bad-site should report tier "brochure", got ${g.tier} and ${b.tier}`);
+  const plain = check(goodDir, "--no-browser");
+  ok(!/tier/i.test(plain.stdout.split("\n").find((l) => l.startsWith("Checking")) ?? ""), "tier: the brochure header should not mention a tier");
+  const asBrochure = run(goodDir, ["--tier", "brochure"]);
+  ok(asBrochure.out.ready === g.ready && asBrochure.out.blockers === g.blockers && asBrochure.out.warnings === g.warnings, "tier: --tier brochure should give the same result as no flag");
+
+  // The flag.
+  for (const args of [["--tier", "fancy"], ["--tier"], ["--tier", "--json"]]) {
+    const r = check(goodDir, "--no-browser", ...args);
+    ok(r.status === 2 && /--tier/.test(r.stderr) && !/Unknown flag/.test(r.stderr), `tier: ${args.join(" ")} should explain itself and exit 2, got exit ${r.status}: ${r.stderr.slice(0, 120)}`);
+  }
+  const tierHelp = check("--help").stdout;
+  ok(/--tier/.test(tierHelp) && /showcase/.test(tierHelp), "tier: the usage text should describe --tier");
+
+  // Where the tier comes from: the flag, then site.json, then PROGRESS.md, then brochure.
+  {
+    const dir = tierSite({ "site.json": '{"tier": "showcase"}' });
+    const fromFile = check(dir, "--no-browser", "--json");
+    ok(JSON.parse(fromFile.stdout).tier === "showcase", "tier: a site.json tier should be read");
+    const flagWins = check(dir, "--no-browser", "--json", "--tier", "interactive");
+    ok(JSON.parse(flagWins.stdout).tier === "interactive", "tier: --tier should beat site.json");
+    const bad = tierSite({ "site.json": '{"tier": "lavish"}' });
+    const badRun = check(bad, "--no-browser", "--json");
+    ok(badRun.status === 2 && /site\.json/.test(badRun.stderr), `tier: a site.json tier that is not a tier should exit 2, got ${badRun.status}`);
+    const flagOverBad = check(bad, "--no-browser", "--json", "--tier", "brochure");
+    ok(flagOverBad.status !== 2, "tier: --tier should win even over an unreadable site.json tier");
+    for (const config of ['{"tier":', '[]', 'null', '{"tier":42}', '{"tier":null}', '{"tier":""}', '{"tier":["interactive"]}']) {
+      const r = run(tierSite({ "site.json": config }), ["--no-browser"]);
+      ok(r.code === 2 && !r.out.ready && !r.out.browserChecked && r.out.pages.length && status(r.out, "tier") === "block", `tier: broken site.json (${config}) must produce a readable blocker for the hook`);
+    }
+    const bom = run(tierSite({ "site.json": '\uFEFF{"tier":"interactive"}' }), ["--no-browser"]);
+    ok(bom.out.tier === "interactive" && find(bom.out, "controls-named"), "tier: a BOM must not drop the interactive controls checks");
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "kit-progress-"));
+    made.push(root);
+    ok(readProgress(root).tier === null, "tier: with no Tier line the progress tier should be null");
+    fs.writeFileSync(path.join(root, "PROGRESS.md"), "# Progress\n\nBuild: static\nTier: showcase\n");
+    ok(readProgress(root).tier === "showcase", "tier: a Tier line in PROGRESS.md should be read");
+    fs.writeFileSync(path.join(root, "PROGRESS.md"), "# Progress\n\nTier: _not yet_\n");
+    ok(readProgress(root).tier === null, "tier: a Tier line that is _not yet_ should be read as none");
+
+    // Follow the two real entry points, with no --tier flag and no folder.
+    const kitTools = path.join(root, "tools");
+    fs.mkdirSync(kitTools);
+    for (const name of ["check.mjs", "strip-exif.mjs", "hook-gate.mjs"]) fs.copyFileSync(path.join(HERE, name), path.join(kitTools, name));
+    const inKit = (tool, args, input) => spawnSync(process.execPath, [path.join(kitTools, tool), ...args], { cwd: root, input, encoding: "utf8" });
+    const runDefault = () => JSON.parse(inKit("check.mjs", ["--json", "--no-browser"]).stdout);
+    const push = () => inKit("hook-gate.mjs", [], JSON.stringify({ tool_name: "Bash", tool_input: { command: "git push" } }));
+    for (const [build, out] of [["static", "site"], ["astro", "dist"]]) {
+      const folder = path.join(root, out);
+      fs.cpSync(goodDir, folder, { recursive: true });
+      const config = path.join(folder, "site.json");
+      fs.writeFileSync(path.join(root, "PROGRESS.md"), `Build: ${build}\nTier: interactive\n`);
+      fs.writeFileSync(config, '{"name":"My site"}');
+      ok(runDefault().tier === "interactive", `tier: ${build} reads the owner's choice when there is no site.json tier`);
+      fs.writeFileSync(config, '{"tier":"showcase"}');
+      const report = runDefault();
+      ok(report.tier === "showcase" && report.folder === out && find(report, "js-budget"), `tier: ${build} uses the declaration in its output folder`);
+      fs.writeFileSync(config, '{"tier":');
+      const broken = push();
+      ok(broken.status === 2 && /site\.json/.test(broken.stderr), `tier: ${build} with a damaged declaration must stop a push`);
+      fs.writeFileSync(config, '{}');
+      fs.writeFileSync(path.join(root, "PROGRESS.md"), `Build: ${build}\nTier: unknown\n`);
+      const invalid = push();
+      ok(invalid.status === 2 && /PROGRESS\.md/.test(invalid.stderr), `tier: ${build} with an unknown tier must stop a push`);
+    }
+  }
+
+  // The flashing rule reads shorthand and longhand, and leaves slow loops and finite ones alone.
+  ok(fastLoops(".a{animation:blink .2s steps(2) infinite}").length === 1, "flashing: a 0.2s infinite shorthand should be caught");
+  ok(fastLoops(".a{animation-name:x;animation-duration:150ms;animation-iteration-count:infinite}").length === 1, "flashing: a 150ms infinite longhand should be caught");
+  ok(fastLoops(".a{animation:spin 1s linear infinite}.b{animation:blink .2s 3}@media (x){.c{animation:p .34s infinite}}").length === 0, "flashing: a slow loop, a finite one and exactly 0.34s should pass");
+
+  // A showcase that does everything right.
+  {
+    const dir = showcase();
+    const r = run(dir, ["--tier", "showcase"]);
+    ok(r.code === 0 && r.out.ready, `showcase pass: expected ready, blockers were ${blockerIds(r).join("; ")}`);
+    ok(r.out.tier === "showcase", "showcase pass: the JSON should say showcase");
+    for (const id of ["js-budget", "css-budget", "reduced-motion", "flashing"]) expect(r.out, id, null, "pass");
+    expect(r.out, "js-off", "/", "pass");
+    expect(r.out, "reduced-motion-live", "/", "pass");
+    ok(!find(r.out, "controls-named"), "showcase pass: the interactive-only control check ran on a showcase");
+    ok(/showcase tier/.test(check(dir, "--no-browser", "--tier", "showcase").stdout), "showcase pass: the human header should name the tier");
+    // The same site read as a brochure keeps the brochure's own limit on inline script, and runs no tier check.
+    const asBrochure = run(dir, ["--tier", "brochure"]);
+    ok(!find(asBrochure.out, "js-budget") && !find(asBrochure.out, "js-off"), "showcase pass: a brochure run should carry no tier check");
+  }
+
+  // Reduced motion: animation with no way to turn it off.
+  {
+    const r = run(showcase({ "styles.css": (c) => c + MOTION.replace(/@media \(prefers-reduced-motion[^\n]*\n/, "") }), ["--tier", "showcase"]);
+    mustBlock(r, "reduced-motion", "showcase without prefers-reduced-motion");
+    ok(r.code === 1, "showcase without prefers-reduced-motion should exit 1");
+    const live = run(showcase({ "styles.css": (c) => c + MOTION.replace(/@media \(prefers-reduced-motion[^\n]*\n/, "") }), ["--tier", "showcase"]);
+    mustBlock(live, "reduced-motion-live", "an infinite animation left running under reduced motion");
+  }
+  // Flashing.
+  mustBlock(run(showcase({ "styles.css": (c) => c + "\n.btn { animation: drift 0.2s linear infinite; }\n" }), ["--tier", "showcase", "--no-browser"]), "flashing", "a 0.2s infinite loop");
+  // A reveal that stays hidden once reduced motion is asked for.
+  {
+    const css = "\n.reveal { opacity: 0; transition: opacity 1s; }\n.has-js .reveal.in { opacity: 1; }\n@media (prefers-reduced-motion: reduce) { .reveal { transition: none; } }\n";
+    const stuck = showcase({ "styles.css": (c) => c + css, "index.html": (h) => h.replace("<p>Eggs the way", '<p class="reveal">Eggs the way') });
+    mustBlock(run(stuck, ["--tier", "showcase"]), "reduced-motion-live", "a reveal that never plays under reduced motion");
+  }
+
+  // A third-party script, with and without the browser.
+  {
+    const dir = showcase({ "index.html": (h) => h.replace("</body>", '<script src="https://cdn.example.invalid/lib.js" defer></script>\n</body>') });
+    const r = run(dir, ["--tier", "showcase"]);
+    mustBlock(r, "external", "a third-party script");
+    mustBlock(r, "live-requests", "a third-party script, seen on the wire");
+    ok(r.code === 1, "a third-party script should exit 1 in a showcase");
+  }
+
+  // The script budget.
+  {
+    const near = run(showcase({ "js/app.js": APP + heavy(96000) }), ["--tier", "showcase", "--no-browser"]);
+    expect(near.out, "js-budget", null, "warn", "about 48 KB gzipped");
+    ok(near.code === 0, "a showcase between 45 and 60 KB gzipped should still be ready");
+    const over = run(showcase({ "js/app.js": APP + heavy(200000) }), ["--tier", "showcase", "--no-browser"]);
+    expect(over.out, "js-budget", null, "block", "over 180 KB raw and 60 KB gzipped");
+    ok(over.code === 1, "a showcase with too much script should exit 1");
+    // The same script is inside the interactive budget, and inline script counts too.
+    const roomy = run(showcase({ "js/app.js": APP + heavy(200000) }), ["--tier", "interactive", "--no-browser"]);
+    ok(find(roomy.out, "js-budget")?.status !== "block", "200 KB of script should fit the interactive budget");
+    const inline = run(tierSite({ "index.html": withScript(`<script>${heavy(200000)}</script>`) }), ["--tier", "showcase", "--no-browser"]);
+    expect(inline.out, "js-budget", null, "block", "inline script counts toward the budget");
+    const tooMuch = run(showcase({ "js/app.js": APP + heavy(500000) }), ["--tier", "interactive", "--no-browser"]);
+    expect(tooMuch.out, "js-budget", null, "block", "over 450 KB raw");
+    // gzip small, raw large: 200 KB of repetition is far under 60 KB gzipped and still over 180 KB raw.
+    const rawOnly = run(showcase({ "js/app.js": APP + "// pad pad pad pad pad pad pad pad\n".repeat(7000) }), ["--tier", "showcase", "--no-browser"]);
+    expect(rawOnly.out, "js-budget", null, "block", "raw size alone is enough to block");
+  }
+
+  // The stylesheet budget.
+  {
+    const filler = ".x { color: #111; }\n".repeat(4000);
+    const big = run(showcase({ "styles.css": (c) => c + filler.slice(0, 20 * 2800) }), ["--tier", "showcase", "--no-browser"]);
+    expect(big.out, "css-budget", null, "warn", "about 56 KB, over 48 and under 64");
+    const huge = run(showcase({ "styles.css": (c) => c + filler }), ["--tier", "showcase", "--no-browser"]);
+    expect(huge.out, "css-budget", null, "block", "80 KB is over 64 KB");
+    const asBrochure = run(showcase({ "styles.css": (c) => c + filler }), ["--no-browser"]);
+    ok(!find(asBrochure.out, "css-budget"), "the css budget should not exist in a brochure run");
+    ok(/styles\.css is \d+ KB and the contract says under 25 KB/.test(JSON.stringify(find(asBrochure.out, "sizes"))), "a brochure should still be told about a stylesheet over 25 KB");
+  }
+
+  // With JavaScript off.
+  {
+    const hide = showcase({ "styles.css": (c) => c + ".hero h1 { opacity: 0; }\n.has-js .hero h1 { opacity: 1; }\n" });
+    mustBlock(run(hide, ["--tier", "showcase"]), "js-off", "an h1 that is only shown by script");
+    const blank = tierSite({
+      "index.html": (h) => h.replace(/<main id="main">[\s\S]*<\/main>/, '<main id="main"><section id="hero" class="hero"><div class="hold"><div id="app"></div></div></section></main>').replace("</body>", '<script src="js/app.js" defer></script>\n</body>'),
+      "js/app.js": 'document.getElementById("app").innerHTML = "<h1>Breakfast from seven, two minutes from the station.</h1><p>Eggs the way you asked for them, bread from the bakery on the corner and coffee that comes back.</p>";\n',
+    });
+    mustBlock(run(blank, ["--tier", "showcase"]), "js-off", "a page the script draws");
+  }
+
+  // Phone length: a showcase may run longer than a brochure.
+  {
+    const tall = (px) => `\n@media (max-width: 800px) { #services { min-height: ${px}px; } }\n`;
+    const mid = showcase({ "styles.css": (c) => c + tall(3300) });
+    const asBrochure = run(mid, ["--tier", "brochure"]);
+    ok(["warn", "block"].includes(find(asBrochure.out, "height", "/")?.status), `height: 3,300px of services should be too long for a brochure, got ${find(asBrochure.out, "height", "/")?.status}`);
+    const asShowcase = run(mid, ["--tier", "showcase"]);
+    expect(asShowcase.out, "height", "/", "pass", "a longer page is fine up to 6,500px");
+    const warn = run(showcase({ "styles.css": (c) => c + tall(5000) }), ["--tier", "showcase"]);
+    expect(warn.out, "height", "/", "warn", "between 6,500 and 8,500px");
+    const block = run(showcase({ "styles.css": (c) => c + tall(7000) }), ["--tier", "showcase"]);
+    expect(block.out, "height", "/", "block", "over 8,500px");
+  }
+
+  // Interactive.
+  {
+    const CALC = `<section id="calculator" aria-labelledby="calc-h">
+  <div class="hold">
+    <h2 id="calc-h">Work out your order</h2>
+    <label for="qty">How many coffees</label>
+    <input id="qty" type="number" min="1" value="2">
+    <button type="button" id="go">Work out the price</button>
+    <button type="button" aria-label="Clear the order" id="clear"><span aria-hidden="true">x</span></button>
+    <p id="total" role="status">Two coffees come to $9.</p>
+    <canvas id="steam" width="40" height="40" aria-hidden="true"></canvas>
+  </div>
+</section>
+`;
+    const CALC_JS = `${APP}const total = document.getElementById("total");
+document.getElementById("go").addEventListener("click", () => { total.textContent = "Coffees: " + document.getElementById("qty").value * 4.5; });
+const canvas = document.getElementById("steam"); const ctx = canvas.getContext("2d"); let on = true;
+const frame = () => { if (on) { ctx.clearRect(0, 0, 40, 40); requestAnimationFrame(frame); } };
+new IntersectionObserver((e) => { on = e[0].isIntersecting; if (on) frame(); }).observe(canvas);
+document.addEventListener("visibilitychange", () => { on = !document.hidden; });
+`;
+    const interactive = (extra = {}) => showcase({ "index.html": (h) => withScript('<script src="js/app.js" defer></script>')(h.replace('<section id="cta">', CALC + '<section id="cta">')), "js/app.js": CALC_JS, ...extra });
+    const pass = run(interactive(), ["--tier", "interactive"]);
+    ok(pass.code === 0 && pass.out.ready, `interactive pass: expected ready, blockers were ${blockerIds(pass).join("; ")}`);
+    expect(pass.out, "controls-named", "/", "pass");
+    expect(pass.out, "controls-named-live", "/", "pass");
+    expect(pass.out, "interactive-errors", "/", "pass");
+    expect(pass.out, "offscreen-pause", null, "pass");
+    expect(pass.out, "js-off", "/", "pass");
+
+    const noPause = run(interactive({ "js/app.js": CALC_JS.replace(/new IntersectionObserver[^\n]*\n/, "frame();\n").replace(/document\.addEventListener\("visibilitychange"[^\n]*\n/, "") }), ["--tier", "interactive", "--no-browser"]);
+    expect(noPause.out, "offscreen-pause", null, "warn", "requestAnimationFrame with no IntersectionObserver or visibilitychange");
+    ok(noPause.code === 0, "a loop that never pauses should warn, not block");
+    const rafOnly = run(showcase({ "js/app.js": APP + "const f = () => requestAnimationFrame(f); f();\n" }), ["--tier", "interactive", "--no-browser"]);
+    expect(rafOnly.out, "offscreen-pause", null, "warn", "a bare requestAnimationFrame loop");
+    const showcaseOnly = run(showcase({ "js/app.js": APP + "const f = () => requestAnimationFrame(f); f();\n" }), ["--tier", "showcase", "--no-browser"]);
+    ok(!find(showcaseOnly.out, "offscreen-pause"), "the off-screen pause check should be interactive only");
+
+    const unnamed = run(interactive({ "index.html": (h) => withScript('<script src="js/app.js" defer></script>')(h.replace('<section id="cta">', CALC.replace('<label for="qty">How many coffees</label>', "").replace(' aria-label="Clear the order"', "").replace("Work out the price", "") + '<section id="cta">')) }), ["--tier", "interactive"]);
+    mustBlock(unnamed, "controls-named", "an input with no label and one button with no name, and one with only a glyph that is text");
+    ok((find(unnamed.out, "controls-named", "/")?.findings ?? []).length === 2, `controls-named: expected 2 findings, got ${(find(unnamed.out, "controls-named", "/")?.findings ?? []).length}`);
+    ok(unnamed.code === 1, "an unlabeled control should exit 1");
+    const showcaseUnnamed = run(showcase({ "index.html": (h) => h.replace('<section id="cta">', '<button type="button"></button><section id="cta">') }), ["--tier", "showcase", "--no-browser"]);
+    ok(!find(showcaseUnnamed.out, "controls-named"), "the control-name check should be interactive only");
+
+    const liveUnnamed = interactive({ "js/app.js": CALC_JS + 'document.getElementById("clear").insertAdjacentHTML("afterend", "<button type=\\"button\\" id=\\"drawn\\"></button>");\n' });
+    mustBlock(run(liveUnnamed, ["--tier", "interactive"]), "controls-named-live", "a button the script draws with no name");
+
+    const throws = interactive({ "js/app.js": CALC_JS + 'document.getElementById("go").addEventListener("click", () => { throw new Error("boom"); });\n' });
+    mustBlock(run(throws, ["--tier", "interactive"]), "interactive-errors", "a click handler that throws");
+    const logs = interactive({ "js/app.js": CALC_JS + 'console.error("calculator failed to start");\n' });
+    mustBlock(run(logs, ["--tier", "interactive"]), "interactive-errors", "a console.error on load");
+    const network = interactive({ "site.json": '{"tier":"interactive"}', "js/app.js": CALC_JS + 'document.getElementById("go").addEventListener("click", () => { fetch("https://outside.invalid/data?private=owner").catch(() => {}); });\n' });
+    const offline = run(network);
+    mustBlock(offline, "live-requests", "a calculator which tries to send a request only when clicked");
+    const requests = find(offline.out, "live-requests", "/")?.findings?.join(" ") ?? "";
+    ok(requests.includes("outside.invalid") && !requests.includes("private=owner"), "a blocked request should name the destination without its query string");
+
+    const over = run(interactive({ "js/app.js": CALC_JS + heavy(500000) }), ["--tier", "interactive", "--no-browser"]);
+    expect(over.out, "js-budget", null, "block", "over the interactive raw budget");
+    const warnOnly = run(interactive({ "js/app.js": CALC_JS + heavy(260000) }), ["--tier", "interactive", "--no-browser"]);
+    expect(warnOnly.out, "js-budget", null, "warn", "about 130 KB gzipped is over 120 and under 150");
+    const noMotion = run(interactive({ "styles.css": (c) => c + MOTION.replace(/@media \(prefers-reduced-motion[^\n]*\n/, "") }), ["--tier", "interactive", "--no-browser"]);
+    expect(noMotion.out, "reduced-motion", null, "block", "interactive inherits the reduced-motion rule");
+  }
+
+  for (const d of made) fs.rmSync(d, { recursive: true, force: true });
 }
 
 // -- Mode from the Build line ---------------------------------------------

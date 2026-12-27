@@ -4,6 +4,13 @@ What changed in each version of the kit. Your own files — `content/`, `site/`,
 `PROGRESS.md`, anything in `packs/`, designs you installed into `templates/` —
 are never changed by an update. Say "update the kit" to take a new version.
 
+## 2.0.0 — 27 December 2026
+
+- Choose a brochure, showcase or interactive website. The checker reads that choice throughout the build and stops on an invalid setting.
+- Try two working examples alongside the ten brochure designs. Kestrel has a keyboard-controlled listening chart. Marlow has a brew timer, a coffee explorer and a wholesale estimate.
+- [Import a saved Website Studio draft](docs/studio.md) into a fresh kit. An import rebuilds the pages from bundled files and never overwrites an existing site. The checker can now identify sample details before a brief exists.
+- Seven design skills cover references, art direction, concepts, typography, motion and visual review. The browser checker can capture the first screen on a phone and a computer alongside full pages.
+
 ## 1.5.0 — 23 December 2026
 
 - **Approve a change on your phone before it goes live.** The `update` skill now offers an optional route: the change goes to a preview branch and a pull request, Cloudflare Pages builds a preview address, you open it on your phone and say yes, and the pull request is squash-merged. It says plainly that a preview address is public to anyone who has the link. If the site is not on Cloudflare Pages from GitHub, or `gh` is missing, it falls back to the preview on your laptop as before.

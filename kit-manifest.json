@@ -1,8 +1,8 @@
 {
   "id": "website-kit",
   "name": "Directive Website Kit",
-  "version": "1.5.0",
-  "tag": "v1.5.0",
+  "version": "2.0.0",
+  "tag": "v2.0.0",
   "tagPrefix": "v",
   "upstream": "https://github.com/DirectiveKits/website-kit.git",
   "versionUrl": "https://directivekits.com/kits/website/version.json",
@@ -21,6 +21,8 @@
     ".gitignore",
     ".agents/skills",
     ".claude/skills",
+    ".claude-plugin/plugin.json",
+    ".claude-plugin/marketplace.json",
     ".claude/launch.json",
     ".claude/settings.json",
     ".github/workflows",
@@ -37,6 +39,8 @@
     "templates/ink",
     "templates/whistle",
     "templates/daybook",
+    "showcases/kestrel-audio",
+    "showcases/marlow-roasters",
     "tools",
     "tools/generator"
   ],

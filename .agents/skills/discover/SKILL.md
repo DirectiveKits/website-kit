@@ -94,6 +94,14 @@ Fill `## Primary action` with the label and the link or number; the `## Decision
 
 If they cannot decide, take the one their customers already use and say it is one update to change.
 
+## How should the visitor get there?
+
+Recommend the simplest approach that does the job, using the examples in AGENTS.md. A page for calling or booking usually fits `brochure`. Showing how something works may call for `showcase`. If visitors need to calculate, filter or configure something, choose `interactive`. Reuse any preference or references the owner brought. Explain your recommendation and confirm it when you read the brief back.
+
+For an interactive tool, ask for its inputs, units, rules, limits and two worked examples with the correct results. Record them in the brief. Ask what visitors should see when a value is missing or outside those limits. Leave unknown numbers open for confirmation. The tool runs on the visitor's device. A booking, payment or saved enquiry still needs the owner's chosen service.
+
+Record the choice as a single line such as `Tier: interactive` beside `Build:` in `PROGRESS.md`. Write the reason under `## Decisions`. If the project already carries `site.json`, reconcile its tier with the owner before changing either one.
+
 ## How to interview
 
 - One question at a time, in the order of the brief's headings, written in as soon as agreed. Where a heading carries an old-site draft, read it back and ask what has changed.
