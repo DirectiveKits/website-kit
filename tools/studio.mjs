@@ -1,19 +1,12 @@
 // Bring a Studio draft into a fresh kit. The JSON supplies words and choices.
 // Only the bundled design can supply files, links, scripts or colours.
+import { createSite, inspect } from "./fresh-site.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { designs, renderFile, validateDraft } from "./studio-model.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const site = path.join(root, "site");
-const marker = path.join(site, ".gitkeep");
-
-function inspect(file) {
-  const stat = fs.lstatSync(file, { throwIfNoEntry: false });
-  if (stat?.isSymbolicLink()) throw new Error("Use ordinary files and folders. Studio cannot follow symbolic links or junctions.");
-  return stat;
-}
 
 function readDraft(name) {
   const file = path.resolve(name);
@@ -31,20 +24,6 @@ function readDraft(name) {
     throw new Error("Cannot read the Studio JSON. Download the draft again.");
   }
   return validateDraft(data);
-}
-
-function emptySite() {
-  const stat = inspect(site);
-  if (!stat) return "absent";
-  if (stat.isDirectory()) {
-    const files = fs.readdirSync(site);
-    if (!files.length) return "empty";
-    if (files.length === 1 && files[0] === ".gitkeep") {
-      const keep = inspect(marker);
-      if (keep?.isFile() && keep.size === 0) return "placeholder";
-    }
-  }
-  throw new Error("There is already work in site/. Use a fresh copy of the kit or edit your existing site with your assistant.");
 }
 
 // An extra file beside the template might be the owner's notes, another
@@ -83,29 +62,7 @@ function stageDesign(stage, design, draft) {
 function init(file) {
   const draft = readDraft(file);
   const design = designs.find(row => row.id === draft.tier);
-  emptySite();
-  const stage = fs.mkdtempSync(path.join(root, ".studio-"));
-  try {
-    stageDesign(stage, design, draft);
-    // Recheck at handover. rmdir refuses a directory with even one file.
-    // Windows requires the destination to be absent for the final rename.
-    const state = emptySite();
-    if (state === "placeholder") fs.unlinkSync(marker);
-    try {
-      if (state !== "absent") fs.rmdirSync(site);
-      fs.renameSync(stage, site);
-    } catch (error) {
-      if (state !== "absent" && !inspect(site)) fs.mkdirSync(site);
-      if (state === "placeholder" && inspect(site)?.isDirectory() && !inspect(marker)) {
-        fs.writeFileSync(marker, "", { flag: "wx" });
-      }
-      throw error;
-    }
-  } catch (error) {
-    // Only this run's private staging directory is ever removed recursively.
-    fs.rmSync(stage, { recursive: true, force: true });
-    throw error;
-  }
+  createSite(stage => stageDesign(stage, design, draft));
   console.log("SAMPLE only. " + design.name + " is ready to preview in site/. Nothing was published.");
   console.log("Replace the example details on every page. Review with your assistant and run node tools/check.mjs --json before publishing. See docs/studio.md.");
 }

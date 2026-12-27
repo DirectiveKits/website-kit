@@ -45,7 +45,7 @@ During `discover`, agree on what the visitor needs to do. Record one `Tier:` lin
 
 | Tier | What the visitor needs | Starting point |
 |---|---|---|
-| `brochure` | Read the offer, find a location, call or book | One of the ten designs in `templates/` |
+| `brochure` | Read the offer, find a location, call or book | A template or three [generated directions](docs/concepts.md) from the approved copy |
 | `showcase` | See how a product is made, explore a portfolio or follow a story | `showcases/kestrel-audio/` |
 | `interactive` | Use a calculator, filter a collection or configure a product in the browser | `showcases/marlow-roasters/` |
 
@@ -128,7 +128,7 @@ A site starts as one page and grows from there, by the `pages` skill, one page a
 
 The front page has four to six sections, in the order its design sets: always a hero that carries the primary action first and a footer that carries the contact details last, and between them only the sections that business needs from `problem`, `services`, `how`, `proof`, `about` and `cta`, with the kit's own `id`s so the top bar and the checks resolve. Six is the ceiling; `node tools/check.mjs` blocks a seventh unless the design's README says why. "Who it's for" is not a section of its own: it lives in the hero lead or in the problem section. This site cannot take payment, hold a booking or store a form submission; it links out to a service that does. [docs/enquiries.md](docs/enquiries.md) is the whole answer, named services and all, and it is the one to give whenever an owner asks for a contact form or an online booking. Do not improvise a different one.
 
-A brochure starts from a finished design in `templates/`. In `build` the owner can fill a design with their own brief, use its structure as inspiration, or rebuild their existing site while keeping their words and images. For a showcase or interactive site begin with the closest example and the approved concept. Keep its README and the design decisions beside you.
+A brochure can start from a finished design in `templates/` or from the owner's own words. With a simple service brief and no approved design, use [Concepts](docs/concepts.md) to show three working pages before committing to a layout. Keep an existing choice or Studio draft. For a showcase or interactive site begin with the closest example and the approved concept. Keep its README and the design decisions beside you.
 
 [templates/README.md](templates/README.md) covers the three brochure approaches. The shared rules for content, layout, contrast, ownership and privacy apply on every tier. For richer sites use the chosen tier's allowances for script, motion and page length. Review the finished result against the approved art direction. A redesign after launch returns to `build`.
 

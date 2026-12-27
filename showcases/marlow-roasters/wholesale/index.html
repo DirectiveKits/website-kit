@@ -22,6 +22,13 @@
 
 <header class="mast">
   <div class="hold mast__row">
+    <svg class="sprig" viewBox="0 0 56 52" aria-hidden="true">
+      <path d="M28 27C11 31 4 20 2 9c15 0 24 4 26 18ZM32 21C30 8 40 3 53 2c-3 13-9 20-21 19Z"/>
+      <g fill="none" stroke="currentColor" stroke-width="2"><path d="M13 49Q29 39 31 18M28 30L20 22M29 29L40 18"/></g>
+      <path fill="none" stroke="var(--linen)" d="M7 12Q24 20 26 27M47 6L33 19M16 16L16 13M39 13L44 13"/>
+      <g fill="var(--terra)" stroke="var(--linen)" stroke-width="1.4"><ellipse cx="19" cy="34" rx="7" ry="8"/><ellipse cx="38" cy="29" rx="7.5" ry="8.5"/><ellipse cx="31" cy="40" rx="8" ry="9"/></g>
+      <path d="M17 30q-2 1-2 4M35 25q-2 1-2 4M29 35q-3 2-3 5" stroke="var(--linen)" fill="none"/>
+    </svg>
     <a class="mark" href="../">Marlow</a>
     <p class="loc">Fitzroy, Melbourne</p>
     <nav aria-label="On this site">
@@ -35,20 +42,36 @@
 
 <main id="main">
 
-<section id="title" class="band">
-  <div class="hold">
-    <h1>Coffee for a counter that opens at seven.</h1>
-    <p class="lead">We roast for around forty cafes, offices and shops in and around Melbourne. You get a roaster who answers the phone and a grinder that is set up properly.</p>
-    <div class="actions">
-      <a class="btn" href="../#estimate">Estimate your week</a>
-      <a class="link" href="#prices">See the rates</a>
+<section id="title" class="band trade">
+  <div class="hold trade__cover">
+    <div>
+      <h1>Coffee for a counter <em>that opens at seven.</em></h1>
+      <p class="lead">We roast for around forty cafes, offices and shops in and around Melbourne. You get a roaster who answers the phone and a grinder that is set up properly.</p>
+      <div class="actions">
+        <a class="btn" href="../#estimate">Estimate your week</a>
+        <a class="link" href="#prices">See the rates</a>
+      </div>
     </div>
+    <img src="../images/tasting-bar.webp" width="1280" height="720" fetchpriority="high" alt="Morning sun across a pale stone counter, with an espresso machine and shelves of ceramic cups">
   </div>
 </section>
 
 <section id="prices" class="tint">
   <div class="hold">
-    <h2>Price per kilo</h2>
+    <div>
+      <h2>Price per kilo</h2>
+      <div class="tally" data-js hidden>
+        <div class="volume"><output class="num" id="daily-out" for="daily">150</output><label for="daily">cups a day</label></div>
+        <input class="slider" id="daily" type="range" min="50" max="600" step="5" value="150">
+        <div class="seg" id="days" role="group" aria-label="Trading days per week">
+          <button type="button" data-v="5" aria-pressed="false">5 days</button>
+          <button type="button" data-v="6" aria-pressed="true">6 days</button>
+          <button type="button" data-v="7" aria-pressed="false">7 days</button>
+        </div>
+        <p id="cup-result" aria-live="polite"></p>
+        <a class="link" id="weekly-order" href="../#estimate">Estimate a full week</a>
+      </div>
+    </div>
     <div class="table-wrap">
       <table>
         <caption>Whole bean in 1 kg bags, delivered in Melbourne, by weekly volume</caption>
@@ -60,8 +83,8 @@
           <tr><th scope="row">50 to 80 kg</th><td class="r">$16.50</td></tr>
         </tbody>
       </table>
+      <p class="more">250 g retail-packed bags add $2.60 a kilo, and a mix of both formats adds $1.30. Ground to order adds $0.80 a kilo. A second weekly drop adds $0.40 a kilo. A fortnightly drop takes $0.50 off.</p>
     </div>
-    <p class="more">250 g retail-packed bags add $2.60 a kilo, and a mix of both formats adds $1.30. Ground to order adds $0.80 a kilo. A second weekly drop adds $0.40 a kilo. A fortnightly drop takes $0.50 off.</p>
   </div>
 </section>
 

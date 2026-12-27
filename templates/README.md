@@ -6,7 +6,7 @@ The ten designs included with the kit:
 
 | Folder | Feel | Built for | Sample business inside |
 |---|---|---|---|
-| `bold-trade/` | loud, fast, one red line that always ends at the phone number | trades, mechanics, removals, emergency call-outs | Northside Plumbing |
+| `bold-trade/` | sign-painted service van, oversized slab type and a direct line to the phone | trades, mechanics, removals, emergency call-outs | Northside Plumbing |
 | `warm-local/` | warm, textured, neighbourly | cafés, bakeries, florists, salons, bookshops | The Corner Grind |
 | `tempo/` | a timetable on an electric yellow field, day and time | gyms, martial arts, run clubs, dance and swim schools | Southpaw Boxing |
 | `field/` | the growing year as the page grid | florists, farm gates, markets, growers, nurseries | Hollow Creek Flower Farm |

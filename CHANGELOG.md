@@ -4,6 +4,13 @@ What changed in each version of the kit. Your own files — `content/`, `site/`,
 `PROGRESS.md`, anything in `packs/`, designs you installed into `templates/` —
 are never changed by an update. Say "update the kit" to take a new version.
 
+## 2.1.0 — 27 December 2026
+
+- Compare Tide, Orbit and Axis with one set of approved words. Each produces a complete static brochure with a locally drawn vector illustration, licensed type and a custom error page. Start with `node tools/concepts.mjs demo`.
+- Kestrel now has an exploded speaker drawing with part selection and an assembly control. Marlow matches flavours to a coffee and a downloadable recipe, and sizes a weekly wholesale order.
+- Bold Trade gains an illustrated van, service artwork and a phone-first layout. Whistle gains more comfortable reading widths thanks to [@h55n](https://github.com/DirectiveKits/website-kit/pull/68).
+- Generated sites and Studio imports share the same protection for existing work. Updating the kit leaves an existing site as its owner wrote it.
+
 ## 2.0.1 — 27 December 2026
 
 - Bold Trade keeps the phone number inside the page when the contact section splits into two columns on a tablet. A browser test checks the design at nine widths, including both sides of that breakpoint.

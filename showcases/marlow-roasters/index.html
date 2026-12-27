@@ -22,6 +22,13 @@
 
 <header class="mast">
   <div class="hold mast__row">
+    <svg class="sprig" viewBox="0 0 56 52" aria-hidden="true">
+      <path d="M28 27C11 31 4 20 2 9c15 0 24 4 26 18ZM32 21C30 8 40 3 53 2c-3 13-9 20-21 19Z"/>
+      <g fill="none" stroke="currentColor" stroke-width="2"><path d="M13 49Q29 39 31 18M28 30L20 22M29 29L40 18"/></g>
+      <path fill="none" stroke="var(--linen)" d="M7 12Q24 20 26 27M47 6L33 19M16 16L16 13M39 13L44 13"/>
+      <g fill="var(--terra)" stroke="var(--linen)" stroke-width="1.4"><ellipse cx="19" cy="34" rx="7" ry="8"/><ellipse cx="38" cy="29" rx="7.5" ry="8.5"/><ellipse cx="31" cy="40" rx="8" ry="9"/></g>
+      <path d="M17 30q-2 1-2 4M35 25q-2 1-2 4M29 35q-3 2-3 5" stroke="var(--linen)" fill="none"/>
+    </svg>
     <a class="mark" href="./">Marlow</a>
     <p class="loc">Fitzroy, Melbourne</p>
     <nav aria-label="On this site">
@@ -42,22 +49,89 @@
       <h1>Small-lot coffee, <em>roasted for clarity.</em></h1>
       <p class="lead">Four single-origin lots, roasted in small batches on a cast-iron drum. Every bag carries its roast date and the farm it came from.</p>
       <div class="actions">
-        <a class="btn" href="#brew">Dial in a brew</a>
-        <a class="link" href="#lots">Explore the harvest</a>
+        <a class="btn" href="#lots">Find your coffee</a>
+        <a class="link" href="#brew">Dial in a brew</a>
       </div>
     </div>
   </div>
   <div class="facts">
     <ul class="hold" aria-label="At the roastery this week">
-      <li>Retail roasts on Tuesdays and Fridays</li>
-      <li>Four single-origin lots on the shelf</li>
-      <li>Rested 24 hours before bagging</li>
+      <li><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 9h26v22H5zM5 15h26M11 5v7M25 5v7M10 20h3m4 0h3m4 0h2m-16 5h3m4 0h3"/></svg>Roasted Tuesdays and Fridays</li>
+      <li><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 6C6 2 1 22 11 24S28 8 18 6Zm0 1c-8 4-1 12-8 16m12-7c7-3 15 10 7 15-6 4-13-2-13-7m8-8c-1 8 8 7 5 15"/></svg>Four single-origin lots</li>
+      <li><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="13"/><path d="M18 9v10l7 3M18 5v2m0 22v2M5 18h2m22 0h2"/></svg>Rested 24 hours before bagging</li>
     </ul>
   </div>
 </section>
 
 <section id="lots">
   <div class="hold">
+    <div class="finder" data-js hidden>
+      <div class="finder__intro">
+        <h2 id="flavour-heading">What do you <em>like in a cup?</em></h2>
+        <p>Choose a flavour. Find a lot and a recipe to match.</p>
+      </div>
+      <div class="dial" id="flavours" role="group" aria-labelledby="flavour-heading">
+        <button type="button" data-v="floral" aria-pressed="true">
+          <svg viewBox="0 0 100 82" aria-hidden="true">
+            <defs>
+              <g id="leaf"><path d="M0 0Q4-23 40-20Q30 6 0 0Z"/><path d="M0 0Q23-15 37-19M12-6l6-9m1 5 9 1M25-14l3-4"/></g>
+              <g id="bloom">
+                <path d="M-3-5C-18-27 15-31 6-6C24-22 34 8 7 4C29 22-2 35 0 8C-8 36-36 15-8 2C-37 7-23-25-3-5Z"/>
+                <path d="M0-6l-1-11M5-3l9-4M5 6l5 8M-6 5l-8 7M-7-3l-9-3"/><circle cx="0" cy="0" r="5"/>
+              </g>
+            </defs>
+            <path d="M12 74Q45 54 72 15M36 54L28 28M58 34L84 31"/>
+            <use href="#leaf" transform="translate(38 54) rotate(43)"/><use href="#leaf" transform="translate(52 38) rotate(-70) scale(.74)"/>
+            <use href="#bloom" transform="translate(29 35)"/><use href="#bloom" transform="translate(73 26) scale(.84)"/>
+          </svg>
+          Floral
+        </button>
+        <button type="button" data-v="apple" aria-pressed="false">
+          <svg viewBox="0 0 100 82" aria-hidden="true">
+            <path d="M51 28C18 5 6 44 29 71Q37 81 49 74C72 89 90 41 76 27Q67 17 51 28ZM44 30Q50 34 57 30M50 31Q50 13 39 5l-3 3Q47 15 50 31Z"/>
+            <use href="#leaf" transform="translate(51 21) scale(.82)"/>
+            <path d="M35 29Q21 33 28 52M29 56l2 4M37 66l3 3M72 43Q71 57 60 67M65 56l-4 6M43 70Q50 67 56 70"/>
+          </svg>
+          Apple
+        </button>
+        <button type="button" data-v="berry" aria-pressed="false">
+          <svg viewBox="0 0 100 82" aria-hidden="true">
+            <use href="#leaf" transform="translate(46 29) rotate(-108) scale(.88)"/><use href="#leaf" transform="translate(48 26)"/>
+            <path d="M53 7Q42 20 52 43M43 26L29 45M49 23Q68 26 71 47M48 28L37 60"/>
+            <defs><g id="currant"><circle r="12"/><path d="M-8-1Q-8-6-3-8M-7 3l1 2M7 4l-4 4M3 4l4 4"/></g></defs>
+            <use href="#currant" x="25" y="44"/><use href="#currant" x="70" y="43"/>
+            <use href="#currant" x="34" y="65"/><use href="#currant" x="58" y="63"/><use href="#currant" x="48" y="43"/>
+          </svg>
+          Berry
+        </button>
+        <button type="button" data-v="cocoa" aria-pressed="false">
+          <svg viewBox="0 0 100 82" aria-hidden="true">
+            <path d="M72 25Q78 15 86 11L84 8Q73 11 68 23M68 23C50 8 17 33 11 71Q36 74 65 55Q79 41 72 25Z"/>
+            <path d="M11 71Q52 13 68 23M11 71Q29 22 64 20M11 71Q58 49 72 25M11 71Q61 61 73 30M11 71L69 23M56 28L45 39M58 38L48 48"/>
+            <use href="#leaf" transform="translate(72 15) rotate(-137) scale(.78)"/>
+            <path d="M63 70C69 53 94 51 89 63Q85 72 70 75Q62 76 63 70ZM66 71Q79 68 86 59"/>
+          </svg>
+          Cocoa
+        </button>
+        <svg class="dial__cup" viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="40" fill="var(--parch)"/>
+          <path d="M89 49H106C121 49 121 71 106 71H89" stroke="var(--cream)" stroke-width="7" fill="none"/>
+          <circle cx="60" cy="60" r="35" fill="#512818" stroke="var(--cream)" stroke-width="8"/>
+          <path d="M44 37C72 16 104 58 80 79C84 47 60 57 44 37" fill="#ab6535"/>
+          <path d="M36 50C43 24 78 30 80 60M69 83q-17 8-28-7" fill="none" stroke="#e7b882" stroke-width="2"/>
+          <g fill="#efce9c"><circle cx="68" cy="42" r="3"/><circle cx="60" cy="40" r="2"/><circle cx="52" cy="39" r="1"/></g>
+        </svg>
+      </div>
+      <div class="pick">
+        <div aria-live="polite" aria-atomic="true">
+          <p id="pick-origin"></p>
+          <h3 id="pick-name">Your coffee</h3>
+          <p id="pick-notes"></p>
+          <p id="pick-tip"></p>
+        </div>
+        <button type="button" class="btn" id="brew-picked">Brew this lot</button>
+      </div>
+    </div>
     <div class="lots-head">
       <div>
         <h2>This month’s harvest</h2>
@@ -79,7 +153,7 @@
       <g id="tasting-labels" class="rl"><text x="100" y="28" text-anchor="middle">Sweetness</text><text x="156" y="76" text-anchor="start">Acidity</text><text x="131" y="146" text-anchor="middle">Body</text><text x="69" y="146" text-anchor="middle">Floral</text><text x="44" y="76" text-anchor="end">Clarity</text></g>
     </defs></svg>
     <ul class="lots" id="lot-list">
-      <li data-process="washed">
+      <li data-process="washed" data-flavour="floral">
         <article class="lot">
           <p class="lot__origin"><span>Ethiopia</span><span class="num">2,050 m</span></p>
           <h3>Worka Sakaro</h3>
@@ -89,7 +163,7 @@
           <p class="lot__foot"><span>Filter</span><span class="price">$13.50 <small>/ 250 g</small></span></p>
         </article>
       </li>
-      <li data-process="honey">
+      <li data-process="honey" data-flavour="apple">
         <article class="lot">
           <p class="lot__origin"><span>Colombia</span><span class="num">1,850 m</span></p>
           <h3>El Paraiso</h3>
@@ -99,7 +173,7 @@
           <p class="lot__foot"><span>Filter or espresso</span><span class="price">$12.50 <small>/ 250 g</small></span></p>
         </article>
       </li>
-      <li data-process="washed">
+      <li data-process="washed" data-flavour="berry">
         <article class="lot">
           <p class="lot__origin"><span>Kenya</span><span class="num">1,800 m</span></p>
           <h3>Nyeri AA</h3>
@@ -109,7 +183,7 @@
           <p class="lot__foot"><span>Filter</span><span class="price">$14.50 <small>/ 250 g</small></span></p>
         </article>
       </li>
-      <li data-process="natural">
+      <li data-process="natural" data-flavour="cocoa">
         <article class="lot">
           <p class="lot__origin"><span>Guatemala</span><span class="num">1,700 m</span></p>
           <h3>Huehuetenango</h3>
@@ -141,7 +215,7 @@
   </div>
 </section>
 
-<section id="brew" class="studio">
+<section id="brew" class="studio" tabindex="-1">
   <div class="hold">
     <div class="studio__head">
       <h2>Dial in a recipe</h2>
@@ -177,7 +251,7 @@
       <noscript><p class="range-note">The recipe shown is pour-over, light roast, for 2 cups. Switch JavaScript on to change it.</p></noscript>
       <div class="recipe">
         <div class="recipe__top">
-          <h3>Your recipe</h3>
+          <h3 id="r-lot">Your recipe</h3>
           <p class="cap" id="r-cap" aria-live="polite">Pour-over, light roast, 2 cups</p>
         </div>
         <div class="rig">
@@ -291,7 +365,7 @@
       <button type="button" class="btn" id="save-quote" data-js hidden>Save weekly estimate</button>
     </div>
     <div class="tasting" id="visit">
-      <img src="images/tasting-bar.webp" width="1280" height="720" loading="lazy" alt="Sunlight across the timber tasting bar, with cupping bowls, small cups and a pour-over set ready for guests">
+      <img src="images/tasting-bar.webp" width="1280" height="720" loading="lazy" alt="Morning sun across a pale stone counter, with an espresso machine and shelves of ceramic cups">
       <div class="tasting__body">
         <h3>Drink it where it is roasted</h3>
         <p>28 Millwright Lane, Fitzroy VIC 3065. Order at the bar and watch the drum.</p>

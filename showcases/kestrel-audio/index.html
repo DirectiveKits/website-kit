@@ -40,11 +40,12 @@
   </div>
   <canvas id="field" class="hero__field" aria-hidden="true"></canvas>
   <div class="hold hero__body">
+    <p class="model">K-01 reference monitor</p>
     <h1><span>Hear the room</span> <em>disappear.</em></h1>
     <p class="lead">The K-01 pairs a milled aluminium waveguide with a birch cabinet. Designed for mastering rooms in Bristol.</p>
     <div class="actions">
-      <a class="btn" href="#dispersion">Explore the sound</a>
-      <a class="btn btn--quiet" href="specs/">Technical specifications</a>
+      <a class="btn" href="#engineering">Take it apart</a>
+      <a class="btn btn--quiet" href="#dispersion"><svg aria-hidden="true" width="22" height="20" viewBox="0 0 22 20"><path d="M2 7v6m4-10v14M10 1v18m4-14v10m4-8v6" stroke="currentColor" stroke-width="2"/></svg>Explore the sound</a>
     </div>
   </div>
   <div class="hold hero__tele">
@@ -57,35 +58,189 @@
 </section>
 
 <section id="engineering" class="chapter">
-  <div class="hold split">
-    <figure class="frame rv">
-      <div class="frame__clip"><img data-par="26" src="images/waveguide-macro.webp" width="1152" height="864" alt="Close-up of the K-01 waveguide: concentric machined ridges in black aluminium spiralling into a dome tweeter, with a thin warm highlight along the rim."></div>
-    </figure>
-    <div class="copy">
-      <h2 class="rv">CNC-milled <em>dispersion.</em></h2>
-      <p class="rv">Every waveguide is cut from a single billet and finished by hand, so the sound leaving the dome arrives at your ears with nothing added on the way. Move your head and the mix stays where you left it.</p>
-      <ol class="callouts">
-        <li class="rv"><h3>Zero-diffraction throat</h3><p>A continuous curve from dome to flare removes the edge that scatters high frequencies.</p></li>
-        <li class="rv"><h3>6061-T6 billet aluminium</h3><p>Dense, inert and damped, milled to a tolerance of &plusmn;0.02&nbsp;mm.</p></li>
-        <li class="rv"><h3>Phase-coherent crossover</h3><p>Woofer and tweeter hand over at 1.9&nbsp;kHz and arrive together, so a snare is one event.</p></li>
-      </ol>
+  <div class="hold">
+    <div class="cut-head">
+      <h2>How it <em>fits together.</em></h2>
+      <p class="assembly-help" hidden>Drag the drawing to assemble the monitor. Choose a part to see what it does.</p>
+    </div>
+    <div class="bench">
+      <figure class="drawing">
+        <svg id="assembly-drawing" viewBox="0 0 820 576" role="img" aria-labelledby="assembly-name assembly-desc">
+          <title id="assembly-name">K-01 assembly drawing</title>
+          <desc id="assembly-desc">An aluminium faceplate fits over the tweeter and woofer. Both drivers seat in the open front of the birch cabinet.</desc>
+          <defs>
+            <linearGradient id="plate" x2=".9" y2="1">
+              <stop stop-color="#989b9e"/><stop offset=".23" stop-color="#464b51"/><stop offset=".53" stop-color="#23262b"/><stop offset=".8" stop-color="#14171a"/><stop offset="1" stop-color="#424447"/>
+            </linearGradient>
+            <linearGradient id="edge" x2="0" y2="1">
+              <stop stop-color="#eee2cf"/><stop offset=".04" stop-color="#666466"/><stop offset=".56" stop-color="#252930"/><stop offset=".97" stop-color="#161616"/><stop offset="1" stop-color="#776d66"/>
+            </linearGradient>
+            <linearGradient id="side" x2="1" y2=".35">
+              <stop stop-color="#605448"/><stop offset=".33" stop-color="#3c3835"/><stop offset="1" stop-color="#131417"/>
+            </linearGradient>
+            <linearGradient id="ply" x2="0" y2="1">
+              <stop stop-color="#ffe3ae"/><stop offset=".14" stop-color="#bd8150"/><stop offset=".54" stop-color="#e0a569"/><stop offset=".9" stop-color="#865633"/><stop offset="1" stop-color="#d09756"/>
+            </linearGradient>
+            <radialGradient id="flare" fx=".35" fy=".42">
+              <stop stop-color="#090909"/><stop offset=".35" stop-color="#070708"/><stop offset=".77" stop-color="#2c2f33"/><stop offset=".96" stop-color="#828180"/><stop offset="1" stop-color="#1a1d20"/>
+            </radialGradient>
+            <radialGradient id="dome" cx=".33" cy=".3" r=".72">
+              <stop stop-color="#acadae"/><stop offset=".25" stop-color="#494f54"/><stop offset=".64" stop-color="#101214"/><stop offset=".92" stop-color="#070809"/><stop offset="1" stop-color="#494848"/>
+            </radialGradient>
+            <radialGradient id="cone" fx=".29" fy=".34">
+              <stop stop-color="#08090a"/><stop offset=".66" stop-color="#303237"/><stop offset=".81" stop-color="#65686a"/><stop offset=".845" stop-color="#030407"/><stop offset=".93" stop-color="#434446"/><stop offset="1" stop-color="#030406"/>
+            </radialGradient>
+            <radialGradient id="shadow">
+              <stop stop-color="#000" stop-opacity=".92"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+            </radialGradient>
+            <pattern id="weave" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+              <path d="M0 0h3v3H0zm3 3h3v3H3z" fill="#020304"/>
+              <path d="M3 1h3M0 4h3" stroke="#aaa" stroke-width=".6"/>
+            </pattern>
+            <pattern id="grain" width="11" height="19" patternUnits="userSpaceOnUse">
+              <path d="M1 0v19M6 0v19M9 2v12" stroke="#edc698" stroke-width=".7" opacity=".13"/>
+            </pattern>
+            <clipPath id="wall-cut"><path d="M604 86H800V444H604Z"/></clipPath>
+            <g id="bolt">
+              <circle r="3.5" fill="#090b0c" stroke="#818387" stroke-width=".8"/>
+              <path d="M-1.5 0h3M0-1.5v3" stroke="#aaa" stroke-width=".7"/>
+            </g>
+            <path id="face" fill-rule="evenodd" d="M14 0H210Q224 0 224 14V362Q224 376 210 376H14Q0 376 0 362V14Q0 0 14 0ZM112 22a72 72 0 1 0 0 144a72 72 0 1 0 0-144M112 174a93 93 0 1 0 0 186a93 93 0 1 0 0-186"/>
+          </defs>
+
+          <!-- Each plane is translated on the same depth axis (192, -46). -->
+          <g class="rails" stroke="currentColor" stroke-dasharray="3 7" fill="none">
+            <path d="M44 132l384-92M219 175l384-92M44 508l384-92M219 551l384-92"/>
+          </g>
+          <g class="shell" data-piece="cabinet">
+            <ellipse cx="595" cy="453" rx="221" ry="64" fill="url(#shadow)"/>
+            <g id="case-surface" transform="translate(428 40)">
+              <path d="M8 1L178 -34Q186 -36 192 -34L349 5Q359 7 359 20V366Q359 377 348 380L166 418Z" fill="url(#side)" stroke="#59524c"/>
+              <path d="M166 46L358 9V370L166 419Z" fill="url(#grain)"/>
+              <path d="M8 1L178 -34Q186 -36 192 -34L349 5L166 46Z" fill="url(#plate)"/>
+              <path d="M163 53L352 8" stroke="#b8aca3" opacity=".5"/>
+              <g transform="matrix(.78 .19 0 1 0 0)">
+                <rect x="13" y="-6" width="224" height="376" rx="14" fill="#754522"/>
+                <rect x="10" y="-5" width="224" height="376" rx="14" fill="url(#ply)"/>
+                <rect x="5" y="-2" width="224" height="376" rx="14" fill="#925f31"/>
+                <rect width="224" height="376" rx="14" fill="url(#ply)" stroke="#ffda99"/>
+                <rect x="16" y="16" width="192" height="344" rx="4" fill="#09090a"/>
+                <path d="M16 16H208L62 77V298L208 360H16Z" fill="#31271f"/>
+                <path d="M16 16H208L62 77L16 54Z" fill="#171310"/>
+                <path d="M16 360H208L62 298L16 315Z" fill="#68513b"/>
+                <path d="M16 169H208V182H16Z" fill="url(#ply)"/>
+                <path d="M16 169L62 145H208V169Z" fill="#57422e"/>
+                <use href="#bolt" x="9" y="10"/><use href="#bolt" x="215" y="10"/>
+                <use href="#bolt" x="9" y="366"/><use href="#bolt" x="215" y="366"/>
+                <rect class="trace" x="-4" y="-4" width="232" height="384" rx="16"/>
+              </g>
+            </g>
+          </g>
+          <g transform="translate(236 86)">
+            <g data-piece="woofer" transform="translate(87 288)">
+              <path d="M0-94L99-73V24L0 94Z" fill="url(#edge)"/>
+              <path d="M4-86L96-67V14L2 86Z" fill="#060608"/>
+              <path d="M5-89L104-67M45-62L111-55M56-20L121-31M51 26L116-5M24 66L107 12M0 88L98 23" stroke="url(#plate)" stroke-width="9"/>
+              <ellipse cx="104" cy="-25" rx="40" ry="53" fill="#0c0e11" stroke="#686868"/>
+              <path d="M97-78L118-83A40 53 0 0 1 118 23L97 28A40 53 0 0 0 97-78" fill="url(#plate)"/>
+              <g transform="matrix(.78 .19 0 1 0 0)">
+                <circle r="98" fill="url(#plate)" stroke="#95989c"/>
+                <circle r="91" fill="url(#cone)" stroke="#111" stroke-width="3"/>
+                <circle r="75" fill="url(#weave)" opacity=".7"/>
+                <circle r="28" fill="url(#dome)" stroke="#16181c" stroke-width="2"/>
+                <circle class="trace" r="100"/>
+              </g>
+            </g>
+            <g data-piece="tweeter" transform="translate(87 115)">
+              <ellipse cx="86" cy="-21" rx="36" ry="48" fill="url(#plate)" stroke="#737578"/>
+              <path d="M0-56L91-66A36 48 0 0 1 91 24L0 57Z" fill="url(#edge)"/>
+              <path d="M79-63A36 48 0 0 1 79 26M66-62A36 48 0 0 1 66 29" fill="none" stroke="#a98a65" stroke-width="3"/>
+              <g transform="matrix(.78 .19 0 1 0 0)">
+                <circle r="67" fill="url(#plate)" stroke="#95989c"/>
+                <circle r="56" fill="url(#flare)"/>
+                <circle r="37" fill="#0c0d0f" stroke="#70665a"/>
+                <circle r="21" fill="url(#dome)"/>
+                <circle class="trace" r="70"/>
+              </g>
+            </g>
+          </g>
+          <!-- The near wall conceals the magnets as the drivers slide in. -->
+          <g class="shell" pointer-events="none"><use href="#case-surface" clip-path="url(#wall-cut)"/></g>
+          <g class="baffle" data-piece="guide">
+            <ellipse cx="133" cy="531" rx="126" ry="44" fill="url(#shadow)"/>
+            <g transform="matrix(.78 .19 0 1 44 132)">
+              <use href="#face" x="10" y="-4" fill="url(#edge)"/>
+              <use href="#face" fill="url(#plate)" stroke="#949495"/>
+              <rect x="6" y="6" width="212" height="364" rx="11" fill="none" stroke="#0a0c0f" stroke-width="2"/>
+              <path d="M112 22a72 72 0 1 0 0 144a72 72 0 1 0 0-144M112 73a21 21 0 1 0 0 42a21 21 0 1 0 0-42" fill="url(#flare)" fill-rule="evenodd"/>
+              <g fill="none" stroke="#08090a" opacity=".45">
+                <circle cx="112" cy="94" r="64"/><circle cx="112" cy="94" r="61"/><circle cx="112" cy="94" r="58"/>
+                <circle cx="112" cy="94" r="55"/><circle cx="112" cy="94" r="52"/><circle cx="112" cy="94" r="49"/>
+              </g>
+              <circle cx="112" cy="94" r="22" fill="none" stroke="#d8ad78"/>
+              <circle cx="112" cy="267" r="95" fill="none" stroke="#111" stroke-width="4"/>
+              <use href="#bolt" x="15" y="15"/><use href="#bolt" x="209" y="15"/>
+              <use href="#bolt" x="15" y="361"/><use href="#bolt" x="209" y="361"/>
+              <circle class="trace" cx="112" cy="94" r="74"/>
+            </g>
+          </g>
+        </svg>
+        <figcaption hidden>
+          <span class="state">Exploded view</span>
+          <button type="button" data-assembly aria-pressed="false">Assemble monitor</button>
+        </figcaption>
+      </figure>
+      <div class="parts">
+        <div class="part-list" role="group" aria-label="Explore each part" hidden>
+          <button type="button" data-select-part="guide" aria-pressed="true">Waveguide</button>
+          <button type="button" data-select-part="tweeter" aria-pressed="false">Tweeter</button>
+          <button type="button" data-select-part="woofer" aria-pressed="false">Woofer</button>
+          <button type="button" data-select-part="cabinet" aria-pressed="false">Cabinet</button>
+        </div>
+        <div class="notes" aria-live="polite">
+          <div data-part-note="guide">
+            <h3>A curve cut from aluminium</h3>
+            <p>Follow the flare from its narrow throat to the face of the monitor. The shape guides the treble out across the desk, so two people can listen side by side.</p>
+            <strong>6061-T6 aluminium</strong>
+          </div>
+          <div data-part-note="tweeter">
+            <h3>The dome at the centre</h3>
+            <p>Look straight through the throat and you’ll see the small dome that carries the high notes. Its own amplifier drives it above the crossover.</p>
+            <strong>28 mm dome</strong>
+          </div>
+          <div data-part-note="woofer">
+            <h3>Woven for stiffness</h3>
+            <p>A carbon weave keeps the cone light and stiff. The flexible outer ring gives it room to move air on a bass note.</p>
+            <strong>200 mm carbon cone</strong>
+          </div>
+          <div data-part-note="cabinet">
+            <h3>Thirteen layers of birch</h3>
+            <p>Each ply runs across the grain of the one below. A brace ties the side walls together between the two drivers to limit panel vibration.</p>
+            <strong>18 mm Baltic birch</strong>
+          </div>
+        </div>
+        <a href="specs/#dimensions" class="link">See cabinet dimensions</a>
+      </div>
     </div>
   </div>
-  <div class="hold mats">
-    <h3 class="mats__title rv">Materials</h3>
-    <ul class="mats__grid">
-      <li class="mat rv"><h3>Anodised 6061-T6 aluminium</h3><dl><div><dt>Density</dt><dd>2.70 g/cm&sup3;</dd></div><div><dt>Damping</dt><dd>Low, bonded layer</dd></div><div><dt>Role</dt><dd>Waveguide and baffle</dd></div></dl></li>
-      <li class="mat rv"><h3>18&nbsp;mm Baltic birch</h3><dl><div><dt>Density</dt><dd>0.68 g/cm&sup3;</dd></div><div><dt>Damping</dt><dd>High, 13-ply</dd></div><div><dt>Role</dt><dd>Cabinet shell</dd></div></dl></li>
-      <li class="mat rv"><h3>Woven carbon composite</h3><dl><div><dt>Density</dt><dd>1.55 g/cm&sup3;</dd></div><div><dt>Damping</dt><dd>Medium, 2&times;2 twill</dd></div><div><dt>Role</dt><dd>Woofer cone</dd></div></dl></li>
-    </ul>
+  <div class="hold split">
+    <figure class="frame rv">
+      <div class="frame__clip"><img data-par="18" src="images/waveguide-macro.webp" width="1152" height="864" loading="lazy" alt="Concentric ridges machined into the waveguide spiral towards the dome tweeter."></div>
+    </figure>
+    <div class="copy rv">
+      <h2>Where the drivers <em>meet.</em></h2>
+      <p>At 1.9 kHz, the woofer and tweeter share the work. On a snare hit, the crack from the dome needs to arrive with the punch from the cone.</p>
+      <p>The crossover lines up their timing. On the graph below, the dashed line marks the handover.</p>
+      <a href="#dispersion" class="link">Find the crossover</a>
+    </div>
   </div>
 </section>
 
 <section id="dispersion" class="lab">
   <div class="hold">
     <div class="lab__head">
-      <h2 class="rv">Response by <em>listening axis.</em></h2>
-      <p class="rv">Move across the chart or use the arrow keys to compare three listening positions.</p>
+      <h2 class="rv">Change your <em>seat.</em></h2>
+      <p class="rv">Compare the treble straight ahead and off to one side. Move along the curve with a finger, mouse or arrow keys.</p>
     </div>
 
     <div class="panel rv" id="explorer">
@@ -164,7 +319,7 @@
   </div>
   <div class="hold audition__row">
     <div class="card rv">
-      <h2>Two rooms for <em>listening.</em></h2>
+      <h2>Listen in <em>person.</em></h2>
       <p>Bring a mix you know well. Listen from the engineer’s chair, then take a seat at the back of the room and play it again.</p>
       <ul class="suites">
         <li><b>Bristol</b><span>14 Foundry Quay, BS1 4TR</span></li>

@@ -44,6 +44,7 @@ jobs:
         if: github.repository == 'DirectiveKits/website-kit'
         run: |
           node --test tests/studio.test.mjs
+          node --test tests/concepts.test.mjs
           node tests/showcases.e2e.mjs
           node tools/check.mjs showcases/kestrel-audio
           node tools/check.mjs showcases/marlow-roasters

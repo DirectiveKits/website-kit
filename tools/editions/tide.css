@@ -1,0 +1,23 @@
+:root { --bg:#fbf6e8; --ink:#103d37; --accent:#123f38; --on:#fff9ec; --rule:#94a89a; --tint:#ffcea2 }
+.brand { font:400 clamp(1.9rem,2.6vw,3rem)/1 Display,Georgia,serif; letter-spacing:-.03em }
+.brand img { width:1.2em; height:1.2em }
+#hero { display:grid; grid-template-columns:1fr 1.05fr; gap:6%; align-items:center; padding-block:clamp(2rem,4.8vw,6rem) }
+.lead { padding-block:1rem }
+.plate { border-radius:50% 50% .25rem .25rem }
+h1 { margin:.24em 0 .29em; font-size:clamp(5rem,9.1vw,10rem); line-height:.91; letter-spacing:-.04em }
+h1.long { font-size:clamp(3.5rem,6.8vw,7.3rem) }
+.action { border-radius:4rem }
+#services { display:grid; grid-template-columns:1fr 1.6fr; gap:7% }
+#services li { display:grid; gap:.85rem 1rem; grid-template-columns:2rem 1fr }
+#services li:first-child { padding-top:0; border:0 }
+li span { align-self:center }
+li p { grid-column:2 }
+#about .wrap { display:grid; grid-template-columns:1.2fr 1fr; align-items:center; gap:6% }
+#about h2 { font-size:clamp(4rem,8vw,9rem) }
+@media (max-width:49rem) {
+  #hero,#services,#about .wrap { grid-template-columns:100%; gap:2rem }
+  .lead { padding:0 }
+  .plate { width:min(100%,30rem); margin:auto }
+  h1 { font-size:clamp(4rem,16vw,7rem) }
+  h1.long { font-size:clamp(3.25rem,12vw,5rem) }
+}

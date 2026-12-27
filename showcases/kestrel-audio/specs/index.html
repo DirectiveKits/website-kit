@@ -35,9 +35,56 @@
 <main id="main">
 
 <section id="title" class="band">
-  <div class="hold">
+  <div class="hold spec-intro">
+    <div>
+    <p class="model">Technical drawings</p>
     <h1>Inside the <em>K-01.</em></h1>
-    <p class="lead">The curve shows how the woofer and tweeter work together at a listening distance of one metre. These figures illustrate a fictional monitor.</p>
+    <p class="lead">Allow space behind the cabinet for the rear port and cables. Each monitor weighs 13.6 kg.</p>
+    <a class="link" href="../#engineering">Explore the assembly</a>
+    </div>
+    <figure id="dimensions">
+      <svg viewBox="0 0 620 444" role="img" aria-labelledby="dim-title">
+        <title id="dim-title">Front and side views of the K-01. It measures 420 mm high, 250 mm wide and 310 mm deep.</title>
+        <defs>
+          <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse">
+            <path d="M0 7L7 0" stroke="currentColor" opacity=".28"/>
+          </pattern>
+        </defs>
+        <g stroke="currentColor" fill="none">
+          <rect x="76" y="28" width="200" height="336" rx="12"/>
+          <rect x="82" y="34" width="188" height="324" rx="7"/>
+          <rect x="344" y="28" width="248" height="336" rx="8"/>
+          <path d="M359 28V364M371 28V364M557 218V350H592M566 226H585V342H566Z"/>
+          <path d="M592 86H508V131H592M592 95H515V122H592" fill="url(#hatch)"/>
+          <circle cx="176" cy="110" r="63"/>
+          <circle cx="176" cy="110" r="57"/>
+          <circle cx="176" cy="110" r="19"/>
+          <circle cx="176" cy="110" r="11"/>
+          <circle cx="176" cy="263" r="83"/>
+          <circle cx="176" cy="263" r="76"/>
+          <circle cx="176" cy="263" r="70" fill="url(#hatch)"/>
+          <circle cx="176" cy="263" r="24" fill="var(--bg)"/>
+          <path d="M344 47H357L383 91H401V129H383L357 173H344M344 180H365L417 228H455V298H417L365 346H344Z" fill="url(#hatch)"/>
+          <path d="M176 12V379M58 110H613M58 263H613" stroke-dasharray="8 6 1 6" opacity=".48"/>
+        </g>
+        <g fill="none" stroke="var(--amber-ink)">
+          <path d="M26 28H67M26 364H67M36 28V161M36 231V364M76 376V417M276 376V417M344 376V417M592 376V417M76 408H142M210 408H276M344 408H434M502 408H592"/>
+          <path d="M31 33L41 23M31 369L41 359M71 413L81 403M271 413L281 403M339 413L349 403M587 413L597 403" stroke-width="3"/>
+        </g>
+        <g fill="var(--amber-ink)" text-anchor="middle" font-size="25">
+          <text transform="translate(44 196) rotate(-90)">420</text>
+          <text x="176" y="416">250</text><text x="468" y="416">310</text>
+        </g>
+      </svg>
+      <figcaption>Front and side elevations in millimetres</figcaption>
+    </figure>
+  </div>
+  <div class="hold spec-intro">
+    <div>
+      <h2>On-axis <em>response.</em></h2>
+      <p class="lead">The curve shows how the woofer and tweeter work together at one metre. These figures illustrate a fictional monitor.</p>
+      <a class="link" href="../#dispersion">Compare listening positions</a>
+    </div>
     <div class="chart-card">
       <figure class="chart">
         <svg viewBox="0 0 640 400" role="img" aria-labelledby="fr-t fr-d">
@@ -130,9 +177,9 @@
 
 <section id="audition" class="section">
   <div class="hold">
-    <h2>Check them against <em>your own ears.</em></h2>
-    <p>Compare the response straight ahead with a seat thirty degrees to one side. <a href="../#dispersion">Try the listening axes</a>.</p>
-    <div class="actions"><a class="btn btn--quiet" href="../">Back to the K-01</a></div>
+    <h2>Bring <em>your own mix.</em></h2>
+    <p>Listen to a pair in our Bristol or London room. Bring a recording you know well and hear how it changes as you move.</p>
+    <div class="actions"><a class="btn" href="../#audition">Find a listening room</a></div>
   </div>
 </section>
 

@@ -19,7 +19,7 @@ function kit(t, design = designs[0]) {
   const site = path.join(copy, "site");
   const source = path.join(copy, design.folder);
   fs.mkdirSync(path.join(copy, "tools"), { recursive: true });
-  for (const file of ["studio.mjs", "studio-model.mjs"]) {
+  for (const file of ["studio.mjs", "studio-model.mjs", "fresh-site.mjs"]) {
     fs.copyFileSync(path.join(root, "tools", file), path.join(copy, "tools", file));
   }
   fs.cpSync(path.join(root, design.folder), source, { recursive: true });

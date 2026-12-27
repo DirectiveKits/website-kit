@@ -224,11 +224,61 @@
     var wantMethod = query.get("method");
     if (wantMethod && methods[wantMethod] && setMethod(wantMethod)) s.m = wantMethod;
     if (setRoast(query.get("roast"))) s.r = query.get("roast");
+    // Browsing the wheel should never reset a running timer. Only "Brew
+    // this lot" commits a pairing. Read names and prices from the harvest.
+    var wheel = $("flavours");
+    var bean = "";
+    if (wheel && list) {
+      var pairings = {
+        floral: ["pourover", "light", -135, "Light pour-over. Pour slowly through paper to keep the delicate jasmine aroma in focus."],
+        apple: ["aeropress", "medium", -45, "Medium AeroPress. A short steep and a gentle press bring out the sweetness of the panela."],
+        berry: ["batch", "light", 135, "Light batch brew. Let the cup cool a little and taste how the citrus gives way to blackcurrant."],
+        cocoa: ["espresso", "medium", 45, "Medium espresso. Start with 18 g in and 36 g out for a full-bodied shot that holds up in milk."]
+      };
+      var flavour;
+      var findLot = function (value) {
+        return lots.find(function (lot) { return lot.dataset.flavour === value; });
+      };
+      var choose = function (value) {
+        var lot = findLot(value);
+        var pairing = pairings[value];
+        flavour = value;
+        wheel.style.setProperty("--angle", pairing[2] + "deg");
+        $("pick-origin").textContent = lot.querySelector(".lot__origin span").textContent + "  /  " + lot.querySelector(".price").textContent;
+        $("pick-name").textContent = lot.querySelector("h3").textContent;
+        $("pick-notes").textContent = lot.querySelector(".lot__notes").textContent;
+        $("pick-tip").textContent = pairing[3];
+      };
+      var setFlavour = group(wheel, function (value) { choose(value); sync("flavour", value, "floral"); });
+      var initial = query.get("flavour");
+      choose(setFlavour(initial) ? initial : "floral");
+      var useLot = function (value) {
+        var lot = findLot(value);
+        if (!lot) return;
+        bean = lot.querySelector("h3").textContent;
+        $("r-lot").textContent = bean;
+      };
+      useLot(query.get("bean"));
+      $("brew-picked").addEventListener("click", function () {
+        useLot(flavour);
+        s.m = pairings[flavour][0];
+        s.r = pairings[flavour][1];
+        setMethod(s.m);
+        setRoast(s.r);
+        sync("bean", flavour, "");
+        sync("method", s.m, "pourover");
+        sync("roast", s.r, "light");
+        brew();
+        location.hash = "brew";
+        $("brew").focus({preventScroll:true});
+        $("brew").scrollIntoView();
+      });
+    }
     $("save-recipe").addEventListener("click", function () {
       var schedule = stages.map(function (stage) {
         return all("span, b", stage).map(function (part) { return part.textContent; }).join("   ");
       });
-      save(s.m, [document.querySelector(".mast .mark").textContent, $("r-cap").textContent, ""].concat(
+      save(s.m, [document.querySelector(".mast .mark").textContent, bean, $("r-cap").textContent, ""].concat(
         figures(".read"), "", $("r-schedule").textContent, schedule, "", "Website Kit demonstration recipe"
       ));
     });
@@ -236,6 +286,35 @@
   }
 
   // 3. Wholesale estimator. Price tier by weekly kilos, plus a bag-format surcharge per kilo.
+  // The price list can start from a cafe's daily cup count. Carry the
+  // rounded order across to the full estimator, including in offline previews.
+  var daily = $("daily");
+  if (daily) {
+    var days = integer("days", 5, 7, 6);
+    var order = $("weekly-order");
+    var rows = all("#prices tbody tr");
+    var tally = function () {
+      var count = daily.valueAsNumber;
+      var grams = count * days * 18;
+      var bags = Math.ceil(grams / 1000);
+      $("daily-out").textContent = count;
+      daily.style.setProperty("--p", (count - 50) / 550 * 100 + "%");
+      $("cup-result").textContent = "At 18 g a cup, that’s " + grams / 1000 + " kg a week before waste. Round up to whole bags.";
+      rows.forEach(function (row) {
+        var bounds = row.querySelector("th").textContent.match(/\d+/g) || [];
+        row.classList.toggle("match", bags >= Number(bounds[0]) && bags <= Number(bounds[1]));
+      });
+      var target = new URL(order.href);
+      target.searchParams.set("kg", bags);
+      order.href = target.href;
+      order.textContent = "Estimate " + bags + " kg a week";
+    };
+    daily.value = integer("daily", 50, 600, 150);
+    daily.addEventListener("input", function () { tally(); sync("daily", daily.value, "150"); });
+    var setDays = group($("days"), function (v) { days = Number(v); tally(); sync("days", days, 6); });
+    setDays(String(days));
+    tally();
+  }
   var kg = $("w-kg");
   if (kg) {
     var tiers = [[50, 16.5, "50–80 kg"], [30, 18, "30–49 kg"], [15, 19.5, "15–29 kg"], [5, 21, "5–14 kg"]];

@@ -2,7 +2,7 @@
 
 A flagship **interactive-tier** site for a fictional specialty roastery in Fitzroy, Melbourne. Every name, address, price and tasting note is invented.
 
-- **Art direction:** warm editorial print. Linen `#F6F1E9`, toasted parchment `#EDE5D8`, espresso `#1C1917`, roast ink `#4D453E`, terracotta `#B84A27` (`#96381B` for small text), forest `#1F3A2E`. A faint inline-SVG paper grain at 2.5% opacity.
+- **Art direction** pairs linen paper and close-up photographs. Botanical line drawings connect the coffee cherry in the masthead to the four flavours on the wheel. The cup handle points to the active choice. Forest and deep terracotta keep the type legible across the light surfaces.
 - **Type:** Fraunces (display) and Atkinson Hyperlegible (body), SIL OFL subsets self-hosted alongside, licences included. No request leaves the site.
 - **Images:** `hero-pour.webp`, `roaster-drum.webp` and `tasting-bar.webp`, all local, all with width, height and alt text.
 - **Pages:** `/` (hero, current lots, roaster drum band, brew studio, wholesale estimator beside the tasting bar), `/wholesale/` (price list and equipment support), `404.html`.
@@ -35,9 +35,9 @@ The drum photograph and equipment facts in `roast` are optional and carry `data-
 
 Every control is a text button, a range input or a stepper. There is no `<select>` and no bare text box. Each section is complete HTML before the script runs; the controls are hidden until it does.
 
-1. **Lot explorer.** Process filter (All, Washed, Natural, Honey), kept in `?lot=`. Each lot carries a five-axis tasting profile (sweetness, acidity, body, floral, clarity) drawn as inline SVG.
+1. **Tasting wheel and lots.** Try `?flavour=cocoa#lots`. Each flavour matches one harvest row by `data-flavour`. The lot name, origin, price and tasting notes come straight from that row. Match the methods, roast levels and tips in `pairings` to the owner's actual coffees. Browsing flavours leaves the timer alone. **Brew this lot** resets it, applies the suggested settings and carries the selected lot into the saved recipe. The URL remembers the committed choice as `bean`, separately from the wheel and the process filter (`lot`). Each lot carries a five-axis tasting profile drawn as inline SVG.
 2. **Brew studio.** Try `?method=aeropress&cups=3&roast=medium#brew`. The SVG vessel matches the selected method and fills as the timer runs. Espresso shows yield per shot. The other methods show cumulative water. The timer pauses off screen and in a hidden tab. Choose **Save recipe** for the dose, grind, temperature and schedule.
-3. **Wholesale estimator.** Try `?kg=50&format=2.6#estimate` for 50 kg per week in retail bags. Adjust the volume or the format and save the estimate, including its dispatch schedule. The format value is the surcharge per kilo.
+3. **Wholesale estimator.** Try `wholesale/?daily=150&days=6#prices`. At 18 g a cup, 900 cups need 16.2 kg before waste. The table highlights the rate for 17 whole bags and the link brings that volume to the estimator. Adjust the volume or format and save the estimate with the dispatch schedule. The `format` value is the surcharge per kilo. Check the dose and bag sizes with the owner and keep the table in sync with the rates in the estimator.
 
 ## Social card
 
@@ -46,7 +46,7 @@ Every control is a text button, a range input or a stepper. There is no `<select
 
 ## Motion
 
-Buttons and links change colour and underline on hover. A dashed drip line moves down the vessel during the timer. The script fills the vessel and schedule bar. Under `prefers-reduced-motion: reduce` the transitions and drip are off and the timer repaints four times a second. The loop stops when paused, off screen or in a hidden tab.
+The cup turns when the visitor chooses a flavour. Buttons and links change colour and underline on hover. A dashed drip line moves down the vessel during the timer. The script fills the vessel and schedule bar. Under `prefers-reduced-motion: reduce` the transitions and drip are off and the timer repaints four times a second. The loop stops when paused, off screen or in a hidden tab.
 
 ## Check it
 

@@ -2,7 +2,9 @@
 
 **Build and keep a website with your AI coding agent, as plain files you own.**
 
-Start with a business page, a product story or a tool your visitors can use. Try the [Kestrel speaker response chart](showcases/kestrel-audio/) or the [Marlow coffee calculator](showcases/marlow-roasters/). Both run locally. Open the example's `index.html` in a browser.
+Start with a business page, a product story or a tool your visitors can use. [Assemble a speaker](https://directivekits.com/examples/showcase/#engineering), [find a coffee and brew it](https://directivekits.com/examples/interactive/#flavours) or [try the illustrated trade site](https://directivekits.com/examples/brochure/). The examples also work locally.
+
+**[One brief, three working sites](https://directivekits.com/concepts/).** Try the same business as a coastal print, a type poster or a technical drawing. On your computer, run `node tools/concepts.mjs demo` and open the file it prints. Your assistant can [make the same comparison from your own copy](docs/concepts.md) and turn your pick into a site with no JavaScript or outside services.
 
 This is a guided kit for Claude Code, the Claude desktop app and Codex. It is free and open source (MIT). Ten distinctive designs are included. A checker runs in a real browser before anything is published. When you want to change the hours next month, you open the same folder and say what changed.
 

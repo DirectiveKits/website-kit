@@ -1,0 +1,17 @@
+{
+  "brand": "Dune & Acre",
+  "practice": "Landscape design",
+  "place": "Fremantle, WA",
+  "headline": "Gardens for a dry coast.",
+  "intro": "We design and plant coastal gardens in Fremantle, from a single shaded courtyard to a whole block of sand.",
+  "action": "Discuss a garden",
+  "contact": "studio@dune-acre.example",
+  "listTitle": "Ways to work together",
+  "items": [
+    ["Garden visits", "We walk the block with you and mark up a planting plan for you to use at the nursery."],
+    ["Landscape plans", "A measured drawing sets out where to sit, where water goes and which plants will take the afternoon sun."],
+    ["Planting days", "Our crew sources the plants, prepares the beds and plants out the garden with you."]
+  ],
+  "storyTitle": "Start with the wind.",
+  "story": "We take a compass and a folding chair to the first visit. Where you want to sit in February tells us more about the garden than a drawing ever will."
+}
