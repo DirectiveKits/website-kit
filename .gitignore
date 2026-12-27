@@ -21,6 +21,8 @@ content/never-publish.local.md
 # hours, say), so the checker can tell them from leftovers. Same rule: it stays
 # on this laptop and never goes to GitHub.
 content/these-are-ours.local.md
+content/directions.local.json
+content/concepts/
 
 # Left behind by update-kit when it backs the engine up before a zip update
 .kit-backup-*/

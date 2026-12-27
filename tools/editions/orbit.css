@@ -1,0 +1,32 @@
+:root { --bg:#19161e; --ink:#faf6ef; --tint:#302939; --accent:#cffc71; --on:#19161e; --rule:#827989 }
+.brand,h1,h2,h3 { font-family:Display,Arial,sans-serif; font-weight:400; text-transform:uppercase; letter-spacing:-.065em }
+.brand { font-size:clamp(1.15rem,1.5vw,2rem) }
+.brand img { width:2em; height:2em }
+#hero { padding-block:clamp(1.5rem,3.5vw,4rem) clamp(2.5rem,5.5vw,6rem) }
+.poster { display:grid; grid-template-columns:58% 42%; align-items:center }
+h1 { font-size:clamp(3.75rem,7.8vw,8rem); line-height:.93 }
+h1.long { font-size:clamp(2.8rem,5.5vw,6.25rem) }
+.plate { transform:rotate(-12deg) }
+.rail,.copy { display:flex; gap:2rem; align-items:center; flex-wrap:wrap; justify-content:space-between }
+.rail { margin-top:2rem; border-top:1px solid var(--rule); padding-top:2rem }
+.copy { max-width:none; flex:2 1 32rem }
+.copy p { flex:1 1 20rem; max-width:42ch }
+.action { margin:0 }
+.label { color:var(--accent); flex:1 1 12rem; max-width:24ch }
+#services { border:none }
+#services h2 { font-size:clamp(2rem,4vw,4.6rem) }
+ol { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:1.75rem; padding-top:3rem }
+li { border-top:5px solid var(--accent) }
+li span { color:var(--accent) }
+li h3 { margin:1.3rem 0 .6rem; font-size:clamp(1.65rem,2.5vw,3rem) }
+#about { background:var(--accent); color:var(--bg) }
+#about p { margin-top:1.75rem; margin-left:auto }
+@media(max-width:49rem) {
+  .poster { grid-template-columns:100%; gap:1.25rem }
+  .plate { width:min(64vw,20rem); margin:auto }
+  h1 { font-size:clamp(2.65rem,11.3vw,5.6rem) }
+  h1.long { font-size:clamp(2.3rem,8.8vw,4.5rem) }
+  .copy,.rail { gap:1rem }
+  .rail { margin-top:1rem; padding-top:1rem }
+  h2 { font-size:clamp(2rem,8.5vw,3.5rem) }
+}

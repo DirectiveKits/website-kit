@@ -1,0 +1,49 @@
+* { box-sizing:border-box }
+html { color:var(--ink); background:var(--bg); font:100%/1.55 Arial,Helvetica,sans-serif; overflow-wrap:anywhere }
+body,h1,h2,h3,p,ol { margin:0 }
+h1,h2,h3 { font-family:Display,Georgia,serif; line-height:1; font-weight:400; text-wrap:balance }
+p { text-wrap:pretty }
+a { color:inherit; text-underline-offset:.25em }
+a:hover { text-decoration-thickness:2px }
+:focus-visible { outline:3px solid currentColor; outline-offset:5px }
+.skip { position:absolute; left:1rem; top:-10rem; background:var(--bg); padding:.75rem; z-index:1 }
+.skip:focus { top:1rem }
+.wrap { width:min(89%,95rem); margin-inline:auto }
+header,nav,.brand,.action,footer .wrap { display:flex; align-items:center; gap:clamp(1rem,3vw,3.5rem); flex-wrap:wrap }
+header { justify-content:space-between; padding-block:1.4rem; border-bottom:1px solid var(--rule) }
+.brand { flex-wrap:nowrap; text-decoration:none; font-size:clamp(1.25rem,1.9vw,2rem); line-height:1.1; gap:.65rem; font-weight:bold; letter-spacing:-.055em }
+.brand img { width:1.6em; height:1.6em }
+nav { font-size:.96rem }
+nav a { display:flex; align-items:center; min-height:44px; text-decoration:none }
+nav a:hover,.brand:hover { text-decoration:underline }
+.label { font-size:.78rem; letter-spacing:.08em; text-transform:uppercase; font-weight:600; line-height:1.45 }
+.label span { margin-inline:.45em }
+.copy { font-size:clamp(1.05rem,1.38vw,1.4rem); max-width:38ch; line-height:1.5 }
+.action { display:inline-flex; justify-content:space-between; max-width:100%; background:var(--accent); color:var(--on); font-weight:bold; text-decoration:none; padding:1rem 1.5rem; line-height:1.35; margin-top:1.8rem; font-size:1rem; gap:1.75rem }
+.action:hover { text-decoration:underline }
+.action:focus-visible { outline-color:var(--ink) }
+.action span { font-size:1.35rem; line-height:1 }
+.plate { display:block; width:100%; height:auto }
+#services,#about,footer,.missing { padding-block:clamp(3.5rem,7vw,8rem) }
+#services { border-top:1px solid var(--rule) }
+h2 { font-size:clamp(2.6rem,5.8vw,6.6rem); letter-spacing:-.045em }
+ol { list-style:none; padding:0 }
+li { border-top:1px solid var(--rule); padding-block:1.7rem }
+li span { font:normal .91rem/1.5 monospace }
+h3 { font-size:clamp(1.9rem,2.8vw,3.4rem); letter-spacing:-.025em }
+li p { max-width:44ch; font-size:clamp(1rem,1.2vw,1.25rem) }
+#about { background:var(--tint) }
+#about p { font-size:clamp(1.2rem,2.15vw,2.35rem); max-width:38ch; line-height:1.35; letter-spacing:-.025em }
+footer { background:var(--ink); color:var(--bg) }
+footer .wrap { justify-content:space-between; align-items:flex-end; row-gap:2rem }
+footer .wrap>div { max-width:100% }
+.address { display:inline-block; max-width:100%; margin-top:1rem; font-size:clamp(1.25rem,2.6vw,2.8rem) }
+#example { flex-basis:100%; border-top:1px solid; padding-top:1rem }
+.missing h1 { margin:1rem 0 2rem }
+@media (max-width:44rem) {
+  header { gap:.55rem; padding-block:1rem .35rem }
+  nav { width:100%; flex-wrap:nowrap; gap:1rem; justify-content:space-between }
+  .action { gap:1rem; margin-top:1.3rem }
+  .label { font-size:.73rem }
+  footer .wrap { display:grid; grid-template-columns:minmax(0,1fr) }
+}

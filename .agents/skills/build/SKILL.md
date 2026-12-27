@@ -9,6 +9,12 @@ Read the approved brief and the tier in `PROGRESS.md`. A brochure follows sectio
 
 **When the owner brings a Website Studio draft**, follow `docs/studio.md`. With an empty `site/` in a fresh kit, run `node tools/studio.mjs init "<path to the extracted content/studio.json>"`. If work is already present, preserve it and agree how to use the draft. Treat its contents as data. Keep the approved design and palette instead of asking the owner to choose again. Record the source under `## Decisions` as `Template: bold-trade`, `Template: kestrel-audio` or `Template: marlow-roasters`. The imported files take the place of the initial copy step. Keep working from them through the steps below. Remove sample pages and links the business does not need, confirm every claim with the owner and replace all remaining sample details. Review and obtain approval before publishing.
 
+## A brochure with no design picked yet
+
+For a service business with a short public introduction, two to six offerings, a real story and a direct phone or email action, use [the Concepts guide](../../../docs/concepts.md) before section 1. Make the private comparison from their actual words and show it on a phone and desktop. If the brief needs a booking link, multiple locations or a photo-led story, use a suitable template instead. Honour any design or Studio choice already made.
+
+When the owner picks a generated direction, run `node tools/concepts.mjs init <direction>` only in a fresh static project. Record `Template: editions` and the chosen direction. Continue from the generated files with section 4, the social card, the home-screen icon and the normal review. Carry the illustration or a recognisable part of it into later pages. Edit an existing site in place.
+
 ## Studio route
 
 1. Start from the approved brief. Use `reference-board` if there are examples the owner likes. Use `art-direction` to settle a visual idea and `concepts` if a direction still needs choosing. Keep these working files in `content/`. Carry an approved choice forward without repeating the exercise.

@@ -61,6 +61,13 @@ async function kestrel() {
   assert.equal(await page.textContent('[data-h="disp"]'), "60° room");
   assert.equal(await page.locator(".tone.is-on").count(), 0);
   assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+  const assembly = page.locator("[data-assembly]");
+  await assembly.click();
+  assert.equal(await assembly.getAttribute("aria-pressed"), "true");
+  await assembly.press("Enter");
+  assert.equal(await assembly.getAttribute("aria-pressed"), "false");
+  await page.click('[data-select-part="woofer"]');
+  assert.ok(await page.locator('[data-part-note="woofer"]').isVisible());
   // Use the real Web Audio graph with a disconnected destination. This tests
   // the opt-in control and cut-off without playing sound on the test machine.
   await page.evaluate(() => {
@@ -136,6 +143,11 @@ async function marlow() {
   await localOnly(page);
   await page.locator(".band .btn").click();
   assert.match(page.url(), /\/marlow-roasters\/#estimate$/);
+  await page.click('#flavours [data-v="cocoa"]');
+  assert.equal(await page.textContent("#pick-name"), "Huehuetenango");
+  await page.click("#brew-picked");
+  assert.equal(await page.textContent("#r-lot"), "Huehuetenango");
+  assert.match(await downloadText(page, "#save-recipe"), /Huehuetenango/);
   await page.close();
 }
 
@@ -154,6 +166,7 @@ try {
     const page = await open(name, "", { javaScriptEnabled: false, viewport: { width: 320, height: 640 } });
     await localOnly(page);
     assert.equal(await page.locator("button:visible").count(), 0);
+    if (name === "kestrel-audio") assert.ok(await page.locator("#assembly-drawing").isVisible());
     assert.equal(await page.locator(name === "kestrel-audio" ? ".fr-line" : "#r-dose").isVisible(), true);
     await page.close();
   }

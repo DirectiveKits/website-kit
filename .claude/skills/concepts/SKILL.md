@@ -9,6 +9,8 @@ Showing one design invites 'fine, I suppose'. Showing three different ones invit
 
 Output: two or three concept previews under `content/concepts/` (private, never in `site/`) and a recorded pick.
 
+For a brochure with public copy ready, follow [the local generator guide](../../../docs/concepts.md). Run `node tools/concepts.mjs preview`, open the returned file, switch between desktop and phone and open each page full size. Review the work as below. Use the manual route for a different brief, another tier or when all three are off target.
+
 ## 1. Make them structurally different
 
 A colour swap is not a concept. Each one differs in at least three of: how the hero is composed, the grid, the type scale, where the photograph sits (or whether there is one), how sections alternate, and how the primary action is presented. Choose from shapes like these, whichever suit the business:

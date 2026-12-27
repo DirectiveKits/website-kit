@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<meta name="theme-color" content="#eae5da">
+<meta name="theme-color" content="#f7f3e8">
 <link rel="stylesheet" href="../styles.css">
 </head>
 <body>
@@ -33,6 +33,34 @@
 
 <section id="title">
   <div class="hold band">
+    <svg class="print" viewBox="0 0 440 340" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="sun" width="6" height="6" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1.1" class="paper"/>
+        </pattern>
+      </defs>
+      <circle class="signal" cx="240" cy="172" r="159"/>
+      <circle fill="url(#sun)" cx="240" cy="172" r="159"/>
+      <!-- Swept brass riser and compression fitting. -->
+      <g stroke="currentColor" stroke-width="6" stroke-linejoin="round">
+        <path class="steel" d="M344 321V151q0-106-99-106-65 0-94 76l-25-10q41-93 119-93 129 0 129 133v170Z"/>
+        <path fill="none" stroke="var(--bg)" d="M365 266V148Q365 27 245 27q-59 0-98 66"/>
+        <path class="paper" d="M338 252h42v40h-42ZM333 305h52v19h-52Z"/>
+        <path d="M345 265h24m-24 12h24m-1 24v18"/>
+        <g transform="translate(130 128) rotate(24)">
+          <path class="paper" d="M-20-43h40v43h-40Z"/>
+          <path d="M-17-32h27m-27 10h27"/>
+          <path class="steel" d="M-93 47q42-2 62-57h62q20 55 62 57Z"/>
+          <path class="paper" d="M-64 46q27-17 40-50h19Q-10 27-40 46Z" stroke="none"/>
+          <path class="paper" d="M-99 44h198v18H-99Z"/>
+          <ellipse cy="63" rx="99" ry="14"/>
+          <path stroke="var(--bg)" stroke-dasharray="3 10" d="M-78 64H80"/>
+        </g>
+      </g>
+      <path d="m41 174-33 70 39-65Zm16 14-20 52 28-49Zm20 8-47 113 55-111Zm20 15-16 45 23-43Zm18 8-34 95 43-92Zm17 13-11 38 18-36ZM10 255l-7 18 11-12Zm49 38-10 27 15-22Z"/>
+      <path class="paper" d="m119 215-26 73 33-70Zm23 10-25 84 32-81Zm20 9-14 70 22-67Zm-61-29-15 33 21-30Z"/>
+      <path fill="none" stroke="var(--bg)" stroke-width="5" stroke-linecap="round" d="M253 276c70-74-58-78 4-157m27 116c31-45-46-65-3-117m-64 101c-26-27-13-60 1-75"/>
+    </svg>
     <div class="hero__run">
       <h1>No hot water? Back on today.</h1>
       <p class="say">Gas or electric, storage or continuous flow: repaired today if it can be, replaced tomorrow if it cannot.</p>
@@ -59,8 +87,8 @@
         <span class="when when--now">Today</span>
       </li>
       <li>
-        <h3>Pilot light out, or a gas smell</h3>
-        <p>Relit if it is safe to, or the unit isolated and the leak found.</p>
+        <h3>Water keeps going cold</h3>
+        <p>We check the thermostat and test the water temperature at the tap.</p>
         <span class="when when--now">Today</span>
       </li>
       <li>
@@ -88,6 +116,18 @@
     <div class="route__head">
       <h2>Ring with the sticker in front of you</h2>
       <p class="route__note">Three things, and the hot water is back.</p>
+      <svg class="receiver" viewBox="0 0 365 180" aria-hidden="true" focusable="false">
+        <path fill="none" stroke="var(--accent)" stroke-width="6" d="M85 97C4 94 1 163 51 163h56q24 0 20-17t-14 1q4 16 22 16q24 0 20-17t-14 1q4 16 22 16q24 0 20-17t-14 1q4 16 22 16q24 0 20-17t-14 1q4 16 22 16q24 0 20-17t-14 1q4 16 22 16c65 0 68-61 18-74"/>
+        <path fill="var(--accent)" d="M27 68q-27-13-18-40l8-18 7 22 24-15-9 22 26 2-39 18Zm243 12 11-45 14 19 29-31-8 31 31-1-20 23-18-5-9 14Z"/>
+        <g transform="rotate(-9 163 84)">
+          <path d="M51 95q0-81 115-81t115 81l-66 6q-4-45-49-45t-49 45Z"/>
+          <path fill="var(--bg)" d="M73 61q37-54 142-31-94-8-142 31Zm175-1 15 23-9-26Z"/>
+          <g fill="var(--accent)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round">
+            <path d="m47 75 78 8-5 32-77-8Zm159 8 78-8 4 32-77 8Z"/>
+          </g>
+          <path d="m54 84 56 6m107 0 54-6" stroke="var(--bg)" stroke-width="4"/>
+        </g>
+      </svg>
     </div>
     <ol class="route">
       <li>
@@ -110,7 +150,7 @@
   <div class="hold last">
     <div class="last__say">
       <h2>No hot water tonight?</h2>
-      <p>Switch the unit off at the switchboard or the gas tap, leave the mains on, and ring. A call after seven costs the same as a call at nine in the morning.</p>
+      <p>Tell us your suburb and when the water went cold. A call after seven costs the same as a call at nine in the morning.</p>
     </div>
     <div class="last__act">
       <p class="last__num"><a class="huge" href="tel:+61400000001">0400 000 001</a></p>

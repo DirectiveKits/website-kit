@@ -8,6 +8,61 @@
   var hasIO = "IntersectionObserver" in window;
   root.classList.add("js");
 
+  // Translate the cabinet and face on the common depth axis of the drawing.
+  // The text and exploded view stand alone when scripting is unavailable.
+  var drawing = doc.getElementById("assembly-drawing");
+  if (drawing) {
+    const button = doc.querySelector("[data-assembly]");
+    const status = doc.querySelector(".drawing .state");
+    const tabs = doc.querySelectorAll("[data-select-part]");
+    const pieces = drawing.querySelectorAll("[data-piece]");
+    let assembled = false, drag;
+    function position(n) {
+      drawing.style.setProperty("--dx", (192 * n) + "px");
+      drawing.style.setProperty("--dy", (-46 * n) + "px");
+    }
+    function assemble(active) {
+      assembled = active;
+      position(active ? 1 : 0);
+      button.setAttribute("aria-pressed", String(active));
+      button.textContent = active ? "Separate parts" : "Assemble monitor";
+      status.textContent = active ? "Assembled" : "Exploded view";
+      drawing.classList.toggle("closed", active);
+    }
+    function select(name) {
+      assemble(false);
+      tabs.forEach(tab => tab.setAttribute("aria-pressed", String(tab.dataset.selectPart === name)));
+      pieces.forEach(part => part.classList.toggle("selected", part.dataset.piece === name));
+      doc.querySelectorAll("[data-part-note]").forEach(note => note.hidden = note.dataset.partNote !== name);
+    }
+    tabs.forEach(tab => tab.addEventListener("click", () => select(tab.dataset.selectPart)));
+    button.addEventListener("click", () => assemble(!assembled));
+    drawing.addEventListener("pointerdown", e => {
+      if (!e.isPrimary || e.button !== 0 || drag) return;
+      drag = { id:e.pointerId, x:e.clientX, part:e.target.closest("[data-piece]"), amount:0 };
+      drawing.setPointerCapture(e.pointerId);
+    });
+    drawing.addEventListener("pointermove", e => {
+      if (!drag || drag.id !== e.pointerId) return;
+      const distance = Math.abs(e.clientX - drag.x);
+      if (distance < 5 && !drag.amount) return;
+      drawing.classList.add("dragging");
+      drag.amount = Math.min(1, distance / (drawing.getBoundingClientRect().width * .24));
+      position(assembled ? 1 - drag.amount : drag.amount);
+    });
+    function finish(e) {
+      if (!drag || drag.id !== e.pointerId) return;
+      drawing.classList.remove("dragging");
+      if (e.type === "pointerup" && !drag.amount && drag.part) select(drag.part.dataset.piece);
+      else assemble(e.type === "pointerup" && drag.amount >= .5 ? !assembled : assembled);
+      drag = null;
+    }
+    drawing.addEventListener("pointerup", finish);
+    drawing.addEventListener("lostpointercapture", finish);
+    select("guide");
+    doc.querySelectorAll(".drawing figcaption, .assembly-help, .part-list").forEach(el => el.hidden = false);
+  }
+
   /*model*/
   // Measured-style responses in dB on one shared frequency grid, so the three axes can tween point by point.
   var F = [20, 26, 34, 45, 60, 90, 150, 300, 600, 1000, 1500, 1900, 3000, 4500, 5000, 7000, 10000, 12000, 14000, 20000];

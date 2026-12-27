@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three directions · Website Kit</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f1ea;color:#183831;font:1rem/1.5 system-ui,sans-serif;padding:clamp(1rem,3vw,4rem)}
+main{max-width:112rem;margin:auto}
+header,.bar,.switch{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+header{padding-bottom:1rem;border-bottom:1px solid #a4b0a5;font-size:.9rem}
+a{color:inherit;text-underline-offset:.24em}
+.bar{margin:clamp(1.7rem,4vw,4rem) 0 2rem}
+h1,h2,p{margin:0}
+h1{font-weight:550;font-size:clamp(2.35rem,5vw,5.6rem);letter-spacing:-.065em;line-height:1.08}
+em{font:italic 1.08em Georgia,serif}
+.switch[hidden]{display:none}
+.switch{background:#e4e1d8;border-radius:9px;padding:4px;gap:0}
+button{background:none;color:inherit;border:0;font:inherit;font-size:.94rem;padding:.7rem 1.1rem;cursor:pointer;border-radius:6px}
+[aria-pressed=true]{background:#193d35;color:white}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,1.7vw,2rem)}
+article{display:flex;flex-direction:column;min-width:0}
+h2{font-weight:560;font-size:1.9rem;letter-spacing:-.045em}
+h2 a{text-decoration:none}
+h2 a:hover{text-decoration:underline}
+small{font: .85rem monospace;vertical-align:middle;margin-right:.65rem}
+h2 span{float:right;font-size:1.4rem;padding:.3rem}
+p{font-size:.94rem;margin:.35rem 0 1.35rem;color:#425750;flex:1}
+.frame{overflow:hidden;height:clamp(24rem,36vw,41rem);border-radius:6px;box-shadow:0 0 0 1px #163c341c,0 12px 24px -15px #18251f4d}
+iframe{width:100%;height:100%;border:none;transform-origin:top left;display:block}
+.phone .frame{width:min(390px,100%);margin-inline:auto;aspect-ratio:390/810;height:auto}
+.open{padding:.95rem 0;align-self:start;font-weight:550}
+@media(max-width:58rem){.grid{grid-template-columns:1fr;gap:2.35rem}.frame{height:min(68vh,42rem)}}
+</style>
+<script defer src="board.js"></script>
+</head>
+<body><main>
+<header><strong>Directive Kits / Website Kit</strong><span><!-- context --></span></header>
+<div class="bar"><h1>One brief. <em>Three directions.</em></h1>
+<div class="switch" hidden><button aria-pressed="true">Desktop</button><button aria-pressed="false">Phone</button></div></div>
+<div class="grid"><!-- plates --></div>
+</main></body>
+</html>
