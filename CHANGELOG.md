@@ -4,7 +4,7 @@ What changed in each version of the kit. Your own files — `content/`, `site/`,
 `PROGRESS.md`, anything in `packs/`, designs you installed into `templates/` —
 are never changed by an update. Say "update the kit" to take a new version.
 
-## In development
+## 2.0.0 — 27 December 2026
 
 - Choose a brochure, showcase or interactive website. The checker reads that choice throughout the build and stops on an invalid setting.
 - Try two working examples alongside the ten brochure designs. Kestrel has a keyboard-controlled listening chart. Marlow has a brew timer, a coffee explorer and a wholesale estimate.

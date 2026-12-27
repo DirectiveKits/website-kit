@@ -35,7 +35,10 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx --yes playwright install --with-deps chromium
+      # These fixtures assume the kit's initial PROGRESS.md. Owner projects
+      # can select another tier and still run the real site checks below.
       - name: The checker keeps its promises
+        if: github.repository == 'DirectiveKits/website-kit'
         run: node tools/check.test.mjs
       - name: Studio imports and working examples
         if: github.repository == 'DirectiveKits/website-kit'
