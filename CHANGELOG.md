@@ -4,6 +4,10 @@ What changed in each version of the kit. Your own files — `content/`, `site/`,
 `PROGRESS.md`, anything in `packs/`, designs you installed into `templates/` —
 are never changed by an update. Say "update the kit" to take a new version.
 
+## 2.0.1 — 27 December 2026
+
+- Bold Trade keeps the phone number inside the page when the contact section splits into two columns on a tablet. A browser test checks the design at nine widths, including both sides of that breakpoint.
+
 ## 2.0.0 — 27 December 2026
 
 - Choose a brochure, showcase or interactive website. The checker reads that choice throughout the build and stops on an invalid setting.

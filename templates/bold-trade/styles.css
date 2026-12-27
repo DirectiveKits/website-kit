@@ -613,7 +613,11 @@ a:where(:link, :visited) {
     gap: var(--s5);
     align-items: start;
   }
-  .last__num { padding-left: calc(var(--run) + var(--s4)); }
+  .last__num {
+    /* Leave room for the rule and gutter when the columns first split. */
+    --t-huge: clamp(2.25rem, 7.5vw - 1.25rem, 4.5rem);
+    padding-left: calc(var(--run) + var(--s4));
+  }
   .last__num::before { top: calc((var(--s6) + 1px) * -1); height: calc(var(--s6) + 1px + 50%); }
   .last__num::after { width: calc(var(--run) + var(--s4)); }
   #how + #cta .last__act::before,
