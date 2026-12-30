@@ -1,0 +1,438 @@
+/* Paperbark. A long day care centre drawn as its own peg row: a rail across
+   the page, a hook, and a card hanging from it. Every child in long day care
+   has a peg with a name card and a bag; it is the one object this business
+   owns and no other design in the kit uses it. The rooms hang off one rail,
+   the empty photo slots are a peg with a bag and a card on it, and the hero
+   is a single large peg rather than a photograph.
+
+   Pale lilac ground, bottle green accent: the only lilac in the set, and an
+   accent 24 ΔE2000 from the nearest of the other ten. Nothing is rounded
+   except the two hooks, and nothing moves. See README.md before changing it. */
+
+@font-face {
+  font-family: "Bitter SemiBold";
+  src: url("bitter-600-subset.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* If the file does not arrive, the same words set in Georgia (or Gelasio, which
+   has Georgia's metrics), scaled to the subset's width and given its ascent and
+   descent, so headings hold their line lengths. Nothing is fetched: local()
+   only. Bitter 600's weighted average advance is 0.4694 em against Georgia's
+   0.4432, so size-adjust is 105.9%, and the overrides are its 935/265 ascent and
+   descent divided by that. Measured with fontTools; see README.md, ## Type. */
+@font-face {
+  font-family: "Bitter Fallback";
+  src: local("Georgia"), local("Gelasio");
+  size-adjust: 105.9%;
+  ascent-override: 88.3%;
+  descent-override: 25.0%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --bg: #ece4f1;
+  --ink: #221a2b;
+  --muted: #584a63;
+  --accent: #2c5f3f;
+  --accent-ink: #f4eff7;
+  --tint: #ded0e6;
+  --rule: #b3a3bd;
+
+  --deep: #243b2c;
+  --deep-ink: #eef3ee;
+  --deep-muted: #c3d2c6;
+  --deep-rule: #6d8873;
+
+  --t-h1: clamp(2.125rem, 1.5rem + 2.6vw, 3.5rem);
+  --t-h2: clamp(1.5rem, 1.2rem + 1.1vw, 2rem);
+  --t-h3: clamp(1.1875rem, 1.1rem + 0.35vw, 1.375rem);
+  --t-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+  --t-body: 1.0625rem;
+  --t-small: 0.9375rem;
+  --t-fig: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 1rem;
+  --s4: 1.5rem;
+  --s5: 2.5rem;
+  --s6: 4rem;
+  --gap: clamp(1.15rem, 4.5vw, 4.25rem);
+
+  --wrap: 68rem;
+  --edge: clamp(1rem, 4vw, 3rem);
+  --hook: 1.25rem;
+
+  --text: "Segoe UI", "Avenir Next", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: "Bitter SemiBold", "Bitter Fallback", Georgia, serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: var(--t-body);
+  line-height: 1.6;
+}
+
+.hold {
+  width: 100%;
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 var(--edge);
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--ink);
+  color: var(--bg);
+  padding: var(--s2) var(--s3);
+  z-index: 10;
+}
+.skip:focus { left: var(--s3); top: var(--s3); }
+
+a { color: var(--accent); text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 0;
+}
+
+/* ---------- the top bar ---------- */
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s2) var(--s4);
+  padding: var(--s3) var(--edge);
+  border-bottom: 1px solid var(--rule);
+  max-width: var(--wrap);
+  margin: 0 auto;
+}
+
+.mark {
+  margin: 0;
+  font-size: var(--t-small);
+  letter-spacing: 0.02em;
+  font-weight: 700;
+}
+.mark a { color: var(--ink); text-decoration: none; }
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  margin-left: auto;
+  font-size: var(--t-small);
+}
+.nav a { color: var(--muted); text-decoration: none; }
+.nav a:hover { color: var(--accent); text-decoration: underline; }
+.nav a[aria-current="page"] {
+  color: var(--accent);
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.call {
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.call:hover { text-decoration: underline; }
+
+/* ---------- the hero ---------- */
+
+#hero { padding: var(--gap) 0 var(--gap); }
+
+.hero__in {
+  display: grid;
+  gap: var(--s5);
+  align-items: start;
+}
+
+.promise {
+  margin: 0 0 var(--s4);
+  font-family: var(--display);
+  font-size: var(--t-h1);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+  max-width: 20ch;
+}
+
+.lead {
+  margin: 0 0 var(--s4);
+  font-size: var(--t-lead);
+  color: var(--muted);
+  max-width: 46ch;
+}
+
+.acts { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; }
+
+.act {
+  display: inline-block;
+  background: var(--accent);
+  color: var(--accent-ink);
+  text-decoration: none;
+  font-weight: 700;
+  padding: 0.85em 1.35em;
+  border: 2px solid var(--accent);
+}
+.act:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+.ring {
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 2px solid currentColor;
+  padding-bottom: 2px;
+}
+.ring:hover { color: var(--ink); }
+
+/* The hero's single peg, drawn rather than photographed: a rail, a hook, a
+   name card and a bag. Nothing in it is a photograph of a child. */
+.rail { display: flex; justify-content: flex-start; position: relative; }
+/* The rail runs on past the peg to the edge of its column, the way a rail runs
+   along a wall: the peg is hung on it, not floating beside it. */
+.rail::after {
+  content: "";
+  position: absolute;
+  left: 3.4rem;
+  right: 0;
+  top: 0.86rem;
+  height: 2px;
+  background: var(--rule);
+}
+#title .rail { display: none; }
+
+.peg { width: min(6.5rem, 28vw); height: auto; display: block; }
+.peg--slot { width: 4.5rem; margin-bottom: var(--s2); }
+.peg__rail { stroke: var(--rule); stroke-width: 2; }
+.peg__hook { fill: none; stroke: var(--ink); stroke-width: 3; }
+.peg__card { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+.peg__strap { stroke: var(--ink); stroke-width: 3; fill: none; }
+.peg__bag { fill: var(--accent); }
+.peg__handle { fill: none; stroke: var(--ink); stroke-width: 3; }
+.peg__seam { stroke: var(--accent-ink); stroke-width: 1.5; opacity: 0.5; }
+
+/* ---------- headings and sections ---------- */
+
+section { padding: var(--gap) 0; }
+
+.head {
+  margin: 0 0 var(--s4);
+  font-family: var(--display);
+  font-size: var(--t-h2);
+  line-height: 1.15;
+  font-weight: 600;
+  max-width: 26ch;
+}
+
+.head--light { color: var(--deep-ink); }
+.lede--light { color: var(--deep-muted); }
+
+/* ---------- the day, as four turns ---------- */
+
+.turns {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s3);
+}
+
+.turn { border-top: 1px solid var(--rule); padding-top: var(--s3); }
+
+.turn__name {
+  margin: 0 0 var(--s1);
+  font-size: var(--t-h3);
+  font-weight: 700;
+}
+
+.turn__text { margin: 0; color: var(--muted); max-width: 52ch; }
+
+/* ---------- the rooms, hanging off one rail ---------- */
+
+.pegs {
+  list-style: none;
+  margin: 0 0 var(--s5);
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+
+.peg-row {
+  position: relative;
+  padding: var(--s4) 0 var(--s4) calc(var(--hook) + var(--s3));
+  border-top: 2px solid var(--ink);
+}
+
+.peg-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(-1 * var(--s3));
+  width: 2px;
+  height: var(--s3);
+  background: var(--ink);
+}
+.peg-row::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: calc(-1 * var(--s3) - 4px);
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--ink);
+  background: var(--bg);
+  border-radius: 50%;
+}
+
+.peg-row__name {
+  margin: 0 0 var(--s1);
+  font-size: var(--t-h3);
+  font-weight: 700;
+}
+
+.peg-row__age { margin: 0 0 var(--s2); color: var(--muted); font-size: var(--t-small); }
+
+.peg-row__fig {
+  margin: 0 0 var(--s2);
+  font-size: var(--t-fig);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.peg-row__text { margin: 0; color: var(--muted); max-width: 56ch; }
+
+/* ---------- a pair of columns ---------- */
+
+.pair { display: grid; gap: var(--s4); align-items: start; }
+
+.after { margin: 0; color: var(--muted); font-size: var(--t-small); max-width: 52ch; }
+
+.facts { margin: 0; padding-left: 1.1em; color: var(--muted); }
+.facts li { margin-bottom: var(--s2); max-width: 46ch; }
+
+/* ---------- an empty photo slot, drawn as a peg ---------- */
+
+.slip {
+  margin: 0;
+  border: 1px solid var(--rule);
+  background: var(--tint);
+  padding: var(--s4);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s1);
+}
+
+.slip__line {
+  margin: 0 0 var(--s2);
+  font-family: var(--display);
+  font-size: var(--t-lead);
+  line-height: 1.35;
+  max-width: 24ch;
+}
+
+.slip__note { margin: 0; color: var(--muted); font-size: var(--t-small); max-width: 30ch; }
+
+.shot--wide { max-width: 40rem; }
+#services .shot { max-width: 34rem; }
+.shot img { display: block; width: 100%; height: auto; max-width: 100%; object-fit: cover; }
+.slip { aspect-ratio: auto; }
+.shot[data-aspect="3:2"]:not(.is-empty) { aspect-ratio: 3 / 2; }
+.shot[data-aspect="4:5"]:not(.is-empty) { aspect-ratio: 4 / 5; }
+.shot:not(.is-empty) img { height: 100%; }
+/* A phone caps a photograph's height so a 4:5 portrait does not become a
+   screen of one room; the picture crops rather than the page growing. */
+@media (max-width: 39.99em) {
+  .shot[data-aspect]:not(.is-empty) { aspect-ratio: auto; }
+  .shot[data-aspect="4:5"]:not(.is-empty) img { max-height: 8rem; }
+  .shot[data-aspect="3:2"]:not(.is-empty) img { max-height: 6rem; }
+  .slip { padding: var(--s3); }
+}
+.shot:not(.is-empty) .slip__line,
+.shot:not(.is-empty) .slip__note { display: none; }
+
+/* ---------- the closing band ---------- */
+
+.close {
+  background: var(--deep);
+  color: var(--deep-ink);
+  padding: var(--gap) 0;
+}
+.close .hold { display: grid; gap: var(--s4); }
+.close .acts { margin-top: var(--s2); }
+.close .lede { color: var(--deep-muted); max-width: 44ch; margin-bottom: var(--s5); }
+.act--light { background: var(--deep-ink); color: var(--deep); border-color: var(--deep-ink); }
+.act--light:hover { background: var(--bg); color: var(--deep); border-color: var(--bg); }
+.ring--light { color: var(--deep-ink); }
+.ring--light:hover { color: var(--bg); }
+.close a:focus-visible { outline-color: var(--deep-ink); }
+
+/* ---------- footer ---------- */
+
+.foot { padding: var(--gap) 0 var(--s5); border-top: 1px solid var(--rule); }
+
+.hours { margin: 0; }
+.hours div { display: flex; gap: var(--s3); border-top: 1px solid var(--rule); padding: var(--s2) 0; }
+.hours div:first-child { border-top: 0; }
+.hours dt { margin: 0; font-weight: 700; min-width: 11rem; }
+.hours dd { margin: 0; color: var(--muted); }
+
+.where { margin: 0 0 var(--s3); font-weight: 700; }
+
+.ways { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+
+.rights { margin: var(--s5) 0 0; color: var(--muted); font-size: var(--t-small); }
+
+/* ---------- from 40em ---------- */
+
+@media (min-width: 40em) {
+  .hero__in { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .peg { width: 11rem; }
+  .turns { grid-template-columns: 1fr 1fr; gap: var(--s4) var(--s5); }
+  .pegs { grid-template-columns: 1fr 1fr; }
+  .peg-row:nth-child(odd) { padding-right: var(--s4); }
+  .peg-row:nth-child(even) { padding-left: calc(var(--hook) + var(--s4)); }
+  .pair { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: var(--s5); }
+  #about .pair { align-items: stretch; }
+  #about .slip { height: 100%; }
+  #how .turns { grid-template-columns: 1fr 1fr; }
+  .hours dt { min-width: 13rem; }
+}
+
+@media (min-width: 64em) {
+  .close .hold { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .close .head, .close .lede { grid-column: 1; }
+  .close .acts { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
+  #title .hold { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s5); align-items: center; }
+  #title .rail { display: flex; }
+  .promise { max-width: 18ch; }
+  .turn__text, .peg-row__text { font-size: var(--t-body); }
+}
+
+/* Nothing in this stylesheet moves: there is no transition and no animation to
+   turn off, so prefers-reduced-motion has nothing to do here. */
+
+@media (forced-colors: active) {
+  .peg-row::before, .peg-row::after, .slip::before { background: CanvasText; }
+  .slip { border: 1px solid CanvasText; }
+  .nav a[aria-current="page"] { box-shadow: none; border-bottom: 2px solid CanvasText; }
+}
